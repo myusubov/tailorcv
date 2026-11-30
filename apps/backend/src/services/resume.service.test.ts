@@ -132,7 +132,7 @@ describe('resetFailedResume', () => {
     updateMany.mockReset();
   });
 
-  it('only resets a resume of this user that failed with SERVICE_UNAVAILABLE or GITHUB_REPO_ANALYSIS_FAILED', async () => {
+  it('only resets a resume of this user that failed with SERVICE_UNAVAILABLE, GITHUB_REPO_ANALYSIS_FAILED or GITHUB_APP_SUSPENDED', async () => {
     updateMany.mockResolvedValue({ count: 1 });
 
     await resetFailedResume(resetInput);
@@ -143,7 +143,11 @@ describe('resetFailedResume', () => {
         userId: 'user-1',
         status: 'FAILED',
         failureReason: {
-          in: ['SERVICE_UNAVAILABLE', 'GITHUB_REPO_ANALYSIS_FAILED'],
+          in: [
+            'SERVICE_UNAVAILABLE',
+            'GITHUB_REPO_ANALYSIS_FAILED',
+            'GITHUB_APP_SUSPENDED',
+          ],
         },
       },
       data: { status: 'GENERATING', failureReason: null },

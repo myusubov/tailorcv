@@ -278,6 +278,7 @@ export async function saveAnalyzedRepoIds({
 const RETRYABLE_FAILURE_REASONS = [
   ErrorCode.SERVICE_UNAVAILABLE,
   ErrorCode.GITHUB_REPO_ANALYSIS_FAILED,
+  ErrorCode.GITHUB_APP_SUSPENDED,
 ];
 
 /**

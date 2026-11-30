@@ -6,6 +6,17 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-11-30
+
+### Retry for GITHUB_APP_SUSPENDED
+
+- **Decision:** `GITHUB_APP_SUSPENDED` joins the retryable reasons; the job needed no change. See the 2026-11-30 note in [ADR 0005](adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md).
+- **Problem:** A resume that failed because the GitHub app was suspended got 409 although the account owner can unsuspend the app and the user can then retry.
+- **Solution:**
+  1. **Gate — `apps/backend/src/services/resume.service.ts`**: `GITHUB_APP_SUSPENDED` added to `RETRYABLE_FAILURE_REASONS`. The job already stores that reason, and a retry runs the full flow because nothing was analyzed. The suspended check in `getValidInstallationToken` saves no token when it fails, so the stored token stays stale and the next retry runs the check again.
+  2. **Tests — `apps/backend/src/services/resume.service.test.ts`**: the `resetFailedResume` query test expects the three-reason list.
+- **Outcome:** The unit test was written against mocked Prisma and not run, and no lint or typecheck was run. A retry still skips the check if a fresh token was saved after the owner unsuspended the app and the app was suspended again within the token's life; this was not verified. There is still no retry button or failure message on the resume page, and `GITHUB_CONNECTION_REQUIRED` and `INTERNAL_ERROR` still get 409.
+
 ## 2026-11-28
 
 ### Retry for GITHUB_REPO_ANALYSIS_FAILED and GitHub Errors in the Job
