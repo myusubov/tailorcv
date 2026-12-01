@@ -122,6 +122,17 @@
 
   /* Preserve the immediate-close interaction used before HeroUI 3.2. */
   --tooltip-close-delay: 0ms;
+
+  /* Landing "pattern paper" palette. Light only by design, so it has no dark variant. */
+  --landing-paper: #f3f5f1;
+  --landing-sheet: #ffffff;
+  --landing-ink: #12352a;
+  --landing-ink-muted: #55695f;
+  --landing-action: #047857;
+  --landing-action-hover: #065f46;
+  --landing-mark: #059669;
+  --landing-highlight: #ffe066;
+  --landing-rule: #cbd5cc;
 }
 
 .dark,
@@ -167,8 +178,60 @@
   --color-code-bg: var(--code-bg);
   --color-code-border: var(--code-border);
 
+  /* Landing pattern paper */
+  --color-landing-paper: var(--landing-paper);
+  --color-landing-sheet: var(--landing-sheet);
+  --color-landing-ink: var(--landing-ink);
+  --color-landing-ink-muted: var(--landing-ink-muted);
+  --color-landing-action: var(--landing-action);
+  --color-landing-action-hover: var(--landing-action-hover);
+  --color-landing-mark: var(--landing-mark);
+  --color-landing-highlight: var(--landing-highlight);
+  --color-landing-rule: var(--landing-rule);
+
   /* Fonts */
   --font-mono: var(--font-geist-mono);
+  --font-landing: var(--font-archivo);
+  --font-landing-mono: var(--font-jetbrains-mono);
+}
+
+/* Dot-and-cross pattern paper; the cross tile is centred on a dot so both grids line up. */
+@utility landing-grid-paper {
+  background-color: var(--landing-paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 54v12M54 60h12' stroke='%23a9b8ac' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle, var(--landing-rule) 1px, transparent 1.5px);
+  background-size:
+    120px 120px,
+    24px 24px;
+}
+
+/* Dashed cut-line edges drawn as backgrounds, so GSAP can scale them in like a line being cut. */
+@utility landing-dash-x {
+  background-image: linear-gradient(
+    to right,
+    var(--landing-ink-muted) 60%,
+    transparent 0
+  );
+  background-size: 9px 100%;
+}
+
+@utility landing-dash-y {
+  background-image: linear-gradient(
+    to bottom,
+    var(--landing-ink-muted) 60%,
+    transparent 0
+  );
+  background-size: 100% 9px;
+}
+
+/* Expanded Archivo for landing headlines; font-variation-settings covers browsers that ignore font-stretch. */
+@utility landing-display {
+  font-family: var(--font-archivo);
+  font-stretch: 118%;
+  font-variation-settings: 'wdth' 118;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 /* Shared form column for auth routes that pair mobile forms with a desktop marketing panel. */
@@ -594,4 +657,80 @@ body {
   .auth-forgot-password-reset-submit-enter {
     animation: none;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * LANDING PAGE
+ * Light-only "pattern paper" page; `.light` on its <main> keeps HeroUI parts light
+ * under a dark system theme.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+.landing-page {
+  color-scheme: light;
+  background-color: var(--landing-paper);
+  color: var(--landing-ink);
+  font-family: var(--font-archivo);
+}
+
+.landing-page :focus-visible {
+  outline: 2px solid var(--landing-action);
+  outline-offset: 3px;
+}
+
+/* GSAP reveals these; the delayed failsafe shows them if the script never runs or throws. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .landing-page [data-reveal] {
+    visibility: hidden;
+    animation: landing-reveal-failsafe 0s linear 4s forwards;
+  }
+}
+
+@keyframes landing-reveal-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* SplitText masks clip at the line box, which is shorter than the glyphs at this line-height. */
+.landing-split-line {
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+
+/* Starts empty; the tailoring scene sweeps the highlighter across. */
+.landing-page mark[data-highlight] {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(
+    var(--landing-highlight),
+    var(--landing-highlight)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 85%;
+  background-size: 0% 62%;
+}
+
+/* Unlayered so these win over HeroUI's accordion defaults wherever its CSS is layered. */
+.landing-page .accordion__item::after {
+  background-color: var(--landing-rule);
+}
+
+.landing-page .accordion__trigger {
+  padding-inline: 1rem;
+  padding-block: 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--landing-ink);
+}
+
+.landing-page .accordion__indicator {
+  color: var(--landing-ink-muted);
+}
+
+.landing-page .accordion__body-inner {
+  max-width: 62ch;
+  padding-inline: 1rem;
+  padding-bottom: 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--landing-ink-muted);
 }

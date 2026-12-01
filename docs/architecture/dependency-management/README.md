@@ -119,6 +119,7 @@ tailorcv/
 | Backend Data     | Prisma packages must stay aligned in the backend workspace                                                    | `prisma`, `@prisma/client`, `@prisma/adapter-pg`    |
 | GitHub analysis  | The Octokit client and error type are imported only by backend source, so the backend workspace declares them  | `@octokit/core`, `@octokit/plugin-*`, `@octokit/request-error` |
 | Frontend UI      | Next.js, React, HeroUI, and Tailwind packages belong to the frontend workspace                                | `next`, `react`, `@heroui/react`, `@heroui/styles`  |
+| Landing page     | GSAP is imported only by the landing components, so the frontend workspace declares it                        | `gsap`, `@gsap/react`                               |
 
 ---
 

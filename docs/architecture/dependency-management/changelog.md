@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-01
+
+### GSAP for Landing Page Motion
+
+- **Decision:** Declare GSAP in the frontend workspace, which is the only workspace that imports it.
+- **Problem:** The rebuilt landing page needs a pinned, scroll-scrubbed scene, masked headline lines and drawn SVG paths (see the UI changelog). `motion` and `framer-motion` were already declared but do not include those.
+- **Solution:**
+  1. **Frontend ownership — `apps/frontend/package.json`**: Adds `gsap` `^3.15.1` and `@gsap/react` `^2.1.2`. ScrollTrigger, SplitText and DrawSVGPlugin ship inside `gsap`.
+  2. **Reproducible resolution — `package-lock.json`**: Records only the two added packages.
+- **Outcome:** Landing source imports GSAP from a workspace that declares it. The frontend now declares three animation libraries (`gsap`, `motion`, `framer-motion`); no consolidation is decided. No install audit, `npm ls`, lint or typecheck result is recorded.
+
 ## 2026-11-20
 
 ### Queue and Gemini Packages for Resume Generation
