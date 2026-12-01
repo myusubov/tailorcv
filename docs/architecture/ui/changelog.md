@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-01
+
+### Landing Page Rebuilt Around the Real Product
+
+- **Problem:** The landing page was a generic template with invented social proof, a pricing section, a refund FAQ and footer links to pages that do not exist, and it did not describe the GitHub analysis and tailoring flow or use the emerald brand.
+- **Solution:**
+  1. **Sections — `apps/frontend/app/components/landing/`**: The old components (navigation, problem, solution, GitHub feature, features grid, testimonials, pricing, FAQ, footer) were deleted. New sections: header, hero, analyzer measurements, three steps, a tailoring scene, writing rules, workspace pages, a HeroUI `Accordion` FAQ, a closing call to action and a footer. Planned features carry an `InProgressTag`.
+  2. **Content — `landing-content.ts`**: Holds the sample repository, sample resume, sample job description, FAQ and the `LANDING_ASSETS` screenshot manifest. `AssetSlot` renders a placeholder until an entry gets a `src`, and outside production it shows the file to add and what to capture.
+  3. **Theme — `apps/frontend/app/globals.css`, `app/page.tsx`**: Adds light-only `--landing-paper`, `--landing-sheet`, `--landing-ink`, `--landing-ink-muted`, `--landing-action`, `--landing-action-hover`, `--landing-mark`, `--landing-highlight` and `--landing-rule` tokens, the `landing-grid-paper`, `landing-dash-x`, `landing-dash-y` and `landing-display` utilities, and landing-scoped focus, reveal and accordion overrides. Archivo (with its width axis) and JetBrains Mono are loaded through `next/font` in `landing-fonts.ts` and scoped to the page.
+  4. **Motion — `hero.tsx`, `hero-pattern-sheet.tsx`, `tailoring-scene.tsx`**: The hero plays one entrance timeline, and its chalk lines are measured with `offsetLeft`/`offsetTop` so entrance transforms do not skew them. The tailoring scene pins and scrubs on screens at least 1024px wide and 720px tall with motion allowed, and otherwise uses an Original/Tailored toggle. Both modes re-order items with `translateY` offsets from `get-reorder-offsets.ts`, so the DOM reading order never changes.
+  5. **Routes — `apps/frontend/lib/config/constants.ts`**: Adds `ROUTES.LOGIN` and `ROUTES.REGISTER` for landing links.
+- **Outcome:** The page describes only what the analyzer and the user stories support; the hero's chalk lines point to a controller, the Prisma schema and a CI workflow, which the analyzer reads or detects. The developer reported the page rendering in `next dev`; no typecheck, lint, test, build or cross-browser check is recorded. Screenshots are still placeholders.
+
 ## 2026-10-23
 
 ### Offline Banner and Full-Height Error State
