@@ -116,7 +116,8 @@ function isDatabaseUnavailableError(err: unknown) {
   );
 }
 
-// Gemini answers these when our request, key or model name is wrong, so a retry cannot help.
+// Gemini answers these when our request, key or model name is wrong, so the job does not
+// retry them; a user retry works only after we fix the cause.
 const PERMANENT_GEMINI_STATUSES = [400, 401, 403, 404];
 
 // Any other failure, such as an overload, a timeout or a bad reply, is worth a later try.

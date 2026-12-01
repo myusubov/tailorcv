@@ -469,7 +469,7 @@ describe('generateResume', () => {
 
   describe('when the Gemini step fails', () => {
     it.each([400, 401, 403, 404])(
-      'marks the resume FAILED with INTERNAL_ERROR for a Gemini %i, which a retry cannot fix',
+      'marks the resume FAILED with INTERNAL_ERROR for a Gemini %i instead of retrying the job',
       async (status) => {
         mocks.generateResumeContent.mockRejectedValue(
           new ApiError({ message: 'Rejected', status }),
