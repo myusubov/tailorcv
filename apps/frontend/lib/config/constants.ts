@@ -22,6 +22,8 @@ export const ASSETS = {
 } as const;
 
 export const ROUTES = {
+  LOGIN: '/login',
+  REGISTER: '/register',
   ONBOARDING: '/onboarding',
   RESUMES: '/resumes',
 } as const;
