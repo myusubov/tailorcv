@@ -6,6 +6,17 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-01
+
+### Retry for INTERNAL_ERROR
+
+- **Decision:** `INTERNAL_ERROR` joins the retryable reasons; the job needed no change. See the 2026-12-01 note in [ADR 0005](adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md).
+- **Problem:** A resume that failed with `INTERNAL_ERROR` (a Gemini 400, 401, 403 or 404, an Octokit 4xx that is not a rate limit or a refused token, or an unrecognized error) got 409. The cause is on our side and usually permanent, but the user should be able to retry once it is fixed, without starting over.
+- **Solution:**
+  1. **Gate — `apps/backend/src/services/resume.service.ts`**: `INTERNAL_ERROR` added to `RETRYABLE_FAILURE_REASONS`. After a Gemini failure the analysis is stored, so the retry reuses it; after the other causes nothing was stored, so it runs the full flow.
+  2. **Tests — `apps/backend/src/services/resume.service.test.ts`**: the `resetFailedResume` query test expects the four-reason list.
+- **Outcome:** The unit test was written against mocked Prisma and not run, and no lint or typecheck was run. A retry fails the same way until the cause is fixed, and there is no retry limit. There is still no retry button or failure message on the resume page, and `GITHUB_CONNECTION_REQUIRED` still gets 409.
+
 ## 2026-11-30
 
 ### Retry for GITHUB_APP_SUSPENDED

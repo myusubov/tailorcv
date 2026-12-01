@@ -43,7 +43,6 @@ when editing files.
 | Data Fetching | TanStack React Query v5                                                                                                | -                           |
 | Forms         | react-hook-form + Zod                                                                                                  | -                           |
 | Toasts        | HeroUI Toast (`showErrorToast`, `useActionMutation`) + sonner (other call sites, see `docs/architecture/ui/README.md`) | -                           |
-| Resilience    | cockatiel                                                                                                              | -                           |
 
 ## Project Structure
 
@@ -301,7 +300,7 @@ showErrorToast(error);
 
 **Key rules:**
 
-- Backend has a global error handler middleware that catches `AppError`, `ZodError`, Prisma errors, and cockatiel resilience errors
+- Backend has a global error handler middleware that catches `AppError`, `ZodError`, Prisma errors, and Octokit `RequestError`s
 - All API responses follow: `{ success: boolean, data?, error?: { message, code, details }, meta: { timestamp, requestId } }`
 - `ErrorCode` enum lives in `packages/shared` -- use it everywhere
 - An `UNAUTHORIZED` error from any query or action is handled once in `QueryProvider` (redirect to sign-in); do not handle it per call
