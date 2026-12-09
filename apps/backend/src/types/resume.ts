@@ -1,10 +1,12 @@
 import type { CreateResumeResponse, ErrorCode } from 'shared';
 
-import type { Prisma } from '../../prisma/generated/client/client.js';
+import type { ResumeRepositoryStatus } from '../../prisma/generated/client/client.js';
 import type { GeneratedResumeContent } from './resume-content';
 
-export type CreateResumeInput = Prisma.ResumeUncheckedCreateInput & {
+export type CreateResumeInput = {
+  userId: string;
   idempotencyKey: string;
+  repos: { id: number; fullName: string }[];
 };
 
 export type CreateResumeOutput = CreateResumeResponse;
@@ -35,14 +37,10 @@ export type GetResumeByIdForWorkerInput = {
   resumeId: string;
 };
 
-export type SaveFailedRepoNamesInput = {
+export type UpdateResumeRepositoriesStatusInput = {
   resumeId: string;
-  failedRepoNames: string[];
-};
-
-export type SaveAnalyzedRepoIdsInput = {
-  resumeId: string;
-  analyzedRepoIds: string[];
+  status: ResumeRepositoryStatus;
+  githubRepoIds: string[];
 };
 
 export type ResetFailedResumeInput = {

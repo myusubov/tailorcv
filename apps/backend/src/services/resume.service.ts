@@ -9,9 +9,8 @@ import {
   GetResumeForUserInput,
   MarkResumeFailedInput,
   ResetFailedResumeInput,
-  SaveAnalyzedRepoIdsInput,
-  SaveFailedRepoNamesInput,
   SaveResumeContentInput,
+  UpdateResumeRepositoriesStatusInput,
 } from '../types/resume';
 
 async function findResumeIdByKey(
@@ -29,10 +28,10 @@ async function findResumeIdByKey(
 }
 
 /**
- * Creates a resume from the user's profile contact, experiences, educations,
- * certifications and languages in one nested write; other sections start empty
- * and a user with no profile gets none copied. A repeated idempotency key
- * returns the resume it first created, including after a concurrent insert.
+ * Creates a resume with a `PENDING` row per selected repository and a copy of
+ * the user's profile rows, if any, in one nested write; other sections start
+ * empty. A repeated idempotency key returns the resume it first created,
+ * including after a concurrent insert.
  */
 export async function createResume(
   input: CreateResumeInput,
@@ -72,7 +71,15 @@ export async function createResume(
     const resume = await prisma.resume.create({
       data: {
         userId: input.userId,
-        sourceRepoIds: input.sourceRepoIds,
+        repositories: {
+          createMany: {
+            data: input.repos.map((repo) => ({
+              githubRepoId: String(repo.id),
+              repoFullName: repo.fullName,
+            })),
+            skipDuplicates: true,
+          },
+        },
         sectionOrder: [
           'contact',
           'headline',
@@ -201,15 +208,15 @@ export async function getResumeByIdForWorker({
       id: true,
       status: true,
       userId: true,
-      sourceRepoIds: true,
-      analyzedRepoIds: true,
+      repositories: { select: { githubRepoId: true, status: true } },
     },
   });
 }
 
 /**
- * Returns the resume with its skill groups and projects in order, or `null`
- * when it does not exist or belongs to another user.
+ * Returns the resume with its skill groups and projects in order and its
+ * repositories by name, or `null` when it does not exist or belongs to another
+ * user.
  */
 export async function getResumeForUser({
   resumeId,
@@ -220,6 +227,7 @@ export async function getResumeForUser({
     include: {
       skillGroups: { orderBy: { position: 'asc' } },
       projects: { orderBy: { position: 'asc' } },
+      repositories: { orderBy: { repoFullName: 'asc' } },
     },
   });
 }
@@ -239,40 +247,24 @@ export async function getResumeIdForUser({
 }
 
 /**
- * Records the repositories that could not be analyzed, only while the resume is
- * still `GENERATING`. Returns whether a resume was changed.
+ * Sets the status of the resume's repositories with the listed GitHub ids in one
+ * query. Makes no query for an empty list and does not check the resume's own
+ * status.
  */
-export async function saveFailedRepoNames({
-  failedRepoNames,
-  resumeId,
-}: SaveFailedRepoNamesInput) {
-  const { count } = await prisma.resume.updateMany({
-    where: { id: resumeId, status: 'GENERATING' },
-    data: {
-      failedRepoNames,
-    },
-  });
+export async function updateResumeRepositoriesStatus({ resumeId, status, githubRepoIds }: UpdateResumeRepositoriesStatusInput){
+  if (githubRepoIds.length === 0) return;
 
-  return count === 1;
-}
-
-/**
- * Records the repositories whose analysis was stored for the resume, only while
- * it is still `GENERATING`.
- */
-export async function saveAnalyzedRepoIds({
-  resumeId,
-  analyzedRepoIds,
-}: SaveAnalyzedRepoIdsInput) {
-  await prisma.resume.updateMany({
+  await prisma.resumeRepository.updateMany({
     where: {
-      id: resumeId,
-      status: 'GENERATING',
+      resumeId,
+      githubRepoId: {
+        in: githubRepoIds,
+      },
     },
     data: {
-      analyzedRepoIds,
+      status,
     },
-  });
+  })
 }
 
 const RETRYABLE_FAILURE_REASONS = [

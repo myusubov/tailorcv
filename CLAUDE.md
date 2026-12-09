@@ -255,33 +255,6 @@ const { mutate } = useActionMutation(createEntityAction, {
 
 ---
 
-### Pattern: SSE Streaming
-
-**When:** Real-time server-sent events (job progress)
-**Canonical example:** None yet. The chat route and controller were removed on 2026-10-27; the helpers in `apps/backend/src/utils/ai-stream-sse.ts` remain for the planned job-progress endpoint.
-
-```typescript
-// Backend: use SSE utilities
-initSseResponse(res);
-writeSseEvent(res, { type: 'text', content: chunk });
-writeSseEvent(res, { type: 'done' });
-setupStreamTermination(req, { clerkUserId, resourceId, onTerminate });
-
-// Frontend proxy: pipe backend stream through Next.js API route
-const response = await backendStream(/* path, body */);
-return new Response(response.body, {
-  headers: { 'Content-Type': 'text/event-stream' },
-});
-
-// Client: use @microsoft/fetch-event-source, write chunks to TanStack Query cache
-```
-
-**Key rules:**
-
-- Write streamed data directly into React Query cache (cache-direct pattern) -- no `useState` for streamed data
-
----
-
 ### Pattern: Error Handling
 
 **When:** Handling errors across the stack
@@ -380,11 +353,9 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 | `useActionMutation`                 | `apps/frontend/lib/hooks/use-action-mutation.ts` | Centralized mutation handler with toasts + form errors         |
 | `useQueryCache`                     | `apps/frontend/lib/hooks/use-query-cache.ts`     | Cache operations (setData, list.add/remove/update, invalidate) |
 | `backendRequest`                    | `apps/frontend/lib/api/index.ts`                 | Server-only HTTP client to backend                             |
-| `backendStream`                     | `apps/frontend/lib/api/index.ts`                 | Server-only streaming client to backend                        |
 | `defineGet`                         | `apps/frontend/lib/data/`                        | Server-only data fetcher (used by defineQuery)                 |
 | `successResponse`                   | `apps/backend/src/utils/response.ts`             | Standardized success response wrapper                          |
 | `AppError`                          | `apps/backend/src/utils/AppError.ts`             | Typed error class with ErrorCode                               |
-| `initSseResponse` / `writeSseEvent` | `apps/backend/src/utils/ai-stream-sse.ts`        | SSE utilities for streaming                                    |
 | `showErrorToast`                    | `apps/frontend/lib/utils/error-toast.tsx`        | HeroUI toast for API errors                                    |
 | `deepMerge`                         | `packages/shared/src/utils/deepMerge.ts`         | Deep object merge                                              |
 

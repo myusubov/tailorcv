@@ -142,8 +142,8 @@ export async function fetchGithubConnection(
 /**
  * Creates a resume for the user from their profile, queues its generation job
  * and returns its id; a repeated idempotency key returns the same resume. The
- * selected repository ids are only recorded on the resume; the repositories
- * themselves are read by the job, not here.
+ * selected repositories are only stored on the resume as rows; the job reads
+ * them from GitHub, not here.
  */
 export async function analyzeGithubRepos(
   req: Request<unknown, unknown, AnalyzeGithubReposRequestBody>,
@@ -152,12 +152,12 @@ export async function analyzeGithubRepos(
 ) {
   try {
     const { clerkUserId } = res.locals;
-    const { repoIds, idempotencyKey } = req.body;
+    const { repos, idempotencyKey } = req.body;
 
     const result = await createResume({
       userId: clerkUserId,
-      sourceRepoIds: repoIds.map(String),
       idempotencyKey,
+      repos,
     });
 
     try {

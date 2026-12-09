@@ -2,10 +2,6 @@ import Redis from 'ioredis';
 import { env } from '../config/env';
 import { logger } from './logger';
 
-/**
- * Redis client for publishing messages
- * Used by workers and services to publish job updates
- */
 export const redisClient = new Redis(env.REDIS_URL, {
   maxRetriesPerRequest: 3,
   retryStrategy(times) {
@@ -15,24 +11,10 @@ export const redisClient = new Redis(env.REDIS_URL, {
   lazyConnect: true,
 });
 
-/**
- * Redis client for subscribing to messages
- * Used by SSE routes to listen for job updates
- * Note: Redis requires a separate connection for pub/sub
- */
-export const redisSubscriber = new Redis(env.REDIS_URL, {
-  maxRetriesPerRequest: 3,
-  retryStrategy(times) {
-    const delay = Math.min(times * 50, 2000);
-    return delay;
-  },
-  lazyConnect: true,
-});
-
-// Connect both clients on initialization
-Promise.all([redisClient.connect(), redisSubscriber.connect()])
+redisClient
+  .connect()
   .then(() => {
-    logger.info('Redis clients connected successfully');
+    logger.info('Redis client connected successfully');
   })
   .catch((error) => {
     logger.error({ err: error }, 'Failed to connect to Redis');
@@ -41,11 +23,11 @@ Promise.all([redisClient.connect(), redisSubscriber.connect()])
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {
-  logger.info('Disconnecting Redis clients...');
-  await Promise.all([redisClient.quit(), redisSubscriber.quit()]);
+  logger.info('Disconnecting Redis client...');
+  await redisClient.quit();
 });
 
 process.on('SIGINT', async () => {
-  logger.info('Disconnecting Redis clients...');
-  await Promise.all([redisClient.quit(), redisSubscriber.quit()]);
+  logger.info('Disconnecting Redis client...');
+  await redisClient.quit();
 });
