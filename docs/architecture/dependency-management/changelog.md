@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-09
+
+### Remove the Unused SSE Client Dependency
+
+- **Decision:** Remove `@microsoft/fetch-event-source` from the frontend workspace, which was its only declarer.
+- **Problem:** The package was imported only by `apps/frontend/lib/hooks/use-stream.ts`, a streaming hook left from the removed AI chat, and that hook was deleted (see the [onboarding changelog](../onboarding/changelog.md)).
+- **Solution:**
+  1. **Frontend ownership — `apps/frontend/package.json`**: removes `@microsoft/fetch-event-source` `^2.0.1`.
+  2. **Reproducible resolution — `package-lock.json`**: removes the workspace entry and the `node_modules/@microsoft/fetch-event-source` package.
+- **Outcome:** No source file imports the package. No install, `npm ls`, lint or typecheck result is recorded.
+
 ## 2026-12-01
 
 ### GSAP for Landing Page Motion

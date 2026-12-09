@@ -1,26 +1,32 @@
 import { ErrorCode } from 'shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { updateMany, findFirst, tx, transaction } = vi.hoisted(() => {
-  const tx = {
-    resume: { updateMany: vi.fn() },
-    skillGroup: { createMany: vi.fn() },
-    project: { createMany: vi.fn() },
-    user: { updateMany: vi.fn() },
-  };
-  return {
-    updateMany: vi.fn(),
-    findFirst: vi.fn(),
-    tx,
-    transaction: vi.fn((run: (client: typeof tx) => Promise<boolean>) =>
-      run(tx),
-    ),
-  };
-});
+const { updateMany, repositoryUpdateMany, findFirst, tx, transaction } =
+  vi.hoisted(() => {
+    const tx = {
+      resume: { updateMany: vi.fn() },
+      skillGroup: { createMany: vi.fn() },
+      project: { createMany: vi.fn() },
+      user: { updateMany: vi.fn() },
+    };
+    return {
+      updateMany: vi.fn(),
+      repositoryUpdateMany: vi.fn(),
+      findFirst: vi.fn(),
+      tx,
+      transaction: vi.fn((run: (client: typeof tx) => Promise<boolean>) =>
+        run(tx),
+      ),
+    };
+  });
 
 // The real prisma client needs a database; these tests only check the query it is given.
 vi.mock('../lib', () => ({
-  prisma: { resume: { updateMany, findFirst }, $transaction: transaction },
+  prisma: {
+    resume: { updateMany, findFirst },
+    resumeRepository: { updateMany: repositoryUpdateMany },
+    $transaction: transaction,
+  },
   logger: {},
 }));
 
@@ -28,10 +34,9 @@ import type { GeneratedResumeContent } from '../types/resume-content';
 import {
   markResumeFailed,
   resetFailedResume,
-  saveAnalyzedRepoIds,
-  saveFailedRepoNames,
   saveResumeContent,
   getResumeIdForUser,
+  updateResumeRepositoriesStatus,
 } from './resume.service';
 
 const input = {
@@ -69,59 +74,61 @@ describe('markResumeFailed', () => {
   });
 });
 
-describe('saveFailedRepoNames', () => {
+describe('updateResumeRepositoriesStatus', () => {
   beforeEach(() => {
+    repositoryUpdateMany.mockReset().mockResolvedValue({ count: 2 });
     updateMany.mockReset();
   });
 
-  it('only updates a resume that is still GENERATING', async () => {
-    updateMany.mockResolvedValue({ count: 1 });
-
-    await saveFailedRepoNames({
+  it('updates only the listed repositories of this resume in one query', async () => {
+    await updateResumeRepositoriesStatus({
       resumeId: 'resume-1',
-      failedRepoNames: ['api', 'web'],
+      status: 'ANALYZED',
+      githubRepoIds: ['101', '202'],
     });
 
-    expect(updateMany).toHaveBeenCalledWith({
-      where: { id: 'resume-1', status: 'GENERATING' },
-      data: { failedRepoNames: ['api', 'web'] },
+    expect(repositoryUpdateMany).toHaveBeenCalledTimes(1);
+    expect(repositoryUpdateMany).toHaveBeenCalledWith({
+      where: { resumeId: 'resume-1', githubRepoId: { in: ['101', '202'] } },
+      data: { status: 'ANALYZED' },
     });
   });
 
-  it('returns false when no resume matched', async () => {
-    updateMany.mockResolvedValue({ count: 0 });
+  it.each(['ANALYZED', 'FAILED'] as const)(
+    'sets the status %s on the repositories',
+    async (status) => {
+      await updateResumeRepositoriesStatus({
+        resumeId: 'resume-1',
+        status,
+        githubRepoIds: ['101'],
+      });
 
-    await expect(
-      saveFailedRepoNames({ resumeId: 'resume-1', failedRepoNames: ['api'] }),
-    ).resolves.toBe(false);
-  });
-});
+      expect(repositoryUpdateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status } }),
+      );
+    },
+  );
 
-describe('saveAnalyzedRepoIds', () => {
-  beforeEach(() => {
-    updateMany.mockReset();
-  });
-
-  it('only updates a resume that is still GENERATING', async () => {
-    updateMany.mockResolvedValue({ count: 1 });
-
-    await saveAnalyzedRepoIds({
+  it('does not change the resume itself', async () => {
+    await updateResumeRepositoriesStatus({
       resumeId: 'resume-1',
-      analyzedRepoIds: ['101', '202'],
+      status: 'FAILED',
+      githubRepoIds: ['101'],
     });
 
-    expect(updateMany).toHaveBeenCalledWith({
-      where: { id: 'resume-1', status: 'GENERATING' },
-      data: { analyzedRepoIds: ['101', '202'] },
-    });
+    expect(updateMany).not.toHaveBeenCalled();
   });
 
-  it('does not throw when no resume matched', async () => {
-    updateMany.mockResolvedValue({ count: 0 });
-
+  it('makes no query when the list of ids is empty', async () => {
     await expect(
-      saveAnalyzedRepoIds({ resumeId: 'resume-1', analyzedRepoIds: ['101'] }),
+      updateResumeRepositoriesStatus({
+        resumeId: 'resume-1',
+        status: 'FAILED',
+        githubRepoIds: [],
+      }),
     ).resolves.toBeUndefined();
+
+    expect(repositoryUpdateMany).not.toHaveBeenCalled();
   });
 });
 

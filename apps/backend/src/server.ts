@@ -10,7 +10,7 @@ import { AppError } from './utils/AppError';
 import { ErrorCode } from 'shared';
 import { logger, requestLogger } from './lib/logger';
 import { prisma } from './lib/prisma';
-import { redisClient, redisSubscriber } from './lib/redis';
+import { redisClient } from './lib/redis';
 import { jsonParser, urlencodedParser } from './middleware/bodyParser';
 import { createQueueBoardRouter, QUEUE_BOARD_PATH } from './lib/queue-board';
 
@@ -82,9 +82,8 @@ const gracefulShutdown = async (signal: string) => {
       await prisma.$disconnect();
       logger.info('Prisma disconnected');
 
-      // Disconnect Redis clients
-      await Promise.all([redisClient.quit(), redisSubscriber.quit()]);
-      logger.info('Redis clients disconnected');
+      await redisClient.quit();
+      logger.info('Redis client disconnected');
 
       logger.info('Graceful shutdown completed');
       process.exit(0);

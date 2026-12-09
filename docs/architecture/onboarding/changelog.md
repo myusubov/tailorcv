@@ -6,6 +6,31 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-09
+
+### Selected Repositories Stored as Rows With a Status
+
+- **Decision:** Each selected repository is a `ResumeRepository` row with a status, in place of three list columns on the resume; see [ADR 0006](adr/0006-store-selected-repositories-as-rows-with-a-status.md).
+- **Problem:** A resume kept its repositories in `sourceRepoIds`, `analyzedRepoIds` and `failedRepoNames`, so one repository's id, name and state were spread over three arrays, and its name existed only after it failed. The resume page needs the names and a warning that names the failed repositories.
+- **Solution:**
+  1. **Schema — `apps/backend/prisma/schema.prisma`, migration `20261209085948_add_resume_repositories`**: `ResumeRepository` (`githubRepoId`, `repoFullName`, `status` of the new `ResumeRepositoryStatus`), unique on `(resumeId, githubRepoId)` and deleted with the resume. The migration drops the three list columns and their data; nothing is copied.
+  2. **Request — `apps/backend/src/schemas/github.schema.ts`, `controllers/github.controller.ts`, `apps/frontend/lib/types/github.ts`, `app/components/onboarding/github/github-step.tsx`**: the body carries `repos: [{ id, fullName }]` (1 to 3, no repeated id) in place of `repoIds`. The component looks each name up in the loaded repository list and shows a toast instead of sending when one is missing.
+  3. **Create — `apps/backend/src/services/resume.service.ts`, `types/resume.ts`**: `createResume` takes `repos` and creates a `PENDING` row per repository in the same write, skipping duplicates.
+  4. **Job — `apps/backend/src/services/resume-generation.service.ts`**: `updateResumeRepositoriesStatus` replaces `saveFailedRepoNames` and `saveAnalyzedRepoIds`: `FAILED` for `failedRepoIds`, then `ANALYZED` after `storeAnalyses`. `loadStoredAnalysis` reads the `ANALYZED` rows, and the all-failed check compares `failedRepoIds` with the row count. The worker read selects only `githubRepoId` and `status`.
+  5. **Read and page — `resume.service.ts` (`getResumeForUser`), `apps/frontend/lib/types/resumes.ts`, `app/(resume)/resumes/[id]/page.tsx`**: the resume response includes `repositories` ordered by `repoFullName`, replacing `failedRepoNames` in the frontend type, and the page lists the `FAILED` ones in a warning when the resume is `READY`.
+  6. **Tests — `resume.service.test.ts`, `resume-generation.service.test.ts`**: rewritten for the new function and the rows-based reuse, including a retry with one `ANALYZED` and one `FAILED` row.
+- **Outcome:** The migration was applied once with `prisma migrate deploy` to the database in `apps/backend/.env`. The tests were rewritten against mocked Prisma and not run, no lint or typecheck was run, and Analyze was not clicked. The `GENERATING` guard of the replaced writers is gone, repository names from the browser are not verified, and a resume created before this change has no rows.
+
+### Unused Streaming Helpers Removed
+
+- **Decision:** Delete the streaming helpers that no route used, instead of keeping them for a job-progress endpoint.
+- **Problem:** `CLAUDE.md` kept a pattern for helpers left over from the AI chat removed on 2026-10-27. At HEAD only those helpers used `redisSubscriber`, a second Redis connection that never subscribed, and `@microsoft/fetch-event-source`.
+- **Solution:**
+  1. **Backend — `apps/backend/src/utils/ai-stream-sse.ts`, `lib/redis.ts`, `server.ts`**: the file is deleted, and `redisSubscriber` is removed along with its connect and quit calls.
+  2. **Frontend — `apps/frontend/lib/hooks/use-stream.ts`, `lib/http/define-stream.ts`, `lib/api/client.ts`, `package.json`, root `package-lock.json`**: both files are deleted, `backendStream` is removed, and the `@microsoft/fetch-event-source` dependency goes.
+  3. **Guidance — `CLAUDE.md`**: the "SSE Streaming" pattern and the two utility rows are removed.
+- **Outcome:** A search of `apps` and `packages` source finds no remaining reference; only the build output `apps/backend/dist` still has the old declaration files. Nothing was typechecked, built or tested after the deletions. The `CLAUDE.md` rule against `useState` for streamed data stays. No job-progress endpoint exists.
+
 ## 2026-12-01
 
 ### Retry for INTERNAL_ERROR

@@ -8,7 +8,7 @@ const STATUS_STYLES = {
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-default px-3 py-1 text-sm">
+    <span className="bg-default rounded-full px-3 py-1 text-sm">
       {children}
     </span>
   );
@@ -29,6 +29,9 @@ export default async function ResumePage(props: PageProps<'/resumes/[id]'>) {
   }
 
   const resume = result.data;
+  const failedRepositories = resume.repositories.filter(
+    (repository) => repository.status === 'FAILED',
+  );
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
@@ -40,19 +43,37 @@ export default async function ResumePage(props: PageProps<'/resumes/[id]'>) {
           {resume.failureReason ? `: ${resume.failureReason}` : ''}
         </span>
         <h1 className="text-3xl font-bold">{resume.headline}</h1>
-        <p className="leading-relaxed text-muted">{resume.summary}</p>
+        <p className="text-muted leading-relaxed">{resume.summary}</p>
       </header>
+
+      {resume.status === 'READY' && failedRepositories.length > 0 && (
+        <div
+          role="status"
+          className="bg-warning/15 text-warning rounded-xl p-4"
+        >
+          <p className="font-medium">
+            Some repositories did not succeed, so this resume does not include
+            them:
+          </p>
+          <ul className="mt-2 list-disc pl-5">
+            {failedRepositories.map((repository) => (
+              <li key={repository.id}>{repository.repoFullName}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm">Create a new resume to include them.</p>
+        </div>
+      )}
 
       <section aria-labelledby="skills-heading" className="flex flex-col gap-4">
         <h2
           id="skills-heading"
-          className="border-b border-separator pb-2 text-xl font-semibold"
+          className="border-separator border-b pb-2 text-xl font-semibold"
         >
           Skills
         </h2>
         {resume.skillGroups.map((group) => (
           <div key={group.id} className="flex flex-col gap-2">
-            <h3 className="text-sm font-medium uppercase tracking-wide text-muted">
+            <h3 className="text-muted text-sm font-medium tracking-wide uppercase">
               {group.title}
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -70,21 +91,21 @@ export default async function ResumePage(props: PageProps<'/resumes/[id]'>) {
       >
         <h2
           id="projects-heading"
-          className="border-b border-separator pb-2 text-xl font-semibold"
+          className="border-separator border-b pb-2 text-xl font-semibold"
         >
           Projects
         </h2>
         {resume.projects.map((project) => (
           <article
             key={project.id}
-            className="flex flex-col gap-3 rounded-xl border border-separator bg-surface p-5"
+            className="border-separator bg-surface flex flex-col gap-3 rounded-xl border p-5"
           >
             <div>
               <h3 className="text-lg font-semibold">{project.name}</h3>
               {project.repoUrl && (
                 <a
                   href={project.repoUrl}
-                  className="text-sm text-accent hover:underline"
+                  className="text-accent text-sm hover:underline"
                 >
                   {project.repoUrl}
                 </a>

@@ -58,7 +58,12 @@ export type GetResumeOutput = {
   id: string;
   status: 'GENERATING' | 'READY' | 'FAILED';
   failureReason: string | null;
-  failedRepoNames: string[];
+  repositories: {
+    id: string;
+    githubRepoId: string;
+    repoFullName: string;
+    status: 'PENDING' | 'ANALYZED' | 'FAILED';
+  }[];
   headline: string | null;
   summary: string | null;
   skillGroups: {

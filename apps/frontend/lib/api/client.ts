@@ -187,22 +187,3 @@ export async function backendRequest<T>(
     };
   }
 }
-
-/**
- * Specialized handler for Server-Sent Events (SSE).
- * Reuses authentication and URL logic but returns a raw Response.
- */
-export async function backendStream(
-  path: string,
-  options: Omit<BackendRequestOptions, 'revalidate' | 'tags'> = {},
-): Promise<Response> {
-  const response = await backendFetch(path, {
-    ...options,
-    headers: {
-      ...options.headers,
-      Accept: 'text/event-stream',
-    },
-  });
-
-  return response;
-}

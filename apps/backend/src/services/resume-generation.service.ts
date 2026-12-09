@@ -21,9 +21,8 @@ import {
   getResumeIdForUser,
   markResumeFailed,
   resetFailedResume,
-  saveAnalyzedRepoIds,
-  saveFailedRepoNames,
   saveResumeContent,
+  updateResumeRepositoriesStatus,
 } from './resume.service';
 import { analyzeGithubRepositories } from './github-analysis.service';
 import { getStoredAnalyses, storeAnalyses } from './analysis.service';
@@ -169,26 +168,28 @@ async function analyzeAndStoreRepositories(resume: ResumeForWorker) {
 
   const analysis = await analyzeGithubRepositories({
     clerkUserId: resume.userId,
-    repoIds: resume.sourceRepoIds.map((id) => Number(id)),
+    repoIds: resume.repositories.map((repo) => Number(repo.githubRepoId)),
     accessToken: validConnection.installationAccessToken,
   });
   // allSettled lets both writes finish before a failure is rethrown, so
   // the job's retry never starts while one of them is still running.
   const writes = await Promise.allSettled([
-    saveFailedRepoNames({
+    updateResumeRepositoriesStatus({
       resumeId: resume.id,
-      failedRepoNames: analysis.failedRepoNames,
+      status: 'FAILED',
+      githubRepoIds: analysis.failedRepoIds.map(String),
     }),
     storeAnalyses({
       userId: resume.userId,
       summaries: analysis.summaries,
     }).then(() =>
-      saveAnalyzedRepoIds({
+      updateResumeRepositoriesStatus({
         resumeId: resume.id,
-        analyzedRepoIds: analysis.summaries.map((summary) =>
+        status: 'ANALYZED',
+        githubRepoIds: analysis.summaries.map((summary) =>
           String(summary.repository.id),
         ),
-      }),
+      })
     ),
   ]);
   const rejected = writes.find(
@@ -198,25 +199,28 @@ async function analyzeAndStoreRepositories(resume: ResumeForWorker) {
   return analysis;
 }
 
-// Returns null unless every repository saved on the resume still has a stored
-// analysis, so the caller falls back to the full flow.
+// Returns null unless every ANALYZED repository still has a stored analysis, so
+// the caller falls back to the full flow. FAILED repositories are skipped here.
 async function loadStoredAnalysis(
   resume: ResumeForWorker,
 ): Promise<AnalyzeGithubReposResponse | null> {
-  if (resume.analyzedRepoIds.length === 0) return null;
+  const analyzedRepoIds = resume.repositories
+    .filter((repo) => repo.status === 'ANALYZED')
+    .map((repo) => repo.githubRepoId);
+  if (analyzedRepoIds.length === 0) return null;
   const summaries = await getStoredAnalyses({
     userId: resume.userId,
-    repoIds: resume.analyzedRepoIds,
+    repoIds: analyzedRepoIds,
   });
-  if (summaries.length !== resume.analyzedRepoIds.length) return null;
+  if (summaries.length !== analyzedRepoIds.length) return null;
   return { failedRepoIds: [], failedRepoNames: [], summaries };
 }
 
 /**
- * Runs one generation job: reuses the stored analysis when every saved repo
- * still has one, else analyzes the source repositories, then asks Gemini and
- * saves the content. GitHub access loss, failed analysis or a failed Gemini call
- * marks the resume `FAILED`; any other error is thrown so BullMQ retries.
+ * Runs one generation job: reuses the stored analysis when every ANALYZED
+ * repository still has one, else analyzes the resume's repositories, then asks
+ * Gemini and saves the content. GitHub access loss, failed analysis or a failed
+ * Gemini call marks the resume `FAILED`; any other error is thrown for a retry.
  */
 export async function generateResume(resumeId: string) {
   const resume = await getResumeByIdForWorker({ resumeId });
@@ -236,7 +240,7 @@ export async function generateResume(resumeId: string) {
     (await analyzeAndStoreRepositories(resume));
   if (!analysis) return;
 
-  if (analysis.failedRepoIds.length === resume.sourceRepoIds.length) {
+  if (analysis.failedRepoIds.length === resume.repositories.length) {
     logger.warn(
       { resumeId, userId: resume.userId },
       'All source repositories failed analysis, marking resume as failed',

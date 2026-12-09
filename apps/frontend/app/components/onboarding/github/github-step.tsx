@@ -133,6 +133,17 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
   };
 
   const handleAnalyze = (selectedRepoIds: number[]) => {
+    const repos = selectedRepoIds.flatMap((id) => {
+      const repo = githubRepos?.repositories.find((r) => r.id === id);
+      return repo ? [{ id: repo.id, fullName: repo.full_name }] : [];
+    });
+    if (repos.length !== selectedRepoIds.length) {
+      toast.danger(
+        'Some selected repositories could not be found. Reload and try again.',
+      );
+      return;
+    }
+
     const lastAttempt = lastAttemptRef.current;
     const isNewAttempt =
       selectedRepoIds.length !== lastAttempt.repoIds.length ||
@@ -146,8 +157,8 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
     }
 
     analyzeMutation({
-      repoIds: selectedRepoIds,
       idempotencyKey: lastAttemptRef.current.key,
+      repos,
     });
   };
 

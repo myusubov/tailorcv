@@ -12,10 +12,9 @@ const mocks = vi.hoisted(() => ({
   getResumeByIdForWorker: vi.fn(),
   getResumeIdForUser: vi.fn(),
   resetFailedResume: vi.fn(),
-  saveAnalyzedRepoIds: vi.fn(),
+  updateResumeRepositoriesStatus: vi.fn(),
   getStoredAnalyses: vi.fn(),
   markResumeFailed: vi.fn(),
-  saveFailedRepoNames: vi.fn(),
   saveResumeContent: vi.fn(),
   getGithubConnection: vi.fn(),
   getValidInstallationToken: vi.fn(),
@@ -38,9 +37,8 @@ vi.mock('./resume.service', () => ({
   getResumeByIdForWorker: mocks.getResumeByIdForWorker,
   getResumeIdForUser: mocks.getResumeIdForUser,
   resetFailedResume: mocks.resetFailedResume,
-  saveAnalyzedRepoIds: mocks.saveAnalyzedRepoIds,
+  updateResumeRepositoriesStatus: mocks.updateResumeRepositoriesStatus,
   markResumeFailed: mocks.markResumeFailed,
-  saveFailedRepoNames: mocks.saveFailedRepoNames,
   saveResumeContent: mocks.saveResumeContent,
 }));
 vi.mock('./github-analysis.service', () => ({
@@ -66,6 +64,27 @@ const summaries = [
   { marker: 'summary-202', repository: { id: 202 } },
 ];
 const content = { headline: 'Generated headline' };
+
+function makeRepository(
+  id: number,
+  status: 'PENDING' | 'ANALYZED' | 'FAILED' = 'PENDING',
+) {
+  return {
+    id: `row-${id}`,
+    resumeId: 'resume-1',
+    githubRepoId: String(id),
+    repoFullName: `owner/repo-${id}`,
+    status,
+  };
+}
+
+type StatusUpdate = { status: string; githubRepoIds: string[] };
+
+function statusUpdates(status: string) {
+  return mocks.updateResumeRepositoriesStatus.mock.calls
+    .map(([update]: [StatusUpdate]) => update)
+    .filter((update: StatusUpdate) => update.status === status);
+}
 
 describe('enqueueResumeGeneration', () => {
   beforeEach(() => {
@@ -112,8 +131,7 @@ describe('generateResume', () => {
       id: 'resume-1',
       status: 'GENERATING',
       userId: 'user-1',
-      sourceRepoIds: ['101', '202'],
-      analyzedRepoIds: [],
+      repositories: [makeRepository(101), makeRepository(202)],
     });
     mocks.getGithubConnection.mockResolvedValue({ id: 'connection-1' });
     mocks.getValidInstallationToken.mockResolvedValue({
@@ -126,11 +144,10 @@ describe('generateResume', () => {
     });
     mocks.storeAnalyses.mockResolvedValue(undefined);
     mocks.getStoredAnalyses.mockResolvedValue([]);
-    mocks.saveAnalyzedRepoIds.mockResolvedValue(undefined);
+    mocks.updateResumeRepositoriesStatus.mockResolvedValue(undefined);
     mocks.generateResumeContent.mockResolvedValue(content);
     mocks.saveResumeContent.mockResolvedValue(true);
     mocks.markResumeFailed.mockResolvedValue(true);
-    mocks.saveFailedRepoNames.mockResolvedValue(true);
   });
 
   describe('when there is nothing to generate', () => {
@@ -150,7 +167,7 @@ describe('generateResume', () => {
           id: 'resume-1',
           status,
           userId: 'user-1',
-          sourceRepoIds: ['101'],
+          repositories: [makeRepository(101)],
         });
 
         await expect(generateResume('resume-1')).resolves.toBeUndefined();
@@ -246,8 +263,7 @@ describe('generateResume', () => {
         id: 'resume-1',
         status: 'GENERATING',
         userId: 'user-1',
-        sourceRepoIds: ['101'],
-        analyzedRepoIds: [],
+        repositories: [makeRepository(101)],
       });
       mocks.analyzeGithubRepositories.mockResolvedValue({
         summaries: [],
@@ -263,7 +279,7 @@ describe('generateResume', () => {
       });
     });
 
-    it('continues with the repositories that succeeded and saves the names of the failed ones', async () => {
+    it('continues with the repositories that succeeded and marks the failed ones FAILED', async () => {
       mocks.analyzeGithubRepositories.mockResolvedValue({
         summaries: [summaries[0]],
         failedRepoIds: [202],
@@ -272,9 +288,10 @@ describe('generateResume', () => {
 
       await generateResume('resume-1');
 
-      expect(mocks.saveFailedRepoNames).toHaveBeenCalledWith({
+      expect(mocks.updateResumeRepositoriesStatus).toHaveBeenCalledWith({
         resumeId: 'resume-1',
-        failedRepoNames: ['web'],
+        status: 'FAILED',
+        githubRepoIds: ['202'],
       });
       expect(mocks.storeAnalyses).toHaveBeenCalledWith({
         userId: 'user-1',
@@ -287,32 +304,32 @@ describe('generateResume', () => {
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
 
-    it('saves an empty list of failed repository names when none failed', async () => {
+    it('marks no repository FAILED when none failed', async () => {
       await generateResume('resume-1');
 
-      expect(mocks.saveFailedRepoNames).toHaveBeenCalledWith({
-        resumeId: 'resume-1',
-        failedRepoNames: [],
+      statusUpdates('FAILED').forEach((update) => {
+        expect(update.githubRepoIds).toEqual([]);
       });
     });
 
-    it('does not look up stored analyses when the resume has none saved', async () => {
+    it('does not look up stored analyses when no repository is ANALYZED yet', async () => {
       await generateResume('resume-1');
 
       expect(mocks.getStoredAnalyses).not.toHaveBeenCalled();
       expect(mocks.analyzeGithubRepositories).toHaveBeenCalledTimes(1);
     });
 
-    it('saves the ids of the analyzed repositories', async () => {
+    it('marks the analyzed repositories ANALYZED', async () => {
       await generateResume('resume-1');
 
-      expect(mocks.saveAnalyzedRepoIds).toHaveBeenCalledWith({
+      expect(mocks.updateResumeRepositoriesStatus).toHaveBeenCalledWith({
         resumeId: 'resume-1',
-        analyzedRepoIds: ['101', '202'],
+        status: 'ANALYZED',
+        githubRepoIds: ['101', '202'],
       });
     });
 
-    it('saves only the ids of the repositories that were analyzed', async () => {
+    it('marks only the repositories that were analyzed ANALYZED', async () => {
       mocks.analyzeGithubRepositories.mockResolvedValue({
         summaries: [summaries[0]],
         failedRepoIds: [202],
@@ -321,31 +338,40 @@ describe('generateResume', () => {
 
       await generateResume('resume-1');
 
-      expect(mocks.saveAnalyzedRepoIds).toHaveBeenCalledWith({
-        resumeId: 'resume-1',
-        analyzedRepoIds: ['101'],
-      });
+      expect(statusUpdates('ANALYZED')).toEqual([
+        { resumeId: 'resume-1', status: 'ANALYZED', githubRepoIds: ['101'] },
+      ]);
     });
 
-    it('saves the analyzed repository ids only after the analyses are stored', async () => {
+    it('marks the repositories ANALYZED only after the analyses are stored', async () => {
       await generateResume('resume-1');
 
+      const analyzedCallIndex =
+        mocks.updateResumeRepositoriesStatus.mock.calls.findIndex(
+          ([update]: [StatusUpdate]) => update.status === 'ANALYZED',
+        );
       expect(mocks.storeAnalyses.mock.invocationCallOrder[0]).toBeLessThan(
-        mocks.saveAnalyzedRepoIds.mock.invocationCallOrder[0],
+        mocks.updateResumeRepositoriesStatus.mock.invocationCallOrder[
+          analyzedCallIndex
+        ],
       );
     });
 
-    it('does not save the analyzed repository ids when storing the analyses fails', async () => {
+    it('does not mark any repository ANALYZED when storing the analyses fails', async () => {
       mocks.storeAnalyses.mockRejectedValue(new Error('database unavailable'));
 
       await generateResume('resume-1').catch(() => undefined);
 
-      expect(mocks.saveAnalyzedRepoIds).not.toHaveBeenCalled();
+      expect(statusUpdates('ANALYZED')).toEqual([]);
     });
 
-    it('rethrows a failure to save the failed names after the analyses were still stored', async () => {
+    it('rethrows a failure to mark the failed repositories after the analyses were still stored', async () => {
       const error = new Error('database unavailable');
-      mocks.saveFailedRepoNames.mockRejectedValue(error);
+      mocks.updateResumeRepositoriesStatus.mockImplementation(
+        async ({ status }: StatusUpdate) => {
+          if (status === 'FAILED') throw error;
+        },
+      );
 
       await expect(generateResume('resume-1')).rejects.toBe(error);
 
@@ -353,9 +379,13 @@ describe('generateResume', () => {
       expect(mocks.generateResumeContent).not.toHaveBeenCalled();
     });
 
-    it('rethrows a failure to save the analyzed ids and does not call Gemini', async () => {
+    it('rethrows a failure to mark the analyzed repositories and does not call Gemini', async () => {
       const error = new Error('database unavailable');
-      mocks.saveAnalyzedRepoIds.mockRejectedValue(error);
+      mocks.updateResumeRepositoriesStatus.mockImplementation(
+        async ({ status }: StatusUpdate) => {
+          if (status === 'ANALYZED') throw error;
+        },
+      );
 
       await expect(generateResume('resume-1')).rejects.toBe(error);
 
@@ -379,13 +409,15 @@ describe('generateResume', () => {
         id: 'resume-1',
         status: 'GENERATING',
         userId: 'user-1',
-        sourceRepoIds: ['101', '202'],
-        analyzedRepoIds: ['101', '202'],
+        repositories: [
+          makeRepository(101, 'ANALYZED'),
+          makeRepository(202, 'ANALYZED'),
+        ],
       });
       mocks.getStoredAnalyses.mockResolvedValue(summaries);
     });
 
-    it('loads the stored analyses of the saved repository ids for the same user', async () => {
+    it('loads the stored analyses of the ANALYZED repositories for the same user', async () => {
       await generateResume('resume-1');
 
       expect(mocks.getStoredAnalyses).toHaveBeenCalledWith({
@@ -399,7 +431,32 @@ describe('generateResume', () => {
 
       expect(mocks.analyzeGithubRepositories).not.toHaveBeenCalled();
       expect(mocks.storeAnalyses).not.toHaveBeenCalled();
-      expect(mocks.saveAnalyzedRepoIds).not.toHaveBeenCalled();
+      expect(mocks.updateResumeRepositoriesStatus).not.toHaveBeenCalled();
+    });
+
+    it('reuses only the ANALYZED repositories when another one is FAILED', async () => {
+      mocks.getResumeByIdForWorker.mockResolvedValue({
+        id: 'resume-1',
+        status: 'GENERATING',
+        userId: 'user-1',
+        repositories: [
+          makeRepository(101, 'ANALYZED'),
+          makeRepository(202, 'FAILED'),
+        ],
+      });
+      mocks.getStoredAnalyses.mockResolvedValue([summaries[0]]);
+
+      await generateResume('resume-1');
+
+      expect(mocks.getStoredAnalyses).toHaveBeenCalledWith({
+        userId: 'user-1',
+        repoIds: ['101'],
+      });
+      expect(mocks.analyzeGithubRepositories).not.toHaveBeenCalled();
+      expect(mocks.generateResumeContent).toHaveBeenCalledWith({
+        repositories: [summaries[0]],
+      });
+      expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
 
     it('does not check the GitHub connection or refresh the token', async () => {
@@ -429,12 +486,6 @@ describe('generateResume', () => {
         failureReason: ErrorCode.GITHUB_CONNECTION_REQUIRED,
       });
       expect(mocks.analyzeGithubRepositories).not.toHaveBeenCalled();
-    });
-
-    it('leaves the saved failed repository names untouched', async () => {
-      await generateResume('resume-1');
-
-      expect(mocks.saveFailedRepoNames).not.toHaveBeenCalled();
     });
 
     it('gives Gemini the stored analyses and saves what it returns', async () => {

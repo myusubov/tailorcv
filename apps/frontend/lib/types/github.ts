@@ -25,7 +25,7 @@ export interface InitiateGithubAuthOutput {
 }
 
 export type AnalyzeGithubReposInput = {
-  repoIds: number[];
+  repos: { id: number; fullName: string }[];
   idempotencyKey: string;
 };
 

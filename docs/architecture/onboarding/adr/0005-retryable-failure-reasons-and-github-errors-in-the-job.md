@@ -1,6 +1,6 @@
 # ADR 0005: Retryable Failure Reasons and GitHub Errors in the Job
 
-- **Status:** Accepted
+- **Status:** Accepted; `analyzedRepoIds` and `failedRepoNames` were replaced by repository rows in [ADR 0006](0006-store-selected-repositories-as-rows-with-a-status.md)
 - **Date:** 2026-11-28
 - **Domain:** docs/architecture/onboarding/
 - **Related changelog entry:** [changelog.md](../changelog.md#retry-for-github_repo_analysis_failed-and-github-errors-in-the-job)
