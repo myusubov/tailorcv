@@ -15,7 +15,7 @@
 | Route protection / middleware                    | [auth/README.md](auth/README.md)                                                           | [auth/sso/README.md](auth/sso/README.md), `proxy.ts`, `apps/frontend/lib/auth/guards.ts`                               |
 | Onboarding method or manual-entry flow changes   | [onboarding/README.md](onboarding/README.md)                                               | `apps/frontend/app/onboarding/page.tsx`, `apps/frontend/app/components/onboarding/`                                    |
 | Duplicate-safe resume creation (idempotency key) | [onboarding/README.md](onboarding/README.md)                                               | [onboarding/adr/0002-store-idempotency-key-on-the-created-row.md](onboarding/adr/0002-store-idempotency-key-on-the-created-row.md), `apps/backend/src/services/resume.service.ts` |
-| Resume generation job, queue, worker, retry or Gemini call | [onboarding/README.md](onboarding/README.md)                                            | [onboarding/adr/0003-generate-resume-content-in-a-queue-worker.md](onboarding/adr/0003-generate-resume-content-in-a-queue-worker.md), [onboarding/adr/0004-retry-a-failed-resume-from-its-stored-analysis.md](onboarding/adr/0004-retry-a-failed-resume-from-its-stored-analysis.md), [onboarding/adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md](onboarding/adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md), `apps/backend/src/services/resume-generation.service.ts`, `apps/backend/src/lib/resume-worker.ts` |
+| Resume generation job, queue, worker, retry, progress stream or Gemini call | [onboarding/README.md](onboarding/README.md)                                            | [onboarding/adr/0003-generate-resume-content-in-a-queue-worker.md](onboarding/adr/0003-generate-resume-content-in-a-queue-worker.md), [onboarding/adr/0004-retry-a-failed-resume-from-its-stored-analysis.md](onboarding/adr/0004-retry-a-failed-resume-from-its-stored-analysis.md), [onboarding/adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md](onboarding/adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md), [onboarding/adr/0007-stream-resume-stages-over-server-sent-events.md](onboarding/adr/0007-stream-resume-stages-over-server-sent-events.md), `apps/backend/src/services/resume-generation.service.ts`, `apps/backend/src/lib/resume-worker.ts`, `apps/backend/src/controllers/resume.controller.ts` |
 | Resume data model or profile-to-resume copy      | [onboarding/README.md](onboarding/README.md)                                               | [onboarding/adr/0001-copy-profile-data-into-each-resume.md](onboarding/adr/0001-copy-profile-data-into-each-resume.md), [onboarding/adr/0006-store-selected-repositories-as-rows-with-a-status.md](onboarding/adr/0006-store-selected-repositories-as-rows-with-a-status.md), `apps/backend/prisma/schema.prisma` |
 | Landing page sections, copy, screenshots or motion | [ui/README.md](ui/README.md)                                                             | `apps/frontend/app/components/landing/`, [ui/changelog.md](ui/changelog.md)                                           |
 | HeroUI components, theme, or version changes     | [ui/README.md](ui/README.md)                                                               | `apps/frontend/package.json`, `apps/frontend/app/globals.css`, [ui/adr/](ui/adr/)                                      |
@@ -68,6 +68,7 @@
 
 ### Utilities & Patterns
 
+- [code-patterns.md](code-patterns.md) - Code patterns, shared utilities, CRUD endpoint workflow, and naming conventions
 - [dependency-management/README.md](dependency-management/README.md) - Workspace dependency ownership, audit remediation, and verified override rules
 - [development-environment/README.md](development-environment/README.md) - Local Next.js development access across WSL, Windows, and LAN boundaries
 
@@ -89,7 +90,7 @@
 2. Relevant domain/subsystem `README.md` - Understand current architecture and patterns
 3. Relevant `changelog.md` - Check recent implementation history
 4. Relevant `adr/` folder - Check durable architecture decisions, if any
-5. `CLAUDE.md` (project root) - Follow code patterns and naming conventions
+5. [code-patterns.md](code-patterns.md) - Follow code patterns and naming conventions
 
 ### 2. **Debugging an Issue**
 
