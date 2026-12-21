@@ -247,11 +247,29 @@ export async function getResumeIdForUser({
 }
 
 /**
+ * Returns only the status of the user's resume, or `null` when it does not exist
+ * or belongs to another user.
+ */
+export async function getResumeStatusForUser({
+  resumeId,
+  userId,
+}: GetResumeForUserInput) {
+  return prisma.resume.findFirst({
+    where: { id: resumeId, userId },
+    select: { status: true },
+  });
+}
+
+/**
  * Sets the status of the resume's repositories with the listed GitHub ids in one
  * query. Makes no query for an empty list and does not check the resume's own
  * status.
  */
-export async function updateResumeRepositoriesStatus({ resumeId, status, githubRepoIds }: UpdateResumeRepositoriesStatusInput){
+export async function updateResumeRepositoriesStatus({
+  resumeId,
+  status,
+  githubRepoIds,
+}: UpdateResumeRepositoriesStatusInput) {
   if (githubRepoIds.length === 0) return;
 
   await prisma.resumeRepository.updateMany({
@@ -264,7 +282,7 @@ export async function updateResumeRepositoriesStatus({ resumeId, status, githubR
     data: {
       status,
     },
-  })
+  });
 }
 
 const RETRYABLE_FAILURE_REASONS = [

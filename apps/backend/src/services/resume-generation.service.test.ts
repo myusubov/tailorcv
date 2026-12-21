@@ -82,7 +82,7 @@ type StatusUpdate = { status: string; githubRepoIds: string[] };
 
 function statusUpdates(status: string) {
   return mocks.updateResumeRepositoriesStatus.mock.calls
-    .map(([update]: [StatusUpdate]) => update)
+    .map(([update]) => update as StatusUpdate)
     .filter((update: StatusUpdate) => update.status === status);
 }
 
@@ -125,6 +125,8 @@ describe('enqueueResumeGeneration', () => {
 });
 
 describe('generateResume', () => {
+  const reportStage = vi.fn();
+
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset());
     mocks.getResumeByIdForWorker.mockResolvedValue({
@@ -154,7 +156,9 @@ describe('generateResume', () => {
     it('skips a resume that does not exist', async () => {
       mocks.getResumeByIdForWorker.mockResolvedValue(null);
 
-      await expect(generateResume('resume-1')).resolves.toBeUndefined();
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).resolves.toBeUndefined();
 
       expect(mocks.getGithubConnection).not.toHaveBeenCalled();
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
@@ -170,7 +174,9 @@ describe('generateResume', () => {
           repositories: [makeRepository(101)],
         });
 
-        await expect(generateResume('resume-1')).resolves.toBeUndefined();
+        await expect(
+          generateResume({ resumeId: 'resume-1', reportStage }),
+        ).resolves.toBeUndefined();
 
         expect(mocks.analyzeGithubRepositories).not.toHaveBeenCalled();
         expect(mocks.generateResumeContent).not.toHaveBeenCalled();
@@ -184,7 +190,9 @@ describe('generateResume', () => {
     it('marks the resume FAILED with GITHUB_CONNECTION_REQUIRED when there is no connection', async () => {
       mocks.getGithubConnection.mockResolvedValue(null);
 
-      await expect(generateResume('resume-1')).resolves.toBeUndefined();
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).resolves.toBeUndefined();
 
       expect(mocks.markResumeFailed).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -199,7 +207,9 @@ describe('generateResume', () => {
         new AppError('Suspended', ErrorCode.GITHUB_APP_SUSPENDED, 403),
       );
 
-      await expect(generateResume('resume-1')).resolves.toBeUndefined();
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).resolves.toBeUndefined();
 
       expect(mocks.markResumeFailed).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -216,7 +226,9 @@ describe('generateResume', () => {
       );
       mocks.getValidInstallationToken.mockRejectedValue(error);
 
-      await expect(generateResume('resume-1')).rejects.toBe(error);
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).rejects.toBe(error);
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
@@ -225,7 +237,9 @@ describe('generateResume', () => {
       const error = new Error('socket hang up');
       mocks.getValidInstallationToken.mockRejectedValue(error);
 
-      await expect(generateResume('resume-1')).rejects.toBe(error);
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).rejects.toBe(error);
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
@@ -233,7 +247,7 @@ describe('generateResume', () => {
 
   describe('repository analysis', () => {
     it('analyzes the source repositories as numbers with the refreshed token', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.analyzeGithubRepositories).toHaveBeenCalledWith({
         clerkUserId: 'user-1',
@@ -249,7 +263,9 @@ describe('generateResume', () => {
         failedRepoNames: ['api', 'web'],
       });
 
-      await expect(generateResume('resume-1')).resolves.toBeUndefined();
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).resolves.toBeUndefined();
 
       expect(mocks.markResumeFailed).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -271,7 +287,7 @@ describe('generateResume', () => {
         failedRepoNames: ['api'],
       });
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.markResumeFailed).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -286,7 +302,7 @@ describe('generateResume', () => {
         failedRepoNames: ['web'],
       });
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.updateResumeRepositoriesStatus).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -305,7 +321,7 @@ describe('generateResume', () => {
     });
 
     it('marks no repository FAILED when none failed', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       statusUpdates('FAILED').forEach((update) => {
         expect(update.githubRepoIds).toEqual([]);
@@ -313,14 +329,14 @@ describe('generateResume', () => {
     });
 
     it('does not look up stored analyses when no repository is ANALYZED yet', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.getStoredAnalyses).not.toHaveBeenCalled();
       expect(mocks.analyzeGithubRepositories).toHaveBeenCalledTimes(1);
     });
 
     it('marks the analyzed repositories ANALYZED', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.updateResumeRepositoriesStatus).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -336,7 +352,7 @@ describe('generateResume', () => {
         failedRepoNames: ['web'],
       });
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(statusUpdates('ANALYZED')).toEqual([
         { resumeId: 'resume-1', status: 'ANALYZED', githubRepoIds: ['101'] },
@@ -344,11 +360,11 @@ describe('generateResume', () => {
     });
 
     it('marks the repositories ANALYZED only after the analyses are stored', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       const analyzedCallIndex =
         mocks.updateResumeRepositoriesStatus.mock.calls.findIndex(
-          ([update]: [StatusUpdate]) => update.status === 'ANALYZED',
+          ([update]) => (update as StatusUpdate).status === 'ANALYZED',
         );
       expect(mocks.storeAnalyses.mock.invocationCallOrder[0]).toBeLessThan(
         mocks.updateResumeRepositoriesStatus.mock.invocationCallOrder[
@@ -360,7 +376,9 @@ describe('generateResume', () => {
     it('does not mark any repository ANALYZED when storing the analyses fails', async () => {
       mocks.storeAnalyses.mockRejectedValue(new Error('database unavailable'));
 
-      await generateResume('resume-1').catch(() => undefined);
+      await generateResume({ resumeId: 'resume-1', reportStage }).catch(
+        () => undefined,
+      );
 
       expect(statusUpdates('ANALYZED')).toEqual([]);
     });
@@ -373,7 +391,9 @@ describe('generateResume', () => {
         },
       );
 
-      await expect(generateResume('resume-1')).rejects.toBe(error);
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).rejects.toBe(error);
 
       expect(mocks.storeAnalyses).toHaveBeenCalledTimes(1);
       expect(mocks.generateResumeContent).not.toHaveBeenCalled();
@@ -387,7 +407,9 @@ describe('generateResume', () => {
         },
       );
 
-      await expect(generateResume('resume-1')).rejects.toBe(error);
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).rejects.toBe(error);
 
       expect(mocks.generateResumeContent).not.toHaveBeenCalled();
     });
@@ -396,7 +418,9 @@ describe('generateResume', () => {
       const error = new Error('database unavailable');
       mocks.storeAnalyses.mockRejectedValue(error);
 
-      await expect(generateResume('resume-1')).rejects.toBe(error);
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).rejects.toBe(error);
 
       expect(mocks.generateResumeContent).not.toHaveBeenCalled();
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
@@ -418,7 +442,7 @@ describe('generateResume', () => {
     });
 
     it('loads the stored analyses of the ANALYZED repositories for the same user', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.getStoredAnalyses).toHaveBeenCalledWith({
         userId: 'user-1',
@@ -427,7 +451,7 @@ describe('generateResume', () => {
     });
 
     it('reuses them without analyzing or storing anything', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.analyzeGithubRepositories).not.toHaveBeenCalled();
       expect(mocks.storeAnalyses).not.toHaveBeenCalled();
@@ -446,7 +470,7 @@ describe('generateResume', () => {
       });
       mocks.getStoredAnalyses.mockResolvedValue([summaries[0]]);
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.getStoredAnalyses).toHaveBeenCalledWith({
         userId: 'user-1',
@@ -460,7 +484,7 @@ describe('generateResume', () => {
     });
 
     it('does not check the GitHub connection or refresh the token', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.getGithubConnection).not.toHaveBeenCalled();
       expect(mocks.getValidInstallationToken).not.toHaveBeenCalled();
@@ -469,7 +493,7 @@ describe('generateResume', () => {
     it('still generates the resume when the GitHub connection is gone', async () => {
       mocks.getGithubConnection.mockResolvedValue(null);
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
       expect(mocks.saveResumeContent).toHaveBeenCalledTimes(1);
@@ -479,7 +503,7 @@ describe('generateResume', () => {
       mocks.getStoredAnalyses.mockResolvedValue([summaries[0]]);
       mocks.getGithubConnection.mockResolvedValue(null);
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.markResumeFailed).toHaveBeenCalledWith({
         resumeId: 'resume-1',
@@ -489,7 +513,7 @@ describe('generateResume', () => {
     });
 
     it('gives Gemini the stored analyses and saves what it returns', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.generateResumeContent).toHaveBeenCalledWith({
         repositories: summaries,
@@ -504,7 +528,7 @@ describe('generateResume', () => {
     it('analyzes the repositories again when a stored analysis is missing', async () => {
       mocks.getStoredAnalyses.mockResolvedValue([summaries[0]]);
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.analyzeGithubRepositories).toHaveBeenCalledWith({
         clerkUserId: 'user-1',
@@ -526,7 +550,9 @@ describe('generateResume', () => {
           new ApiError({ message: 'Rejected', status }),
         );
 
-        await expect(generateResume('resume-1')).resolves.toBeUndefined();
+        await expect(
+          generateResume({ resumeId: 'resume-1', reportStage }),
+        ).resolves.toBeUndefined();
 
         expect(mocks.markResumeFailed).toHaveBeenCalledWith({
           resumeId: 'resume-1',
@@ -543,7 +569,9 @@ describe('generateResume', () => {
           new ApiError({ message: 'Try later', status }),
         );
 
-        await expect(generateResume('resume-1')).resolves.toBeUndefined();
+        await expect(
+          generateResume({ resumeId: 'resume-1', reportStage }),
+        ).resolves.toBeUndefined();
 
         expect(mocks.markResumeFailed).toHaveBeenCalledWith({
           resumeId: 'resume-1',
@@ -561,7 +589,9 @@ describe('generateResume', () => {
       async (_name, error) => {
         mocks.generateResumeContent.mockRejectedValue(error);
 
-        await expect(generateResume('resume-1')).resolves.toBeUndefined();
+        await expect(
+          generateResume({ resumeId: 'resume-1', reportStage }),
+        ).resolves.toBeUndefined();
 
         expect(mocks.markResumeFailed).toHaveBeenCalledWith({
           resumeId: 'resume-1',
@@ -575,7 +605,7 @@ describe('generateResume', () => {
         new ApiError({ message: 'Overloaded', status: 503 }),
       );
 
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.storeAnalyses).toHaveBeenCalledTimes(1);
     });
@@ -583,7 +613,7 @@ describe('generateResume', () => {
 
   describe('when generation succeeds', () => {
     it('gives Gemini the analyzed repositories and saves what it returns', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.generateResumeContent).toHaveBeenCalledWith({
         repositories: summaries,
@@ -596,7 +626,7 @@ describe('generateResume', () => {
     });
 
     it('stores the analyses before it asks Gemini', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.storeAnalyses.mock.invocationCallOrder[0]).toBeLessThan(
         mocks.generateResumeContent.mock.invocationCallOrder[0],
@@ -604,7 +634,7 @@ describe('generateResume', () => {
     });
 
     it('does not mark the resume failed', async () => {
-      await generateResume('resume-1');
+      await generateResume({ resumeId: 'resume-1', reportStage });
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
@@ -612,7 +642,9 @@ describe('generateResume', () => {
     it('resolves without marking it failed when the resume is no longer GENERATING at save time', async () => {
       mocks.saveResumeContent.mockResolvedValue(false);
 
-      await expect(generateResume('resume-1')).resolves.toBeUndefined();
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).resolves.toBeUndefined();
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
@@ -621,7 +653,9 @@ describe('generateResume', () => {
       const error = new Error('transaction rolled back');
       mocks.saveResumeContent.mockRejectedValue(error);
 
-      await expect(generateResume('resume-1')).rejects.toBe(error);
+      await expect(
+        generateResume({ resumeId: 'resume-1', reportStage }),
+      ).rejects.toBe(error);
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });

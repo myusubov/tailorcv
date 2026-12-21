@@ -4,6 +4,7 @@ import { validateParams } from '../middleware/validate';
 import {
   getResumeController,
   retryResumeController,
+  streamResumeController,
 } from '../controllers/resume.controller';
 import { resumeIdParamsSchema } from '../schemas/resume.schema';
 
@@ -14,6 +15,13 @@ resumeRouter.get(
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
   getResumeController,
+);
+
+resumeRouter.get(
+  '/:id/stream',
+  requireClerkAuth,
+  validateParams(resumeIdParamsSchema),
+  streamResumeController,
 );
 
 resumeRouter.post(

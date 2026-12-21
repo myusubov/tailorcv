@@ -7,7 +7,7 @@ import {
 import type { AreaCandidate } from './project-structure-detected-areas.types';
 
 describe('detected area candidates', () => {
-  it('preserves the first primary technology and deduplicates related technologies', () => {
+  it('adds score and evidence for the same primary technology and deduplicates related technologies', () => {
     const candidates = new Map<string, AreaCandidate>();
 
     addAreaScore({
@@ -25,8 +25,8 @@ describe('detected area candidates', () => {
       path: '.',
       score: 1,
       evidence: ['app/page.tsx'],
-      primaryTechnology: 'React',
-      relatedTechnologies: ['React'],
+      primaryTechnology: 'Next.js',
+      relatedTechnologies: ['Next.js', 'React'],
     });
 
     expect(
