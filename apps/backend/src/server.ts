@@ -7,6 +7,7 @@ import { v1Router } from './routes';
 import { env } from './config/env';
 import { errorHandler } from './middleware/error';
 import { AppError } from './utils/AppError';
+import { openStreams } from './utils/sse';
 import { ErrorCode } from 'shared';
 import { logger, requestLogger } from './lib/logger';
 import { prisma } from './lib/prisma';
@@ -92,6 +93,9 @@ const gracefulShutdown = async (signal: string) => {
       process.exit(1);
     }
   });
+
+  // Resume streams never end on their own, so server.close would wait for them.
+  for (const res of openStreams) res.end();
 
   // Force shutdown after 30 seconds if graceful shutdown fails
   setTimeout(() => {

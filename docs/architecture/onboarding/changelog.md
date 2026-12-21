@@ -6,6 +6,20 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-21
+
+### Resume Stages Streamed Over Server-Sent Events
+
+- **Decision:** The API streams a resume's status and stage over server-sent events, fed by the generation queue's events; see [ADR 0007](adr/0007-stream-resume-stages-over-server-sent-events.md).
+- **Problem:** `/resumes/{id}` loads the resume once, so a `GENERATING` resume needs a reload to show its end, and nothing says what the job is doing.
+- **Solution:**
+  1. **Route — `apps/backend/src/routes/resume.router.ts`, `controllers/resume.controller.ts`**: `GET /:id/stream` runs `requireClerkAuth`, `validateParams` and `streamResumeController`. It answers 404 for a resume that is not the user's, returns without opening when the page already closed, then opens the stream and attaches `progress` and `completed` listeners before reading the status and stage together. The first message is `{ status, stage }` (`stage` is `null` when only its read failed; a failed status read is logged and ends the stream). Progress data of this resume's job is forwarded as it is; `completed` reads the status again and sends `{ status }`. A `finished` flag and a `sentProgress` flag drop a first message that would arrive after the final status or a progress message, and closing the page removes both listeners.
+  2. **Helpers — `apps/backend/src/utils/sse.ts`**: `openSseStream` writes the event-stream headers and keeps the response in `openStreams` until it closes; `sendSseMessage` writes one `data:` event.
+  3. **Queue events — `apps/backend/src/lib/resume-queue-events.ts`, `server.ts`**: one `QueueEvents` for the whole API, shared by every stream. On a shutdown signal `server.ts` ends every response in `openStreams`, because streams never end on their own and `server.close` would wait for them; other requests finish on their own.
+  4. **Stages — `lib/resume-worker.ts`, `services/resume-generation.service.ts`, `services/resume.service.ts`, `types/resume.ts`**: `generateResume` takes `{ resumeId, reportStage }`; the worker's `reportStage` calls `job.updateProgress({ stage })` and only logs a failure. The job reports `reading` when it analyzes repositories (not when it reuses a stored analysis) and `writing` before the Gemini call. The `failed` handler is now async: after saving `FAILED` it reports `{ status: 'FAILED' }` through progress, because BullMQ's `failed` event fires before the status is saved. `getResumeGenerationStage` reads the stage from the job's progress and `getResumeStatusForUser` selects only the status.
+  5. **Tests — `apps/backend/src/controllers/resume.controller.test.ts`**: mocked services and queue events cover the 404, the closed page, the order of listening and reading, the first message and its failures, progress and completion for this and another resume, the case where the job completes while the first reads are pending, and listener removal.
+- **Outcome:** A run of the controller tests passed earlier on 2026-12-21, but the file was edited afterwards and not rerun. No lint or typecheck was run, no test covers the worker's progress reports, and nothing ran against a real Redis or a browser. Three cases are `it.todo`. No heartbeat is sent, and no Next.js route or page consumes the stream yet.
+
 ## 2026-12-09
 
 ### Selected Repositories Stored as Rows With a Status

@@ -19,8 +19,19 @@ export type RemoveResumeGenerationJobInput = {
   resumeId: string;
 };
 
+export type GetResumeGenerationStageInput = {
+  resumeId: string;
+};
+
 export type ResumeGenerationJobData = {
   resumeId: string;
+};
+
+export type ResumeStage = 'reading' | 'writing';
+
+export type GenerateResumeInput = {
+  resumeId: string;
+  reportStage: (stage: ResumeStage) => Promise<void>;
 };
 
 export type MarkResumeFailedInput = {

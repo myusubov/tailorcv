@@ -8,7 +8,10 @@ import { resumeGenerationQueue } from '../lib/resume-queue';
 import type {
   EnqueueResumeGenerationInput,
   FailResumeGenerationInput,
+  GenerateResumeInput,
+  GetResumeGenerationStageInput,
   RemoveResumeGenerationJobInput,
+  ResumeStage,
   RetryResumeGenerationInput,
 } from '../types/resume';
 import { AppError } from '../utils/AppError';
@@ -57,6 +60,19 @@ export async function removeResumeGenerationJob({
   resumeId,
 }: RemoveResumeGenerationJobInput) {
   await resumeGenerationQueue.remove(resumeId);
+}
+
+/**
+ * Returns the stage the resume's job last reported, or `undefined` without a job
+ * or a report. A finished job keeps its stage. Rejects if Redis is unreachable.
+ */
+export async function getResumeGenerationStage({
+  resumeId,
+}: GetResumeGenerationStageInput) {
+  const job = await resumeGenerationQueue.getJob(resumeId);
+  const progress = job?.progress;
+  if (typeof progress !== 'object' || !('stage' in progress)) return undefined;
+  return progress.stage as ResumeStage;
 }
 
 /**
@@ -132,7 +148,14 @@ type ResumeForWorker = NonNullable<
 
 // Everything that needs GitHub access lives here, so reusing a stored analysis
 // never calls GitHub. Returns null after marking the resume failed.
-async function analyzeAndStoreRepositories(resume: ResumeForWorker) {
+async function analyzeAndStoreRepositories({
+  resume,
+  reportStage,
+}: {
+  resume: ResumeForWorker;
+  reportStage: GenerateResumeInput['reportStage'];
+}) {
+  await reportStage('reading');
   const githubConnection = await getGithubConnection(resume.userId);
   if (!githubConnection) {
     logger.warn(
@@ -189,7 +212,7 @@ async function analyzeAndStoreRepositories(resume: ResumeForWorker) {
         githubRepoIds: analysis.summaries.map((summary) =>
           String(summary.repository.id),
         ),
-      })
+      }),
     ),
   ]);
   const rejected = writes.find(
@@ -222,7 +245,10 @@ async function loadStoredAnalysis(
  * Gemini and saves the content. GitHub access loss, failed analysis or a failed
  * Gemini call marks the resume `FAILED`; any other error is thrown for a retry.
  */
-export async function generateResume(resumeId: string) {
+export async function generateResume({
+  resumeId,
+  reportStage,
+}: GenerateResumeInput) {
   const resume = await getResumeByIdForWorker({ resumeId });
   if (!resume) {
     logger.warn({ resumeId }, 'Resume not found, skipping generation job');
@@ -237,7 +263,7 @@ export async function generateResume(resumeId: string) {
   }
   const analysis =
     (await loadStoredAnalysis(resume)) ??
-    (await analyzeAndStoreRepositories(resume));
+    (await analyzeAndStoreRepositories({ resume, reportStage }));
   if (!analysis) return;
 
   if (analysis.failedRepoIds.length === resume.repositories.length) {
@@ -252,6 +278,7 @@ export async function generateResume(resumeId: string) {
     return;
   }
 
+  await reportStage('writing');
   let resumeContent: GeneratedResumeContent;
   try {
     resumeContent = await generateResumeContent({

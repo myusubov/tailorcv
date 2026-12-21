@@ -58,7 +58,8 @@ describe('errorHandler with an Octokit RequestError', () => {
       expect.objectContaining({
         success: false,
         error: {
-          message: 'GitHub rate limit reached',
+          message:
+            'GitHub rate limit reached. Please try again in about 1 minute.',
           code: ErrorCode.RATE_LIMIT_EXCEEDED,
           details: { githubStatus: 429 },
         },
