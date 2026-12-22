@@ -12,4 +12,5 @@ export type GeneratedResumeContent = Omit<ResumeContent, 'projects'> & {
 
 export type GenerateResumeContentInput = {
   repositories: AnalyzedGithubRepository[];
+  jobDescription?: string | null;
 };

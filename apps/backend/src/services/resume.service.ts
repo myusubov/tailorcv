@@ -208,6 +208,7 @@ export async function getResumeByIdForWorker({
       id: true,
       status: true,
       userId: true,
+      jobDescription: true,
       repositories: { select: { githubRepoId: true, status: true } },
     },
   });

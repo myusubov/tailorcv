@@ -309,6 +309,7 @@ export interface CandidateFileContent {
   path: string;
   content: string | null;
   error?: string;
+  isCut?: boolean;
 }
 
 /**

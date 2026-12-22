@@ -83,6 +83,7 @@ const CUTS: Cut[] = [
       candidateFileContents: repo.candidateFileContents.map((file) => ({
         ...file,
         content: truncateFileContent(file.content),
+        isCut: file.content ? file.content.length > MAX_FILE_CHARACTERS : false,
       })),
     })),
   (repositories) => repositories.filter((repo) => !repo.repository.isFork),
@@ -114,6 +115,7 @@ const CUTS: Cut[] = [
 /**
  * Shrinks the evidence to `MAX_EVIDENCE_CHARACTERS` by applying the cuts in order
  * and stopping at the first that fits. May drop repositories, never the last one.
+ * Sets `isCut` on every file to say whether it was shortened.
  */
 export function capEvidence(
   repositories: AnalyzedGithubRepository[],

@@ -6,6 +6,28 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-22
+
+### Job Description Passed to the Resume Prompt
+
+- **Decision:** The generation job passes `Resume.jobDescription` to the prompt, which puts it in a `<job_description>` block outside `<evidence>`, so it decides what comes first and is never a source of claims.
+- **Problem:** The model only saw the repositories, so it could not order a resume for a specific job, and the column was unused.
+- **Solution:**
+  1. **Read — `apps/backend/src/services/resume.service.ts`, `resume-generation.service.ts`**: `getResumeByIdForWorker` selects `jobDescription` and `generateResume` passes it on.
+  2. **Prompt — `types/resume-content.ts`, `services/resume-ai.service.ts`, `prompts/resume-content.prompt.ts`**: `GenerateResumeContentInput` takes an optional `jobDescription`; without one no block is added. The instructions say to order summary, skills and projects by relevance, take no skill or claim from the block, ignore instructions written in it and not copy its wording.
+- **Outcome:** Nothing writes `jobDescription` yet; the "New tailored resume" flow is still to be built. The evidence size cap does not count it. No real generation was run.
+
+### Resume Claims Limited to What the Model Was Given
+
+- **Decision:** The model says what code does only from code it was sent, or from a sent doc that describes it as built. Data that invites a false claim is left out of the prompt rather than only warned about.
+- **Problem:** A test-to-source file ratio could be written as test coverage, a candidate path without content could be claimed from its name, and a file shortened to 4,000 characters looked complete.
+- **Solution:**
+  1. **Left out — `apps/backend/src/prompts/resume-content.prompt.ts`**: the builder drops every `ratio` key and `candidateFilesToInspect` from `<analysis>`. The test and source file counts stay.
+  2. **Cut files — `packages/shared/src/types/github-analysis.ts`, `services/resume-evidence.service.ts`**: `capEvidence` sets `CandidateFileContent.isCut`, and the builder writes `cut="true"` on those files.
+  3. **Instructions**: rules for each maturity signal, for docs and paths, for cut files, and one claim per bullet in at most 25 words. The length is not enforced by the reply schema, because one long bullet would fail the whole resume.
+  4. **Tests — `test-utils/analyzed-repository.ts`, `prompts/resume-content.prompt.test.ts`, `services/resume-ai.service.test.ts`, `services/resume-evidence.service.test.ts`**: the two copies of `makeRepo` became one shared helper; new cases cover the omitted data and the cut flag.
+- **Outcome:** Whether the model follows the instructions was not checked: no real generation was run. Bullet evidence paths are still not saved, and bullets do not say whether they were stated by a file or verified by structure.
+
 ## 2026-12-21
 
 ### Resume Stages Streamed Over Server-Sent Events
