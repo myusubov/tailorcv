@@ -64,14 +64,12 @@ describe('requireUser', () => {
 });
 
 describe('requireOnboardedUser', () => {
-  it('asks the backend about the signed-in user', async () => {
+  it('asks the backend for the status once, without passing a user id', async () => {
     mocks.getOnboardingStatus.mockResolvedValue(statusOk(COMPLETED_AT));
 
     await requireOnboardedUser();
 
-    expect(mocks.getOnboardingStatus).toHaveBeenCalledWith({
-      params: { userId: USER_ID },
-    });
+    expect(mocks.getOnboardingStatus.mock.calls).toEqual([[]]);
   });
 
   it('lets an onboarded user through without redirecting', async () => {
@@ -186,14 +184,12 @@ describe('requireOnboardedUser', () => {
 });
 
 describe('requireNotOnboardedUser', () => {
-  it('asks the backend about the signed-in user', async () => {
+  it('asks the backend for the status once, without passing a user id', async () => {
     mocks.getOnboardingStatus.mockResolvedValue(statusOk(null));
 
     await requireNotOnboardedUser();
 
-    expect(mocks.getOnboardingStatus).toHaveBeenCalledWith({
-      params: { userId: USER_ID },
-    });
+    expect(mocks.getOnboardingStatus.mock.calls).toEqual([[]]);
   });
 
   it('lets a user without a completion date through', async () => {

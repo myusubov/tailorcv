@@ -1,3 +1,4 @@
+import queryPlugin from '@tanstack/eslint-plugin-query';
 import nextPlugin from 'eslint-config-next';
 
 const eslintConfig = [
@@ -16,6 +17,7 @@ const eslintConfig = [
     ],
   },
   ...nextPlugin,
+  ...queryPlugin.configs['flat/recommended-strict'],
 ];
 
 export default eslintConfig;

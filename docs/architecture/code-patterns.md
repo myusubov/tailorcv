@@ -64,92 +64,155 @@ export async function listEntities(input: ListEntitiesInput) {
 
 ---
 
-### Pattern: Frontend Data Fetching (React Query)
+### Pattern: Frontend Requests
 
-**When:** Adding a GET request to display data from the backend
-**Canonical example:** `apps/frontend/lib/http/github-client.ts`
+```
+READ    component → lib/queries → /api route  → lib/data    → Express
+WRITE   component → lib/queries → lib/actions (Server Action) → Express
+PAGE    server component        →               lib/data    → Express
+```
+
+| File                              | Job                                                          |
+| --------------------------------- | ------------------------------------------------------------ |
+| `lib/data/{entity}.ts`            | Server-only reads                                            |
+| `lib/actions/{entity}.actions.ts` | Writes, as Server Actions                                    |
+| `app/api/.../route.ts`            | Lets the browser reach a read                                |
+| `lib/queries/{entity}.queries.ts` | Every query and mutation of one entity                       |
+| `lib/query/query-client.ts`       | Rules for all of them: freshness, retry, errors, refetching  |
+
+---
+
+### Pattern: Reading Data
+
+**When:** Showing data from the backend
+**Canonical example:** `apps/frontend/lib/queries/github.queries.ts`
 
 ```typescript
-// 1. Define query hook in lib/http/{entity}-client.ts
-export const useEntitiesQuery = defineQuery<void, Entity[]>({
-  path: '/api/entity',
-  keyPrefix: 'entities',
-  queryDefaults: { staleTime: 1000 * 60 * 5 },
-});
+// 1. lib/data/{entity}.ts -- a server component calls this directly and stops here
+import 'server-only';
 
-// With dynamic params:
-export const useEntityDetailsQuery = defineQuery<{ id: string }, EntityDetails>(
-  {
-    path: ({ id }) => `/api/entity/${id}`,
-    keyPrefix: 'entity-details',
-    dynamicParts: ({ id }) => [id],
-  },
-);
+export function getEntity(id: string) {
+  return backendRequest<GetEntityOutput>(`entities/${encodeURIComponent(id)}`);
+}
+
+// 2. app/api/entities/[id]/route.ts -- only when the browser needs the data
+export async function GET(
+  _request: Request,
+  { params }: RouteContext<'/api/entities/[id]'>,
+) {
+  const { id } = await params;
+  const result = await getEntity(id);
+  return NextResponse.json(result, { status: result.status });
+}
+
+// 3. lib/queries/{entity}.queries.ts
+export const entityQueries = {
+  all: () => ['entities'] as const,
+  detail: (id: string) =>
+    queryOptions({
+      queryKey: [...entityQueries.all(), 'detail', id],
+      queryFn: ({ signal }) =>
+        unwrap(apiGet<GetEntityOutput>(`/api/entities/${id}`, { signal })),
+    }),
+};
+
+// 4. Component
+const entity = useQuery(entityQueries.detail(id));
+const other = useQuery({ ...entityQueries.detail(id), enabled: isReady });
 ```
 
 **Key rules:**
 
-- All GET requests use `defineQuery` -- never raw `fetch` or `useQuery`
-- Query hooks go in `lib/http/`, DAL fetchers in `lib/data/`
-- API routes (`app/api/`) are thin GET proxies to the backend -- no mutations
+- Components pass `{entity}Queries` to `useQuery`; they never write a `queryKey` or `queryFn`. ESLint enforces this
+- Everything the `queryFn` uses goes in the `queryKey`
+- Functions in `lib/data/` and `lib/actions/` return an `ApiResult` and never throw; `unwrap` turns it into data or an `ApiRequestError`
+- Routes need no login check of their own: `backendRequest` returns the 401
+- Do not cache user data in Next.js. Its cache key includes the login token, which changes about every minute. Cache in Express with Redis when a page is measured to be slow
 - Types live in `lib/types/{entity}.ts`, not alongside components
 
 ---
 
-### Pattern: Frontend Mutations (Server Actions)
+### Pattern: Changing Data
 
 **When:** Any create, update, or delete operation
-**Canonical example:** `apps/frontend/lib/actions/github.actions.ts`
+**Canonical example:** `apps/frontend/lib/queries/github.queries.ts`
 
 ```typescript
-// 1. Define action in lib/actions/{entity}.actions.ts
+// 1. lib/actions/{entity}.actions.ts
 'use server';
-import { defineAction } from './_action';
 
-export const createEntityAction = defineAction<CreateInput, CreateOutput>({
-  method: 'POST',
-  path: 'entity',
-  keyPrefix: 'entities', // auto-revalidates this cache tag
-  revalidate: { fromKey: false },
-});
+export async function renameEntity({ id, name }: RenameEntityInput) {
+  return backendRequest<Entity>(`entities/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { name },
+  });
+}
 
-// With dynamic path:
-export const deleteEntityAction = defineAction<{ id: string }, null>({
-  method: 'DELETE',
-  path: ({ id }) => `entity/${id}`,
-  keyPrefix: 'entities',
-  revalidate: { fromKey: false },
-});
+// 2. lib/queries/{entity}.queries.ts
+export const entityMutations = {
+  rename: () =>
+    mutationOptions({
+      mutationKey: [...entityQueries.all(), 'rename'],
+      mutationFn: (input: RenameEntityInput) => unwrap(renameEntity(input)),
+      meta: { invalidates: [entityQueries.all()] },
+    }),
+};
+
+// 3. Component
+const rename = useMutation(entityMutations.rename());
+rename.mutate({ id, name }, { onSuccess: () => closeDialog() });
 ```
+
+| `meta` option    | Effect                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `invalidates`    | Queries to refetch after the mutation succeeds or fails. The mutation stays pending until they are fresh   |
+| `errorToast`     | `false` when the component shows the error itself. Otherwise a failure shows a toast, with Retry if useful |
+| `successMessage` | Toast text on success                                                                                      |
 
 **Key rules:**
 
-- NEVER use `fetch` for mutations -- always `defineAction` + `useActionMutation`
 - Mutations are NEVER allowed in API routes -- Server Actions only
-- `keyPrefix` auto-revalidates the matching React Query cache
+- Cache work goes in the queries file. Navigation, closing dialogs and other UI reactions go in `mutate(input, { ... })`, which does not run them if the component is gone
+- Never spread `{entity}Mutations` with your own `onError`: it would replace the rollback of an optimistic update
 
 ---
 
-### Pattern: Mutation Handling in Components
+### Pattern: Optimistic Updates
 
-**When:** Calling a Server Action from a component
-**Canonical example:** `apps/frontend/lib/hooks/use-action-mutation.ts`
+**When:** The screen should change before the server answers
+
+When only the component that sends the change shows it, read `mutation.variables` while `mutation.isPending`. When several places show it, update the cache:
 
 ```typescript
-const { mutate } = useActionMutation(createEntityAction, {
-  onSuccess: (data) => {
-    /* optimistic cache update */
-  },
-  showErrorToast: true,
-  successMessage: 'Created successfully',
-  form: formInstance, // optional: auto-maps validation errors to fields
-});
+rename: () =>
+  mutationOptions({
+    mutationKey: [...entityQueries.all(), 'rename'],
+    mutationFn: (input: RenameEntityInput) => unwrap(renameEntity(input)),
+    onMutate: async ({ id, name }, { client }) => {
+      const { queryKey } = entityQueries.detail(id);
+      await client.cancelQueries({ queryKey });
+      const previous = client.getQueryData(queryKey);
+      client.setQueryData(queryKey, (old) => old && { ...old, name });
+      return { previous };
+    },
+    onError: (_error, { id }, onMutateResult, { client }) => {
+      client.setQueryData(
+        entityQueries.detail(id).queryKey,
+        onMutateResult?.previous,
+      );
+    },
+    meta: { invalidates: [entityQueries.all()] },
+  }),
 ```
 
-**Key rules:**
+---
 
-- Always use `useActionMutation` -- never raw `useMutation` with server actions
-- Use `useQueryCache` hook for cache manipulation instead of scattered `setQueryData`
+### Pattern: Real-Time Updates
+
+**When:** The server pushes changes, such as resume stages over server-sent events
+
+- Write a pushed value into the cache with `setQueryData(entityQueries.detail(id).queryKey, ...)`, so every component using that query updates. Never keep it in `useState`. Example: `lib/hooks/use-resume-stream.ts`
+- When the event only says that something changed, call `invalidateQueries` with the query's key instead
 
 ---
 
@@ -165,7 +228,7 @@ throw new AppError({
   statusCode: 404,
 });
 
-// Frontend: showErrorToast() for manual errors, useActionMutation handles auto
+// Frontend: mutations show their own error toast; call this for anything else
 showErrorToast(error);
 ```
 
@@ -174,7 +237,7 @@ showErrorToast(error);
 - Backend has a global error handler middleware that catches `AppError`, `ZodError`, Prisma errors, and Octokit `RequestError`s
 - All API responses follow: `{ success: boolean, data?, error?: { message, code, details }, meta: { timestamp, requestId } }`
 - `ErrorCode` enum lives in `packages/shared` -- use it everywhere
-- An `UNAUTHORIZED` error from any query or action is handled once in `QueryProvider` (redirect to sign-in); do not handle it per call
+- An `UNAUTHORIZED` error from any query or action is handled once in `lib/query/query-client.ts` (redirect to sign-in, no toast); do not handle it per call
 
 ---
 
@@ -246,12 +309,11 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 
 | Utility                             | Location                                         | Purpose                                                        |
 | ----------------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
-| `defineQuery`                       | `apps/frontend/lib/http/define-query.ts`         | Wraps React Query for GET requests                             |
-| `defineAction`                      | `apps/frontend/lib/actions/_action.ts`           | Wraps Server Actions for mutations                             |
-| `useActionMutation`                 | `apps/frontend/lib/hooks/use-action-mutation.ts` | Centralized mutation handler with toasts + form errors         |
-| `useQueryCache`                     | `apps/frontend/lib/hooks/use-query-cache.ts`     | Cache operations (setData, list.add/remove/update, invalidate) |
-| `backendRequest`                    | `apps/frontend/lib/api/index.ts`                 | Server-only HTTP client to backend                             |
-| `defineGet`                         | `apps/frontend/lib/data/`                        | Server-only data fetcher (used by defineQuery)                 |
+| `backendRequest`                    | `apps/frontend/lib/api/backend.ts`               | Server-only JSON request to the backend, returns `ApiResult`   |
+| `backendFetch`                      | `apps/frontend/lib/api/backend.ts`               | Same, but returns the raw response; for streams                |
+| `apiGet`                            | `apps/frontend/lib/api/browser.ts`               | Browser request to one of our own `/api` routes                |
+| `unwrap`, `ApiRequestError`         | `apps/frontend/lib/api/result.ts`                | Turns an `ApiResult` into data or a thrown error               |
+| `makeQueryClient`                   | `apps/frontend/lib/query/query-client.ts`        | Rules every query and mutation follows                         |
 | `successResponse`                   | `apps/backend/src/utils/response.ts`             | Standardized success response wrapper                          |
 | `AppError`                          | `apps/backend/src/utils/AppError.ts`             | Typed error class with ErrorCode                               |
 | `openSseStream`, `sendSseMessage`   | `apps/backend/src/utils/sse.ts`                  | Opens a server-sent event stream and writes one `data:` event  |
@@ -269,11 +331,11 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 4. **Backend:** Create controller in `src/controllers/{entity}.controller.ts`
 5. **Backend:** Create router in `src/routes/{entity}.router.ts`, mount in `routes/index.ts`
 6. **Backend:** Add Zod validation schema in `src/schemas/` if needed
-7. **Frontend:** Create proxy API route in `app/api/{entity}/route.ts` (GET only)
-8. **Frontend:** Create DAL fetcher in `lib/data/{entity}.ts`
-9. **Frontend:** Create query hook in `lib/http/{entity}-client.ts`
-10. **Frontend:** Create server actions in `lib/actions/{entity}.actions.ts`
-11. **Frontend:** Add frontend types in `lib/types/{entity}.ts`
+7. **Frontend:** Add frontend types in `lib/types/{entity}.ts`
+8. **Frontend:** Add the reads to `lib/data/{entity}.ts` and the writes to `lib/actions/{entity}.actions.ts`
+9. **Frontend:** Add `app/api/{entity}/route.ts` for each read the browser needs (GET only)
+10. **Frontend:** Add the queries and mutations to `lib/queries/{entity}.queries.ts`
+11. **Frontend:** Use them in components with `useQuery` and `useMutation`
 12. **Verify:** Run `npx tsc --noEmit` in both apps
 
 ## Naming Conventions
@@ -287,13 +349,13 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 | Backend controller files | `{entity}.controller.ts`                | `resumes.controller.ts`         |
 | Backend service files    | `{entity}.service.ts`                   | `resumes.service.ts`            |
 | Backend type files       | `{entity}.ts` in `src/types/`           | `resumes.ts`                    |
-| Frontend query hooks     | `use{Entity}Query`                      | `useGithubReposQuery`           |
-| Frontend cache hooks     | `use{Entity}Cache`                      | none yet                        |
-| Frontend actions         | `{verb}{Entity}Action`                  | `analyzeGithubReposAction`      |
+| Frontend query files     | `{entity}.queries.ts`                   | `github.queries.ts`             |
+| Frontend queries         | `{entity}Queries`, `{entity}Mutations`  | `githubQueries.repos()`         |
+| Frontend actions         | `{verb}{Entity}`                        | `analyzeGithubRepos`            |
 | Frontend action files    | `{entity}.actions.ts`                   | `github.actions.ts`             |
 | Frontend type files      | `{entity}.ts` in `lib/types/`           | `resumes.ts`                    |
 | Components               | PascalCase, feature-grouped             | `OnboardingForm`                |
-| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-action-mutation.ts`        |
+| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-resume-analysis.ts`        |
 | Feature flow hooks       | `use-{feature}-flow.ts`                 | `use-login-flow.ts`             |
 | Frontend colocated tests | `{name}.test.ts(x)` beside feature code | `use-login-flow.test.tsx`       |
 | API routes               | kebab-case paths                        | `/api/github/repos`             |

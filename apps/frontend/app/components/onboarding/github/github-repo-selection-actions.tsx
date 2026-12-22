@@ -30,6 +30,7 @@ export function GitHubRepoSelectionActions({
       <Button
         variant="ghost"
         onPress={onBack}
+        isDisabled={isLoading}
         className="text-muted hover:text-foreground"
       >
         <Icon icon="lucide:arrow-left" className="size-4" />

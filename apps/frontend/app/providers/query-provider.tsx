@@ -1,51 +1,15 @@
 'use client';
 
+import { useAuth } from '@clerk/nextjs';
 import {
   isServer,
-  MutationCache,
-  QueryCache,
-  QueryClient,
   QueryClientProvider,
+  type QueryClient,
 } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import * as React from 'react';
-import { ErrorCode } from 'shared';
 
-import { buildLoginUrl } from '@/lib/auth/login-auth-reason';
-
-function isUnauthorizedError(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    'code' in error &&
-    error.code === ErrorCode.UNAUTHORIZED
-  );
-}
-
-// Only the full page load from the redirect below resets this; a soft
-// navigation would leave it set and block later redirects.
-let hasRedirectedToLogin = false;
-
-function handleGlobalError(error: unknown) {
-  if (!isUnauthorizedError(error) || hasRedirectedToLogin) return;
-
-  hasRedirectedToLogin = true;
-  window.location.href = buildLoginUrl({ reason: 'session_expired' });
-}
-
-function makeQueryClient() {
-  return new QueryClient({
-    queryCache: new QueryCache({ onError: handleGlobalError }),
-    mutationCache: new MutationCache({ onError: handleGlobalError }),
-    defaultOptions: {
-      queries: {
-        refetchOnWindowFocus: false,
-        refetchOnMount: false,
-        refetchOnReconnect: true,
-        retry: 0,
-      },
-    },
-  });
-}
+import { makeQueryClient } from '@/lib/query/query-client';
 
 let browserQueryClient: QueryClient | undefined = undefined;
 
@@ -60,8 +24,24 @@ function getQueryClient() {
   }
 }
 
+/** Signing out does not reload the page, so the next user would see cached data. */
+function useClearCacheOnUserChange(queryClient: QueryClient) {
+  const { isLoaded, userId } = useAuth();
+  const lastUserId = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isLoaded) return;
+    if (lastUserId.current && lastUserId.current !== userId) {
+      queryClient.clear();
+    }
+    lastUserId.current = userId ?? null;
+  }, [isLoaded, userId, queryClient]);
+}
+
+/** Provides the app's query client and empties it when the signed-in user changes. */
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
+  useClearCacheOnUserChange(queryClient);
 
   return (
     <QueryClientProvider client={queryClient}>

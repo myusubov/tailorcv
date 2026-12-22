@@ -6,6 +6,18 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-23
+
+### Resume Stream Reaches the Browser
+
+- **Decision:** A Next.js route passes the backend stream through, and a hook writes its messages into the React Query cache; see [ADR 0007](adr/0007-stream-resume-stages-over-server-sent-events.md).
+- **Problem:** The backend streamed a resume's stages, but the browser could not read them: `EventSource` cannot send the authorization header the backend needs.
+- **Solution:**
+  1. **Route — `apps/frontend/app/api/resumes/[id]/stream/route.ts`**: calls the backend with the user's token and returns the open response body. The request's signal cancels the backend call when the browser disconnects.
+  2. **Hook — `apps/frontend/lib/hooks/use-resume-stream.ts`**: opens the stream, saves each message under `resumeQueries.progress(id)` and closes on a status other than `GENERATING`.
+  3. **Cache entry — `apps/frontend/lib/queries/resumes.queries.ts`**: `progress(id)` never fetches by itself.
+- **Outcome:** A component can show live stages with `useResumeStream(id)`. Checked by hand from `reading` to `READY`; a `FAILED` stream was not seen and there is no automated test. The progress screen is not built yet.
+
 ## 2026-12-22
 
 ### Job Description Passed to the Resume Prompt

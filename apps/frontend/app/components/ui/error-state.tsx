@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertCircle, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { Button } from '@heroui/react';
-import { ApiRequestError } from '@/lib/http/define-query';
+import { ApiRequestError } from '@/lib/api/result';
 import { retrieveErrorMessage } from '@/lib/utils/error-toast';
 
 interface ErrorStateProps {

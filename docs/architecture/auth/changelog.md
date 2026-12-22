@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-23
+
+### Session Handling Moved into the Shared Request Layer
+
+- **Problem:** Each GitHub route repeated its own login check, and cached data could survive a sign-out without a page reload, so the next user in the same tab could see it.
+- **Solution:**
+  1. **Token check — `apps/frontend/lib/api/backend.ts`**: `backendRequest` returns 401 `UNAUTHORIZED` when there is no session token, so the routes no longer check for one and the data functions no longer take a `userId`.
+  2. **Expired session — `apps/frontend/lib/query/query-client.ts`**: the redirect to `/login?auth_reason=session_expired` moved here from `QueryProvider`; its behavior is unchanged.
+  3. **User change — `apps/frontend/app/providers/query-provider.tsx`**: clears the query cache when the signed-in user changes.
+- **Outcome:** Switching users in one tab was not checked by hand, and no test covers it. The request conventions are in [code-patterns.md](../code-patterns.md).
+
+---
+
 ## 2026-11-09
 
 ### Backend Login Check Answers 401 Instead of Redirecting

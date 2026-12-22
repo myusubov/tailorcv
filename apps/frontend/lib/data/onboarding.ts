@@ -1,18 +1,8 @@
 import 'server-only';
 
-import { defineGet } from './_query';
+import { backendRequest } from '@/lib/api/backend';
+import type { GetOnboardingStatusOutput } from '@/lib/types/onboarding';
 
-import type {
-  GetOnboardingStatusInput,
-  GetOnboardingStatusOutput,
-} from '@/lib/types/onboarding';
-
-export const getOnboardingStatus = defineGet<
-  GetOnboardingStatusInput,
-  GetOnboardingStatusOutput
->({
-  path: 'onboarding/status',
-  keyPrefix: 'onboarding-status',
-  dynamicParts: ({ params: { userId } }) => [userId],
-  defaults: { cache: 'no-store', auth: 'required' },
-});
+export function getOnboardingStatus() {
+  return backendRequest<GetOnboardingStatusOutput>('onboarding/status');
+}

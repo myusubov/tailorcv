@@ -28,21 +28,21 @@ when editing files.
 
 ## Tech Stack
 
-| Layer         | Technology                                                                                                             | Version                     |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Runtime       | Node.js                                                                                                                | 22.x                        |
-| Frontend      | Next.js (App Router)                                                                                                   | 16.x                        |
-| Backend       | Express.js                                                                                                             | 4.x                         |
-| Database      | PostgreSQL + Prisma                                                                                                    | Prisma 7.x                  |
-| Auth          | Clerk                                                                                                                  | v7 (frontend), v1 (backend) |
-| UI            | HeroUI v3.2.3 + Tailwind CSS 4                                                                                         | -                           |
-| Icons         | Iconify (`@iconify/react`)                                                                                             | -                           |
-| AI            | Google Gemini (`@google/genai`, free tier) for resume content                                                          | -                           |
-| Queue         | BullMQ + Redis (resume generation worker, see onboarding ADR 0003)                                                     | BullMQ 6.x                  |
-| Validation    | Zod 4                                                                                                                  | -                           |
-| Data Fetching | TanStack React Query v5                                                                                                | -                           |
-| Forms         | react-hook-form + Zod                                                                                                  | -                           |
-| Toasts        | HeroUI Toast (`showErrorToast`, `useActionMutation`) + sonner (other call sites, see `docs/architecture/ui/README.md`) | -                           |
+| Layer         | Technology                                                                                                         | Version                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| Runtime       | Node.js                                                                                                            | 22.x                        |
+| Frontend      | Next.js (App Router)                                                                                               | 16.x                        |
+| Backend       | Express.js                                                                                                         | 4.x                         |
+| Database      | PostgreSQL + Prisma                                                                                                | Prisma 7.x                  |
+| Auth          | Clerk                                                                                                              | v7 (frontend), v1 (backend) |
+| UI            | HeroUI v3.2.3 + Tailwind CSS 4                                                                                     | -                           |
+| Icons         | Iconify (`@iconify/react`)                                                                                         | -                           |
+| AI            | Google Gemini (`@google/genai`, free tier) for resume content                                                      | -                           |
+| Queue         | BullMQ + Redis (resume generation worker, see onboarding ADR 0003)                                                 | BullMQ 6.x                  |
+| Validation    | Zod 4                                                                                                              | -                           |
+| Data Fetching | TanStack React Query v5                                                                                            | -                           |
+| Forms         | react-hook-form + Zod                                                                                              | -                           |
+| Toasts        | HeroUI Toast (`showErrorToast`, mutation errors) + sonner (other call sites, see `docs/architecture/ui/README.md`) | -                           |
 
 ## Project Structure
 
@@ -107,7 +107,7 @@ Before writing code, read `docs/architecture/code-patterns.md`
 
 Always:
 
-- GET requests use `defineQuery`; mutations use `defineAction` + `useActionMutation`.
+- Every query and mutation of an entity lives in `lib/queries/{entity}.queries.ts`, built with `queryOptions` / `mutationOptions`.
 - Never put mutations in API routes; use Server Actions.
 - Controllers never access Prisma; go through services.
 - Every route uses `requireClerkAuth`, except health and webhooks.
@@ -115,7 +115,7 @@ Always:
 
 ## Project-Specific Rules
 
-- Never import from `@tanstack/react-query` directly for data fetching -- use `defineQuery` / `defineAction` / `useActionMutation`
+- Components call `useQuery` / `useMutation` with options from `lib/queries/`; never write a `queryKey`, `queryFn` or `mutationFn` in a component, and never wrap these hooks in custom factories
 - Route paths used in redirects and navigation come from `ROUTES` in `apps/frontend/lib/config/constants.ts`, not string literals
 - Never use `useState` for streamed data -- write directly to React Query cache (cache-direct pattern)
 - Always use `@iconify/react` for icons -- no other icon libraries

@@ -2,15 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 import { toast } from '@heroui/react';
-import {
-  useGithubConnectionQuery,
-  useGithubReposQuery,
-} from '@/lib/http/github-client';
-import {
-  analyzeGithubReposAction,
-  initiateGithubAuthAction,
-} from '@/lib/actions/github.actions';
-import { useActionMutation } from '@/lib/hooks/use-action-mutation';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import type { ApiRequestError } from '@/lib/api/result';
+import { githubMutations, githubQueries } from '@/lib/queries/github.queries';
 import { showErrorToast } from '@/lib/utils/error-toast';
 import { GlobalLoading } from '@/app/components/ui/global-loading';
 import { GitHubConnectView } from './github-connect-view';
@@ -29,7 +23,7 @@ interface GitHubStepProps {
  * Coordinates GitHub connection, repository loading, and resume creation for onboarding.
  * Only the initial connection check blocks the viewport; a created resume navigates to
  * its page. Loading errors and a required reconnect show an error page; other creation
- * errors show a toast, except an expired session, which the query provider redirects.
+ * errors show a toast, except an expired session, which the query client redirects.
  */
 export function GitHubStep({ onBack }: GitHubStepProps) {
   const router = useRouter();
@@ -41,14 +35,7 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
     repoIds: [],
   });
 
-  const connectMutation = useActionMutation(initiateGithubAuthAction, {
-    showErrorToast: true,
-    onSuccess: ({ authUrl }) => {
-      if (authUrl) {
-        window.location.href = authUrl;
-      }
-    },
-  });
+  const connectMutation = useMutation(githubMutations.connect());
 
   // Handle OAuth search params using nuqs
   const [oauthParams, setOauthParams] = useQueryStates(
@@ -65,52 +52,19 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
     data: githubConnection,
     isLoading: isLoadingConnection,
     error: connectionError,
-  } = useGithubConnectionQuery();
+  } = useQuery(githubQueries.connection());
 
   const {
     data: githubRepos,
     isLoading: isLoadingRepos,
     error: reposError,
     refetch: refetchRepos,
-  } = useGithubReposQuery(undefined, {
+  } = useQuery({
+    ...githubQueries.repos(),
     enabled: !!githubConnection && !connectionError,
-    retry: (failureCount, error) =>
-      failureCount < 1 && (error.status >= 500 || error.status === 0),
   });
 
-  const {
-    error: analyzeError,
-    mutate: analyzeMutation,
-    isPending: isAnalyzePending,
-  } = useActionMutation(analyzeGithubReposAction, {
-    showErrorToast: false,
-    onSuccess: ({ id }) => {
-      router.push(`${ROUTES.RESUMES}/${id}`);
-    },
-    onError: (error) => {
-      if (
-        error.code === ErrorCode.GITHUB_CONNECTION_REQUIRED ||
-        error.code === ErrorCode.UNAUTHORIZED
-      ) {
-        return;
-      }
-
-      // The global validation message talks about a form this step doesn't have.
-      const isRequestRejected =
-        error.code === ErrorCode.VALIDATION_ERROR ||
-        error.code === ErrorCode.BAD_REQUEST;
-
-      showErrorToast(
-        isRequestRejected
-          ? { code: ErrorCode.INTERNAL_ERROR, message: error.message }
-          : error,
-        {
-          duration:
-            error.code === ErrorCode.RATE_LIMIT_EXCEEDED ? 10000 : undefined,
-        },
-      );
-    },
-  });
+  const analyzeMutation = useMutation(githubMutations.analyze());
 
   const hasHandledOauthStatus = useRef(false);
   useEffect(() => {
@@ -129,7 +83,37 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
   }, [oauthParams, setOauthParams]);
 
   const handleConnect = () => {
-    connectMutation.mutate();
+    connectMutation.mutate(undefined, {
+      onSuccess: ({ authUrl }) => {
+        if (authUrl) {
+          window.location.href = authUrl;
+        }
+      },
+    });
+  };
+
+  const handleAnalyzeError = (error: ApiRequestError) => {
+    if (
+      error.code === ErrorCode.GITHUB_CONNECTION_REQUIRED ||
+      error.code === ErrorCode.UNAUTHORIZED
+    ) {
+      return;
+    }
+
+    // The global validation message talks about a form this step doesn't have.
+    const isRequestRejected =
+      error.code === ErrorCode.VALIDATION_ERROR ||
+      error.code === ErrorCode.BAD_REQUEST;
+
+    showErrorToast(
+      isRequestRejected
+        ? { code: ErrorCode.INTERNAL_ERROR, message: error.message }
+        : error,
+      {
+        duration:
+          error.code === ErrorCode.RATE_LIMIT_EXCEEDED ? 10000 : undefined,
+      },
+    );
   };
 
   const handleAnalyze = (selectedRepoIds: number[]) => {
@@ -156,10 +140,16 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
       };
     }
 
-    analyzeMutation({
-      idempotencyKey: lastAttemptRef.current.key,
-      repos,
-    });
+    analyzeMutation.mutate(
+      {
+        idempotencyKey: lastAttemptRef.current.key,
+        repos,
+      },
+      {
+        onSuccess: ({ id }) => router.push(`${ROUTES.RESUMES}/${id}`),
+        onError: handleAnalyzeError,
+      },
+    );
   };
 
   const renderReconnectErrorState = (error: {
@@ -214,8 +204,8 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
       );
     }
 
-    if (analyzeError?.code === ErrorCode.GITHUB_CONNECTION_REQUIRED) {
-      return renderReconnectErrorState(analyzeError);
+    if (analyzeMutation.error?.code === ErrorCode.GITHUB_CONNECTION_REQUIRED) {
+      return renderReconnectErrorState(analyzeMutation.error);
     }
 
     return (
@@ -223,7 +213,7 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
         repos={githubRepos ?? { total_count: 0, repositories: [] }}
         onBack={onBack}
         onAnalyze={handleAnalyze}
-        isLoading={isAnalyzePending}
+        isLoading={analyzeMutation.isPending}
         isReposLoading={isLoadingRepos}
       />
     );

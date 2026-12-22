@@ -16,7 +16,7 @@ function Chip({ children }: { children: React.ReactNode }) {
 
 export default async function ResumePage(props: PageProps<'/resumes/[id]'>) {
   const { id } = await props.params;
-  const result = await getResume({ params: { id } });
+  const result = await getResume(id);
 
   if (!result.ok) {
     return (
