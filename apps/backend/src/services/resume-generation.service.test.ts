@@ -659,6 +659,26 @@ describe('generateResume', () => {
 
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
+
+    it("passes the resume's jobDescription to generateResumeContent", async () => {
+      // Arrange
+      mocks.getResumeByIdForWorker.mockResolvedValue({
+        id: 'resume-1',
+        status: 'GENERATING',
+        userId: 'user-1',
+        jobDescription: 'Backend role using Node.js',
+        repositories: [makeRepository(101), makeRepository(202)],
+      });
+
+      // Act
+      await generateResume({ resumeId: 'resume-1', reportStage });
+
+      // Assert
+      expect(mocks.generateResumeContent).toHaveBeenCalledWith({
+        repositories: summaries,
+        jobDescription: 'Backend role using Node.js',
+      });
+    });
   });
 });
 

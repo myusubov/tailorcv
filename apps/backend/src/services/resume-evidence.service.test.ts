@@ -1,6 +1,7 @@
-import type { AnalyzedGithubRepository } from 'shared';
+import type { AnalyzedGithubRepository, CandidateFileContent } from 'shared';
 import { describe, expect, it } from 'vitest';
 
+import { makeRepo } from '../test-utils/analyzed-repository';
 import {
   getCandidateFileTier,
   getTierTwoRank,
@@ -15,66 +16,8 @@ import {
   truncateFileContent,
 } from './resume-evidence.service';
 
-type TestFile = { path: string; content: string | null };
-
-const emptyCheck = { present: false, evidence: [] };
-
-function makeRepo({
-  id,
-  isFork = false,
-  met = 0,
-  description = null,
-  files: repoFiles = [],
-}: {
-  id: number;
-  isFork?: boolean;
-  met?: number;
-  description?: string | null;
-  files?: TestFile[];
-}): AnalyzedGithubRepository {
-  return {
-    repository: {
-      id,
-      name: `repo-${id}`,
-      fullName: `owner/repo-${id}`,
-      description,
-      htmlUrl: `https://github.com/owner/repo-${id}`,
-      topics: [],
-      isFork,
-      language: null,
-    },
-    summary: {
-      projectShape: 'backend api',
-      inferredStack: [],
-      totalFiles: 1,
-      topLevelFolders: [],
-      maxDepth: 1,
-      isTreeTruncated: false,
-      detectedLanguages: [],
-      rootManifests: [],
-    },
-    detectedAreas: [],
-    maturitySignals: {
-      testing: {
-        ...emptyCheck,
-        repoTotals: { testFileCount: 0, sourceFileCount: 0, ratio: null },
-        byArea: [],
-      },
-      automation: emptyCheck,
-      deployability: emptyCheck,
-      documentation: emptyCheck,
-      codeStyle: emptyCheck,
-      dependencyPinning: emptyCheck,
-      coverage: { met, total: 6 },
-    },
-    architectureSignals: [],
-    candidateFilesToInspect: repoFiles.map((entry) => entry.path),
-    candidateFileContents: repoFiles,
-  };
-}
-
 // A file of exactly 4,000 characters, which the per-file cut leaves unchanged.
-function file(path: string): TestFile {
+function file(path: string): CandidateFileContent {
   return { path, content: 'x'.repeat(4_000) };
 }
 
@@ -436,5 +379,30 @@ describe('capEvidence', () => {
 
       expect([repo]).toEqual(snapshot);
     });
+  });
+
+  it('sets isCut to true for a file longer than 4,000 characters', () => {
+    // Arrange
+    const repo = makeRepo({
+      id: 1,
+      files: [{ path: 'README.md', content: 'x'.repeat(4_001) }],
+    });
+
+    // Act
+    const [result] = capEvidence([repo]);
+
+    // Assert
+    expect(result.candidateFileContents[0].isCut).toBe(true);
+  });
+
+  it('sets isCut to false for a file of exactly 4,000 characters', () => {
+    // Arrange
+    const repo = makeRepo({ id: 1, files: [file('README.md')] });
+
+    // Act
+    const [result] = capEvidence([repo]);
+
+    // Assert
+    expect(result.candidateFileContents[0].isCut).toBe(false);
   });
 });

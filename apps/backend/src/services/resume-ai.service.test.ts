@@ -1,6 +1,7 @@
 import { ApiError } from '@google/genai';
-import type { AnalyzedGithubRepository } from 'shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { makeRepo } from '../test-utils/analyzed-repository';
 
 const { generateContent } = vi.hoisted(() => ({ generateContent: vi.fn() }));
 
@@ -10,58 +11,6 @@ vi.mock('../lib/resume-ai-client', () => ({
 }));
 
 import { generateResumeContent } from './resume-ai.service';
-
-const emptyCheck = { present: false, evidence: [] };
-
-function makeRepo({
-  id,
-  isFork = false,
-  description = null,
-}: {
-  id: number;
-  isFork?: boolean;
-  description?: string | null;
-}): AnalyzedGithubRepository {
-  return {
-    repository: {
-      id,
-      name: `repo-${id}`,
-      fullName: `owner/repo-${id}`,
-      description,
-      htmlUrl: `https://github.com/owner/repo-${id}`,
-      topics: [],
-      isFork,
-      language: null,
-    },
-    summary: {
-      projectShape: 'backend api',
-      inferredStack: [],
-      totalFiles: 1,
-      topLevelFolders: [],
-      maxDepth: 1,
-      isTreeTruncated: false,
-      detectedLanguages: [],
-      rootManifests: [],
-    },
-    detectedAreas: [],
-    maturitySignals: {
-      testing: {
-        ...emptyCheck,
-        repoTotals: { testFileCount: 0, sourceFileCount: 0, ratio: null },
-        byArea: [],
-      },
-      automation: emptyCheck,
-      deployability: emptyCheck,
-      documentation: emptyCheck,
-      codeStyle: emptyCheck,
-      dependencyPinning: emptyCheck,
-      coverage: { met: 0, total: 6 },
-    },
-    architectureSignals: [],
-    candidateFilesToInspect: [],
-    candidateFileContents: [],
-  };
-}
 
 function makeProject(repoId: number) {
   return {
@@ -238,6 +187,23 @@ describe('generateResumeContent', () => {
       const { contents } = generateContent.mock.calls[0][0];
       expect(contents).toContain('<repository id="1"');
       expect(contents).not.toContain('<repository id="2"');
+    });
+
+    it('sends the job description to Gemini inside <job_description> tags', async () => {
+      // Arrange
+      generateContent.mockResolvedValue(replyWith(makeReply()));
+
+      // Act
+      await generateResumeContent({
+        repositories: [makeRepo({ id: 1 })],
+        jobDescription: 'Backend role using Node.js',
+      });
+
+      // Assert
+      const { contents } = generateContent.mock.calls[0][0];
+      expect(contents).toContain(
+        '<job_description>\nBackend role using Node.js\n</job_description>',
+      );
     });
   });
 

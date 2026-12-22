@@ -283,6 +283,7 @@ export async function generateResume({
   try {
     resumeContent = await generateResumeContent({
       repositories: analysis.summaries,
+      jobDescription: resume.jobDescription,
     });
   } catch (err) {
     logger.error(

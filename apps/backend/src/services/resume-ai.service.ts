@@ -76,7 +76,10 @@ export async function generateResumeContent(
   input: GenerateResumeContentInput,
 ): Promise<GeneratedResumeContent> {
   const repositories = capEvidence(input.repositories);
-  const prompt = buildResumeContentPrompt({ repositories });
+  const prompt = buildResumeContentPrompt({
+    repositories,
+    jobDescription: input.jobDescription,
+  });
 
   try {
     return await requestResumeContent(prompt, input.repositories);
