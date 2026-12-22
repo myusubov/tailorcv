@@ -2,7 +2,7 @@
 
 import { toast } from '@heroui/react';
 import { ErrorCode } from 'shared';
-import { ApiRequestError } from '../http/define-query';
+import type { ApiRequestError } from '@/lib/api/result';
 
 export const FRIENDLY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
   [ErrorCode.AI_GENERATION_ERROR]:

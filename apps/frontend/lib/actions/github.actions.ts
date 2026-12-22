@@ -1,26 +1,21 @@
 'use server';
 
-import { defineAction } from './_action';
+import { backendRequest } from '@/lib/api/backend';
 import type {
-  InitiateGithubAuthOutput,
   AnalyzeGithubReposInput,
   AnalyzeGithubReposOutput,
+  InitiateGithubAuthOutput,
 } from '@/lib/types/github';
 
-export const initiateGithubAuthAction = defineAction<
-  void,
-  InitiateGithubAuthOutput
->({
-  method: 'POST',
-  path: 'auth/github',
-});
+export async function initiateGithubAuth() {
+  return backendRequest<InitiateGithubAuthOutput>('auth/github', {
+    method: 'POST',
+  });
+}
 
-export const analyzeGithubReposAction = defineAction<
-  AnalyzeGithubReposInput,
-  AnalyzeGithubReposOutput
->({
-  method: 'POST',
-  path: 'auth/github/analyze',
-  keyPrefix: 'github-analysis',
-  revalidate: { fromKey: false },
-});
+export async function analyzeGithubRepos(input: AnalyzeGithubReposInput) {
+  return backendRequest<AnalyzeGithubReposOutput>('auth/github/analyze', {
+    method: 'POST',
+    body: input,
+  });
+}

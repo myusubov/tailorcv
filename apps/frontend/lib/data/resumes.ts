@@ -1,12 +1,8 @@
 import 'server-only';
 
-import { defineGet } from './_query';
+import { backendRequest } from '@/lib/api/backend';
+import type { GetResumeOutput } from '@/lib/types/resumes';
 
-import type { GetResumeInput, GetResumeOutput } from '@/lib/types/resumes';
-
-export const getResume = defineGet<GetResumeInput, GetResumeOutput>({
-  path: ({ params: { id } }) => `resumes/${id}`,
-  keyPrefix: 'resume',
-  dynamicParts: ({ params: { id } }) => [id],
-  defaults: { cache: 'no-store', auth: 'required' },
-});
+export function getResume(id: string) {
+  return backendRequest<GetResumeOutput>(`resumes/${encodeURIComponent(id)}`);
+}

@@ -48,12 +48,6 @@ export interface UpdateResumeInput {
   data: BaseResumeData;
 }
 
-export type GetResumeInput = {
-  params: {
-    id: string;
-  };
-};
-
 export type GetResumeOutput = {
   id: string;
   status: 'GENERATING' | 'READY' | 'FAILED';
@@ -82,3 +76,11 @@ export type GetResumeOutput = {
     position: number;
   }[];
 };
+
+export type ResumeProgress = {
+  status: GetResumeOutput['status'];
+  stage: 'reading' | 'writing' | null;
+};
+
+/** One message of the resume stream, which carries only what changed. */
+export type ResumeStreamMessage = Partial<ResumeProgress>;

@@ -12,12 +12,8 @@ export async function requireUser() {
   return userId;
 }
 
-async function getOnboardingCompletedAt(userId: string) {
-  const status = await getOnboardingStatus({
-    params: {
-      userId,
-    },
-  });
+async function getOnboardingCompletedAt() {
+  const status = await getOnboardingStatus();
 
   if (!status.ok) {
     if (status.status === 401) {
@@ -44,9 +40,9 @@ async function getOnboardingCompletedAt(userId: string) {
  * status throws, so the error boundary shows a retry.
  */
 export async function requireOnboardedUser() {
-  const userId = await requireUser();
+  await requireUser();
 
-  if ((await getOnboardingCompletedAt(userId)) === null) {
+  if ((await getOnboardingCompletedAt()) === null) {
     redirect(ROUTES.ONBOARDING);
   }
 }
@@ -57,9 +53,9 @@ export async function requireOnboardedUser() {
  * status throws, so the error boundary shows a retry.
  */
 export async function requireNotOnboardedUser() {
-  const userId = await requireUser();
+  await requireUser();
 
-  if ((await getOnboardingCompletedAt(userId)) !== null) {
+  if ((await getOnboardingCompletedAt()) !== null) {
     redirect(ROUTES.RESUMES);
   }
 }
