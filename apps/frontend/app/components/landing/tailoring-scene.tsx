@@ -213,7 +213,7 @@ export function TailoringScene() {
     { scope: rootRef },
   );
 
-  const showVersion = contextSafe((tailored: boolean) => {
+  function showVersion(tailored: boolean) {
     isTailoredRef.current = tailored;
     setIsTailored(tailored);
 
@@ -225,11 +225,14 @@ export function TailoringScene() {
       return;
     }
 
-    timeline.tweenTo(tailored ? timeline.duration() : 0, {
-      duration: 1.4,
-      ease: 'power2.inOut',
-    });
-  });
+    // Tweens made after mount are only cleaned up on unmount inside contextSafe.
+    contextSafe(() => {
+      timeline.tweenTo(tailored ? timeline.duration() : 0, {
+        duration: 1.4,
+        ease: 'power2.inOut',
+      });
+    })();
+  }
 
   return (
     <div ref={rootRef}>
