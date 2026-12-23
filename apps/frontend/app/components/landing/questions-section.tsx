@@ -15,16 +15,19 @@ export function QuestionsSection() {
     <section
       id="questions"
       aria-labelledby="questions-title"
-      className={`${LANDING_SECTION} scroll-mt-16`}
+      className={`${LANDING_SECTION} bg-landing-paper scroll-mt-16`}
     >
       <div
         className={`${LANDING_CONTAINER} grid gap-10 lg:grid-cols-12 lg:gap-10`}
       >
-        <h2 id="questions-title" className={`${LANDING_HEADING} lg:col-span-4`}>
+        <h2
+          id="questions-title"
+          className={`${LANDING_HEADING} lg:sticky lg:top-28 lg:col-span-4 lg:self-start`}
+        >
           Questions
         </h2>
 
-        <Accordion className="border-t border-landing-rule lg:col-span-8">
+        <Accordion className="border-landing-ink border-t-2 lg:col-span-8">
           {FAQS.map((faq) => (
             <Accordion.Item key={faq.question}>
               <Accordion.Heading>
