@@ -34,15 +34,16 @@ apps/frontend/app/globals.css TailorCV tokens
 
 ## 3. Key Files & Entry Points
 
-| File                            | Purpose                                                                                               | When to Read                              |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `apps/frontend/package.json`    | Pins the supported HeroUI and Tailwind versions.                                                      | Any component-library upgrade.            |
-| `apps/frontend/app/globals.css` | Imports HeroUI's explicit CSS export and owns TailorCV theme tokens and intentional global overrides. | Theme or cross-component styling changes. |
-| `apps/frontend/app/layout.tsx`  | Mounts global UI providers, including HeroUI Toast and the offline banner.                            | Provider or global feedback changes.      |
-| `apps/frontend/app/components/ui/offline-banner.tsx` | Fixed top banner (`role="status"`) shown while React Query's `onlineManager` reports offline, so it agrees with paused queries. | Offline feedback changes. |
-| `apps/frontend/app/components/ui/error-state.tsx` | Full-page error view with optional retry and back actions; fills the viewport height (`h-svh`). Only the GitHub onboarding step uses it today. | Page-level error UI changes. |
-| `apps/frontend/lib/utils/error-toast.tsx` | `showErrorToast` and the `FRIENDLY_ERROR_MESSAGES` map shared by error toasts and `ErrorState`. | Error copy or toast behavior changes. |
-| `apps/frontend/app/page.tsx`, `apps/frontend/app/components/landing/` | Signed-out landing page. Copy, sample data and the screenshot manifest live in `landing-content.ts`; GSAP plugins are registered in `landing/gsap.ts`. | Landing copy, sections, screenshots or motion changes. |
+| File                                                                  | Purpose                                                                                                                                                                                                                 | When to Read                                           |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `apps/frontend/package.json`                                          | Pins the supported HeroUI and Tailwind versions.                                                                                                                                                                        | Any component-library upgrade.                         |
+| `apps/frontend/app/globals.css`                                       | Imports HeroUI's explicit CSS export and owns TailorCV theme tokens and intentional global overrides.                                                                                                                   | Theme or cross-component styling changes.              |
+| `apps/frontend/app/layout.tsx`                                        | Mounts global UI providers, including HeroUI Toast and the offline banner.                                                                                                                                              | Provider or global feedback changes.                   |
+| `apps/frontend/app/components/ui/offline-banner.tsx`                  | Fixed top banner (`role="status"`) shown while React Query's `onlineManager` reports offline, so it agrees with paused queries.                                                                                         | Offline feedback changes.                              |
+| `apps/frontend/app/components/ui/error-state.tsx`                     | Full-page error view with optional retry and back actions; fills the viewport height (`h-svh`). Only the GitHub onboarding step uses it today.                                                                          | Page-level error UI changes.                           |
+| `apps/frontend/lib/utils/error-toast.tsx`                             | `showErrorToast` and the `FRIENDLY_ERROR_MESSAGES` map shared by error toasts and `ErrorState`.                                                                                                                         | Error copy or toast behavior changes.                  |
+| `apps/frontend/app/page.tsx`, `apps/frontend/app/components/landing/` | Signed-out landing page. Copy, sample data and the screenshot manifest live in `landing-content.ts`; GSAP plugins are registered in `landing/gsap.ts`.                                                                  | Landing copy, sections, screenshots or motion changes. |
+| `apps/frontend/app/components/landing/three/`                         | Three.js scenes for the landing page: `loom-scene.ts` (hero threads and cloth), `cloth.ts` (cloth physics), `loom-shaders.ts`, `resume-print.ts`, `jacket-scene.ts` (closing logo) and `stage.ts` (shared render loop). | Any change to the landing page's 3D parts.             |
 
 ---
 
@@ -82,8 +83,10 @@ apps/frontend/
 - Override HeroUI's canonical base variables instead of recreating its Tailwind bridge or calculated hover/soft colors. Use `accent`, `surface`, `default`, `muted`, `separator`, `border`, `focus`, and state tokens according to semantic intent.
 - Keep the generated light and dark OKLCH values, selectors, radii, and Inter assignment synchronized as one theme contract; TailorCV-specific decorative tokens remain outside those blocks.
 - Keep genuinely product-specific decorative colors explicitly namespaced, such as landing and orb tokens; authentication panels use the canonical accent instead of a parallel brand palette.
-- The landing page is light only: its wrapper carries `light landing-page`, which re-declares HeroUI's light tokens under a dark system theme, and it uses the light-only `--landing-paper`, `--landing-ink`, `--landing-action` and related tokens. The older `--landing-bg`/`--landing-text` tokens remain only for `app/not-found.tsx`.
-- Landing motion uses GSAP (ScrollTrigger, SplitText, DrawSVG) inside `gsap.matchMedia()`, so reduced motion shows the final state. Elements marked `data-reveal` start hidden only when scripting is on and motion is allowed, with a 4-second CSS failsafe that shows them if the script never runs.
+- The landing page is light only: its wrapper carries `light landing-page`, which re-declares HeroUI's light tokens under a dark system theme. It uses the light-only `--landing-mat` (green cutting mat), `--landing-tape` (yellow), `--landing-chalk`, `--landing-ink`, `--landing-paper` and `--landing-thread-*` tokens. Put `landing-on-mat` on green areas so focus rings turn yellow. The older `--landing-bg`/`--landing-text` tokens remain only for `app/not-found.tsx`.
+- Landing motion uses GSAP inside `gsap.matchMedia()`, so reduced motion shows the final state. Elements marked `data-reveal` start hidden only when scripting is on and motion is allowed, with a 4-second CSS failsafe that shows them if the script never runs.
+- Landing 3D uses plain Three.js, not React Three Fiber. Components load a scene with a dynamic `import()`, so Three.js stays out of the initial bundle. A scene factory returns `null` without WebGL 2 and the component shows a flat version; canvases are `aria-hidden`, and the hero's resume text is also in the markup. `createStage` runs a scene only while its canvas is on screen and draws single frames for reduced motion.
+- The hero's `THREAD_BANDS` heights in `landing-content.ts` must match the line positions in `three/resume-print.ts`: each thread colour meets the cloth at the lines its file supports. Change them together.
 - Use HeroUI's `secondary` field variants when OTP slots or password inputs sit directly on a `surface` Card so their `default` background remains distinguishable in light and dark themes without changing global field tokens.
 - Keep HeroUI Toast and Sonner as separate existing feedback systems until a dedicated consolidation decision is made.
 
@@ -111,7 +114,7 @@ apps/frontend/
 - [x] Auth entrance sequences use route-scoped native CSS with reduced-motion fallbacks
 - [x] Reset-code `InputOTP` slots and new-password inputs remain visible on Card surfaces in light and dark themes
 - [x] Offline banner mounted in the root layout and a full-height `ErrorState` (2026-10-23; unverified, see the changelog)
-- [x] Landing page rebuilt with a light-only pattern-paper theme and GSAP motion (2026-12-01; no typecheck, lint or test run recorded, see the changelog)
+- [x] Landing page redesigned as a cutting table with Three.js scenes (2026-12-23; typecheck, landing lint, tests and production build pass, frame rate not measured on a real GPU, see the changelog)
 - [ ] Landing screenshots: every slot in `LANDING_ASSETS` still renders a placeholder
 - [ ] Complete authorized type, test, build, dependency-tree, and browser verification
 

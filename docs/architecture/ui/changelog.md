@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-23
+
+### Landing Page Redesigned as a Cutting Table
+
+- **Decision:** Build the landing page's signature visuals with plain Three.js instead of React Three Fiber, because there are two self-contained scenes and neither needs React state per frame.
+- **Problem:** The owner wanted a more distinctive landing page with stronger animation and 3D objects visitors can interact with. The pinned tailoring scene also needed a tall scroll spacer.
+- **Solution:**
+  1. **Hero — `hero.tsx`, `three/loom-scene.ts`, `three/cloth.ts`, `three/loom-shaders.ts`, `three/resume-print.ts`**: Threads, one colour per source file, weave into a simulated cloth resume. Threads start at their file tag, and the files light up their lines in turn until a visitor picks one. Visitors can also grab the cloth and pull its pins. Replaces `hero-pattern-sheet.tsx`.
+  2. **Sections — `apps/frontend/app/components/landing/`**: `TapeSection` replaces the measurements table with a draggable tape measure, `StepsSection` sews the three steps together on scroll, `TailoringSection` lets visitors pick one of three jobs and re-orders the resume with GSAP Flip, `RulesSection` cuts each banned claim in two, and `RailSection` hangs the app's pages on a draggable rail. `get-reorder-offsets.ts` was deleted: the lists now re-render in their new order, so the reading order matches the screen.
+  3. **Closing section — `final-cta.tsx`, `three/jacket-scene.ts`**: The logo as a sewn 3D jacket that can be spun.
+  4. **Theme — `apps/frontend/app/globals.css`**: Replaces the pattern-paper tokens and the `landing-grid-paper`, `landing-dash-x` and `landing-dash-y` utilities with the cutting-table palette and `landing-mat`. `landing-display` is now condensed Archivo.
+  5. **Dependencies — `apps/frontend/package.json`**: Adds `three` and `@types/three`.
+- **Outcome:** Typecheck, ESLint on the landing files, the frontend test suite and a production build pass. Interactions were checked in headless Chromium with software rendering at 390, 1024 and 1440 pixels wide; frame rate on real GPUs, Safari and Firefox are unchecked. Every `LANDING_ASSETS` slot is still a placeholder.
+
 ## 2026-12-01
 
 ### Landing Page Rebuilt Around the Real Product
