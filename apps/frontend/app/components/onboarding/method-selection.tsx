@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { Icon } from '@iconify/react';
 import { Button, Card, Chip } from '@heroui/react';
-import type { OnboardingMethod } from '../../onboarding/types';
+import { OnboardingMethod } from '../../onboarding/types';
 
 interface MethodSelectionProps {
   onSelectMethod: (method: OnboardingMethod) => void;
@@ -19,24 +19,24 @@ const methods = [
     time: '~2 minutes',
     recommended: true,
   },
-  {
-    id: 'upload' as const,
-    icon: 'lucide:upload',
-    title: 'Upload About Me File',
-    description: 'Upload .txt or .md with your info',
-    details: 'Fastest if you have it ready',
-    time: '~1 minute',
-    recommended: false,
-  },
-  {
-    id: 'manual' as const,
-    icon: 'lucide:pen-line',
-    title: 'Manual Entry',
-    description: 'Fill in a simple form yourself',
-    details: 'Complete control over your data',
-    time: '~5 minutes',
-    recommended: false,
-  },
+  // {
+  //   id: 'upload' as const,
+  //   icon: 'lucide:upload',
+  //   title: 'Upload About Me File',
+  //   description: 'Upload .txt or .md with your info',
+  //   details: 'Fastest if you have it ready',
+  //   time: '~1 minute',
+  //   recommended: false,
+  // },
+  // {
+  //   id: 'manual' as const,
+  //   icon: 'lucide:pen-line',
+  //   title: 'Manual Entry',
+  //   description: 'Fill in a simple form yourself',
+  //   details: 'Complete control over your data',
+  //   time: '~5 minutes',
+  //   recommended: false,
+  // },
 ];
 
 const containerVariants = {
@@ -68,37 +68,25 @@ export function MethodSelection({ onSelectMethod }: MethodSelectionProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <motion.div
-          className="mx-auto mb-6 flex size-20 items-center justify-center rounded-3xl bg-linear-to-br from-indigo-500/20 to-blue-500/20"
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
-        >
-          <Icon icon="lucide:sparkles" className="text-primary size-10" />
-        </motion.div>
         <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
           Welcome to TailorCV!
         </h1>
         <p className="text-muted mt-3 text-lg">
-          Let&apos;s create your base resume in 2 minutes
+          Let&apos;s create your master resume in 2 minutes
         </p>
-        <p className="text-muted mt-2 text-sm">
+        {/* <p className="text-muted mt-2 text-sm">
           Choose the fastest way to get started:
-        </p>
+        </p> */}
       </motion.div>
 
       <motion.div
-        className="flex w-full max-w-4xl flex-wrap gap-4"
+        className="flex w-full max-w-4xl flex-wrap justify-center gap-4"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
         {methods.map((method) => (
-          <motion.div
-            key={method.id}
-            variants={itemVariants}
-            className="min-w-[18rem] flex-1"
-          >
+          <motion.div key={method.id} variants={itemVariants}>
             <Card className="group relative p-0 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg">
               <button
                 type="button"
@@ -107,8 +95,10 @@ export function MethodSelection({ onSelectMethod }: MethodSelectionProps) {
               >
                 {method.recommended && (
                   <Chip
-                    className="border-primary/30 bg-primary/10 text-primary absolute top-3 right-3 text-xs"
+                    className="absolute top-3 right-3"
                     size="md"
+                    variant="primary"
+                    color="accent"
                   >
                     Recommended
                   </Chip>
@@ -117,7 +107,7 @@ export function MethodSelection({ onSelectMethod }: MethodSelectionProps) {
                 <div
                   className={`mb-4 flex size-12 items-center justify-center rounded-xl transition-colors ${
                     method.recommended
-                      ? 'bg-primary/10 text-primary'
+                      ? 'bg-accent/10 text-accent'
                       : 'bg-surface-tertiary text-foreground'
                   }`}
                 >
@@ -148,22 +138,6 @@ export function MethodSelection({ onSelectMethod }: MethodSelectionProps) {
           </motion.div>
         ))}
       </motion.div>
-
-      {/* <motion.div
-        className="mt-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6 }}
-      >
-        <Button
-          variant="ghost"
-          className="text-muted hover:text-foreground"
-          onPress={() => onSelectMethod(null)}
-        >
-          Skip for now
-          <Icon icon="lucide:arrow-right" className="ml-1 size-4" />
-        </Button>
-      </motion.div> */}
     </div>
   );
 }

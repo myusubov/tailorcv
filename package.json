@@ -2,6 +2,9 @@
   "name": "tailorcv",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -10,15 +13,31 @@
     "start": "concurrently \"npm run start:frontend\" \"npm run start:backend\"",
     "start:frontend": "npm run start --workspace=frontend",
     "start:backend": "npm run start --workspace=backend",
-    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "redis": "sh -c \"docker inspect -f '{{.State.Running}}' tailorcv-redis 2>/dev/null | grep -q true || docker start tailorcv-redis >/dev/null 2>&1 || docker run -d --name tailorcv-redis -p 6380:6379 redis:7 >/dev/null\"",
+    "dev": "npm run redis && cross-env NODE_OPTIONS=\"--max-old-space-size=4096\" concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
     "dev:frontend": "npm run dev --workspace=frontend",
-    "dev:backend": "concurrently \"npm run dev --workspace=shared\" \"npm run dev --workspace=backend\"",
-    "build": "npm run build --workspaces --if-present",
+    "dev:backend": "concurrently \"npm run dev --workspace=shared\" \"npm run dev --workspace=backend\" \"npm run dev:worker --workspace=backend\"",
+    "build": "npm run build -w shared && npm run build -w backend && npm run build -w frontend",
+    "test": "npm run test --workspaces --if-present",
+    "test:frontend": "npm run test -w frontend",
+    "test:backend": "npm run test -w backend",
+    "test:e2e:frontend": "npm run test:e2e -w frontend",
+    "test:e2e:frontend:headed": "npm run test:e2e:headed -w frontend",
+    "test:e2e:frontend:forgot-password": "npm run test:e2e -w frontend -- --workers=1 forgot-password.real.spec.ts forgot-password-policy.real.spec.ts",
+    "test:e2e:frontend:signup": "npm run test:e2e -w frontend -- signup.real.spec.ts",
+    "test:e2e:frontend:headed:login": "npm run test:e2e:headed -w frontend -- login.real.spec.ts",
+    "test:e2e:frontend:headed:forgot-password": "npm run test:e2e:headed -w frontend -- --workers=1 forgot-password.real.spec.ts forgot-password-policy.real.spec.ts",
+    "test:e2e:frontend:headed:signup": "npm run test:e2e:headed -w frontend -- signup.real.spec.ts",
+    "test:e2e:frontend:real-auth": "npm run test:e2e:real-auth -w frontend",
     "lint": "npm run lint --workspaces --if-present",
+    "typecheck:frontend": "npm run type-check -w frontend",
+    "typecheck:backend": "npx tsc --noEmit -p apps/backend/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prisma:generate": "npm run prisma:generate -w backend",
     "prisma:migrate": "npm run prisma:migrate -w backend",
+    "prisma:migrate:create": "npm run prisma:migrate:create -w backend --",
+    "prisma:migrate:status": "npm run prisma:migrate:status -w backend",
     "prisma:migrate:deploy": "npm run prisma:migrate:deploy -w backend",
     "prisma:migrate:reset": "npm run prisma:migrate:reset -w backend",
     "prisma:db:push": "npm run prisma:db:push -w backend",
@@ -30,18 +49,16 @@
     "db:reset": "npm run db:reset -w backend"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^22",
+    "baseline-browser-mapping": "^2.10.0",
     "concurrently": "^9.2.1",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
-    "next": "16.0.10",
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "typescript": "^5"
   },
-  "dependencies": {
-    "@clerk/express": "^1.7.55",
-    "dotenv": "^17.2.3",
-    "uuid": "^13.0.0",
-    "zod": "^4.1.13"
+  "overrides": {
+    "js-cookie": "3.0.7"
   }
 }

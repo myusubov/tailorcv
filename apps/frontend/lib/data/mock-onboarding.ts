@@ -1,325 +1,412 @@
-import type { GenerateOnboardingOutput } from '@/lib/types/onboarding';
-import type { OnboardingFormInput } from '@/lib/schemas/onboarding';
+import { OnboardingFormInput } from '@/lib/schemas/onboarding';
+import { nanoid } from 'nanoid';
 
-export const MOCK_GENERATED_RESUME: GenerateOnboardingOutput = {
-  baseResumeId: 'e21571c1-6b0b-43c9-888c-1f438bb4b5d3',
-  data: {
-    version: 1,
-    contact: {
-      firstName: 'Murat',
-      lastName: 'Yusubov',
-      headline: 'Full Stack Engineer',
-      email: 'muradyusubovdev@icloud.com',
-      phone: '+90 534 273 44 19',
-      location: 'Giresun, Turkey',
-      websiteUrl: 'https://muradyusubov.dev',
-      linkedinUrl: 'https://linkedin.com/in/murad-yusubov',
-      githubUrl: 'https://github.com/biolater',
-    },
-    summary:
-      'Driven Full Stack Engineer specializing in building complex, data-heavy web applications. Proven track record in developing AI-powered CRM systems and creator economy platforms using Next.js and React. Passionate about writing clean code, solving complex architectural problems, and delivering high-performance, user-centric solutions.',
-    skills: [
-      {
-        id: '7b2e8a1c-4d5e-4f6a-8b9c-0d1e2f3a4b5c',
-        name: 'JavaScript',
-        category: 'Languages',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
-        name: 'TypeScript',
-        category: 'Languages',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e',
-        name: 'React',
-        category: 'Frontend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f',
-        name: 'Next.js',
-        category: 'Frontend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'd4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a',
-        name: 'Tailwind CSS',
-        category: 'Frontend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b',
-        name: 'Remix',
-        category: 'Frontend',
-        level: 'INTERMEDIATE',
-      },
-      {
-        id: 'f6a7b8c9-d0e1-4f2a-3b4c-5d6e7f8a9b0c',
-        name: 'Node.js',
-        category: 'Backend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'a7b8c9d0-e1f2-4a3b-4c5d-6e7f8a9b0c1d',
-        name: 'PostgreSQL',
-        category: 'Backend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'b8c9d0e1-f2a3-4b4c-5d6e-7f8a9b0c1d2e',
-        name: 'GraphQL',
-        category: 'Backend',
-        level: 'INTERMEDIATE',
-      },
-      {
-        id: 'c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f',
-        name: 'Prisma',
-        category: 'Backend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'd0e1f2a3-b4c5-4d6e-7f8a-9b0c1d2e3f4a',
-        name: 'Redis',
-        category: 'Backend',
-        level: 'INTERMEDIATE',
-      },
-      {
-        id: 'e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b',
-        name: 'Supabase',
-        category: 'Backend',
-        level: 'ADVANCED',
-      },
-      {
-        id: 'f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c',
-        name: 'Docker',
-        category: 'DevOps & Cloud',
-        level: 'INTERMEDIATE',
-      },
-      {
-        id: 'a3b4c5d6-e7f8-4a9b-0c1d-2e3f4a5b6c7d',
-        name: 'AWS',
-        category: 'DevOps & Cloud',
-        level: 'INTERMEDIATE',
-      },
-    ],
-    experience: [
-      {
-        id: '9f8e7d6c-5b4a-4321-8901-abcdef123456',
-        company: 'SoftSync',
-        title: 'Lead Frontend Developer',
-        location: 'Remote',
-        startDate: '2024-05',
-        endDate: null,
-        isCurrent: true,
-        tech: ['Next.js', 'GraphQL', 'Shadcn UI', 'TypeScript'],
-        bullets: [
-          {
-            id: 'b1',
-            text: 'Architected and developed 90% of the initial UI for an AI-powered CRM, featuring advanced table views with keyboard navigation and drag-and-drop pipelines.',
-          },
-          {
-            id: 'b2',
-            text: 'Managed a frontend team of 3 developers, establishing best practices for Next.js and GraphQL integration to ensure scalable application growth.',
-          },
-          {
-            id: 'b3',
-            text: 'Engineered complex features including automated email syncing, workspace analysis, and dynamic filtering systems to enhance user productivity.',
-          },
-          {
-            id: 'b4',
-            text: 'Implemented agentic AI capabilities within the CRM interface, enabling seamless interaction between users and automated AI workflows.',
-          },
-        ],
-      },
-      {
-        id: '8e7d6c5b-4a32-4109-9012-bcdef1234567',
-        company: 'Ascnd',
-        title: 'Frontend Developer',
-        location: 'Remote',
-        startDate: '2025-02',
-        endDate: '2025-05',
-        isCurrent: false,
-        tech: ['Remix', 'React Router', 'Stripe', 'Tailwind CSS'],
-        bullets: [
-          {
-            id: 'b5',
-            text: 'Developed a creator-focused content platform using Remix, facilitating subscription tier management and secure pay-per-view video locking.',
-          },
-          {
-            id: 'b6',
-            text: 'Collaborated in a high-velocity team to deliver a responsive content delivery system integrated with Stripe for global payment processing.',
-          },
-          {
-            id: 'b7',
-            text: 'Optimized user account workflows and onboarding sequences, resulting in a streamlined experience for both creators and subscribers.',
-          },
-        ],
-      },
-    ],
-    projects: [
-      {
-        id: '7d6c5b4a-3210-4901-a012-cdef12345678',
-        name: 'Scope Matter',
-        role: 'Full Stack Developer',
-        startDate: '2024-01',
-        endDate: null,
-        url: 'https://scopematter.xyz',
-        repoUrl: 'https://github.com/biolater/scopematter',
-        tech: [
-          'Next.js 15',
-          'TypeScript',
-          'Supabase',
-          'PostgreSQL',
-          'Redis',
-          'Clerk',
-        ],
-        bullets: [
-          {
-            id: 'b8',
-            text: 'Engineered a scope creep prevention tool for freelancers, featuring a comprehensive dashboard for real-time project health tracking.',
-          },
-          {
-            id: 'b9',
-            text: 'Developed automated change order generation and request management systems to formalize project requirements and protect revenue.',
-          },
-          {
-            id: 'b10',
-            text: 'Leveraged Next.js 15 and Redis to ensure high-performance data handling and a seamless user experience for complex project workflows.',
-          },
-        ],
-      },
-      {
-        id: '6c5b4a32-1098-4123-b012-def123456789',
-        name: 'Student Budget Buddy',
-        role: 'Full Stack Developer',
-        startDate: '2023-08',
-        endDate: null,
-        url: 'https://student-bugdet-buddy-lyje.vercel.app',
-        repoUrl: 'https://github.com/biolater/student-budget-buddy',
-        tech: [
-          'Next.js',
-          'PostgreSQL',
-          'Prisma',
-          'Tailwind CSS',
-          'Clerk',
-          'ChatGPT API',
-        ],
-        bullets: [
-          {
-            id: 'b11',
-            text: 'Created a multi-currency financial tracking application featuring interactive data visualizations with Charts.js for student expense management.',
-          },
-          {
-            id: 'b12',
-            text: 'Integrated ChatGPT API to provide personalized, AI-powered financial insights and budgeting recommendations based on user spending habits.',
-          },
-          {
-            id: 'b13',
-            text: 'Implemented robust recurring transaction management and secure authentication using Clerk and Prisma ORM.',
-          },
-        ],
-      },
-    ],
-    education: [
-      {
-        id: '5b4a3210-9876-4234-c012-ef1234567890',
-        school: 'Giresun University',
-        degree: 'Bachelor of Economics',
-        field: 'Economics',
-        location: 'Giresun, Turkey',
-        startDate: '2022-09',
-        endDate: '2026-06',
-        grade: null,
-        notes: 'In Progress',
-      },
-    ],
-  },
-  meta: {
-    model: 'gemini-3-flash-preview',
-    finishReason: 'STOP',
-  },
-};
-
-export const MOCK_ONBOARDING_FORM_VALUES: OnboardingFormInput = {
+/**
+ * SCENARIO 1: THE "WALL OF TEXT"
+ * Tests if the AI can extract professional bullets and metrics from messy, unstructured input.
+ */
+export const mockWallOfText = (): OnboardingFormInput => ({
+  version: 1,
   contact: {
-    fullName: 'Murat Yusubov',
-    email: 'muradyusubovdev@icloud.com',
-    phone: '+90 534 273 44 19',
-    location: 'Giresun, Turkey',
-    github: 'github.com/Biolater',
-    linkedin: 'linkedin.com/in/murad-yusubov',
-    portfolio: 'muradyusubov.dev',
+    firstName: 'Sarah',
+    lastName: 'Chen',
+    headline: null,
+    email: 'sarah.chen@tech.com',
+    phone: '555-0987',
+    location: 'Austin, TX',
+    githubUrl: null,
+    linkedinUrl: null,
+    websiteUrl: null,
   },
-  summary:
-    'Driven Full Stack Engineer (contractor) specializing in building complex, data-heavy web applications. Proven track record in developing AI-powered CRM systems and creator economy platforms using Next.js and React. Passionate about writing clean code, solving complex architectural problems, and delivering high-performance, user-centric solutions.',
+  summary: null,
   experiences: [
     {
-      id: 'softsync-id',
-      jobTitle: 'Lead Frontend Developer',
-      company: 'SoftSync',
-      startMonth: '05',
-      startYear: '2024',
-      endMonth: '',
-      endYear: '',
+      id: nanoid(),
+      title: 'Full Stack Engineer',
+      company: 'DataFlow Inc',
+      location: null,
+      startDate: '2021-06',
+      endDate: null,
       isCurrent: true,
-      description:
-        'Lead frontend development of a complex AI-powered CRM with agentic capabilities. Built 90% of the initial UI, including advanced table views with keyboard navigation, drag-and-drop pipelines, and dynamic filtering. Managed a frontend team of 3 developers, implementing Next.js, GraphQL, and Shadcn UI. Integrated key features like email syncing, automatic merging, and AI-driven workspace analysis.',
-    },
-    {
-      id: 'ascnd-id',
-      jobTitle: 'Frontend Developer',
-      company: 'Ascnd',
-      startMonth: '02',
-      startYear: '2025',
-      endMonth: '05',
-      endYear: '2025',
-      isCurrent: false,
-      description:
-        'Developed the frontend for a creator-focused content platform (Patreon clone) using Remix and React Router. Implemented core features including subscription tier management, pay-per-view video locking, and user account workflows. Collaborated in a small team to deliver a responsive, scalable content delivery system integrated with Stripe.',
+      tech: ['React', 'SQL', 'Python'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'I was basically doing everything here. We used React for the frontend but I also had to fix the SQL database and write some Python scripts for the data pipeline. I improved the load time by 40% which was cool because we had a lot of users complain about it before.',
+        },
+      ],
     },
   ],
   projects: [
     {
-      id: 'scopematter-id',
-      name: 'Scope Matter',
-      description:
-        'A scope creep prevention tool for freelancers to formalize project requirements. Features a comprehensive dashboard for tracking project health, request management, and automated change order generation.',
-      techStack: 'Next.js 15, TypeScript, Supabase, PostgreSQL, Redis, Clerk',
-      link: 'https://scopematter.xyz',
-      repoUrl: 'github.com/Biolater/scopematter',
-    },
-    {
-      id: 'budget-buddy-id',
-      name: 'Student Budget Buddy',
-      description:
-        'A multi-currency financial tracking application featuring data visualization with Charts.js, recurring transaction management, and AI-powered financial insights using ChatGPT API.',
-      techStack: 'Next.js, PostgreSQL, Prisma, Tailwind CSS, Clerk',
-      link: 'https://student-bugdet-buddy-lyje.vercel.app',
-      repoUrl: 'github.com/Biolater/Student-Budget-Buddy',
+      id: nanoid(),
+      name: 'Personal Portfolio',
+      role: null,
+      startDate: '2023-01',
+      endDate: '2023-03',
+      isCurrent: false,
+      url: 'https://sarahchen.dev',
+      repoUrl: null,
+      tech: ['React', 'Tailwind CSS'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'A responsive portfolio website to showcase my coding projects.',
+        },
+      ],
     },
   ],
   skills: [
-    'JavaScript',
-    'TypeScript',
-    'React',
-    'Next.js',
-    'Node.js',
-    'PostgreSQL',
-    'Tailwind CSS',
-    'GraphQL',
-    'Remix',
-    'Prisma',
-    'Docker',
-    'AWS',
-    'Redis',
-    'Supabase',
+    { id: nanoid(), name: 'TypeScript', category: null, level: null },
+    { id: nanoid(), name: 'React', category: null, level: null },
+    { id: nanoid(), name: 'Python', category: null, level: null },
+    { id: nanoid(), name: 'SQL', category: null, level: null },
+    { id: nanoid(), name: 'Figma', category: null, level: null },
+    { id: nanoid(), name: 'Agile', category: null, level: null },
   ],
-  education: {
-    degree: 'Bachelor of Economics (In Progress)',
-    school: 'Giresun University',
-    graduationYear: '2026',
-    isSelfTaught: false,
+  education: [
+    {
+      id: nanoid(),
+      school: 'Austin State',
+      degree: 'Computer Science',
+      field: null,
+      location: null,
+      startDate: '2017-09',
+      endDate: '2021-05',
+      grade: null,
+      notes: null,
+      isCurrent: null,
+    },
+  ],
+  certifications: null,
+  languages: null,
+});
+
+/**
+ * SCENARIO 2: THE "ACTIVE FREELANCER"
+ * Tests if the AI correctly handles multiple ongoing roles and projects.
+ */
+export const mockActiveFreelancer = (): OnboardingFormInput => ({
+  version: 1,
+  contact: {
+    firstName: 'Alex',
+    lastName: 'Rivera',
+    headline: null,
+    email: 'alex@freelance.io',
+    phone: null,
+    location: 'Remote',
+    githubUrl: 'https://github.com/alexrivera',
+    linkedinUrl: null,
+    websiteUrl: null,
   },
+  summary:
+    'Active freelance developer working on multiple simultaneous client projects.',
+  experiences: [
+    {
+      id: nanoid(),
+      title: 'Frontend Consultant',
+      company: 'Self-Employed',
+      location: null,
+      startDate: '2024-01',
+      endDate: null,
+      isCurrent: true,
+      tech: ['Next.js', 'Tailwind'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'Consulting for various startups on Next.js and Tailwind architecture.',
+        },
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: nanoid(),
+      name: 'OpenSource Dashboard',
+      role: null,
+      startDate: '2023-08',
+      endDate: null,
+      isCurrent: true,
+      url: 'https://climate-dash.io',
+      repoUrl: 'https://github.com/alex/climate-dash',
+      tech: ['Next.js', 'D3.js', 'Supabase'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'Currently building an open-source analytics dashboard for climate researchers.',
+        },
+      ],
+    },
+    {
+      id: nanoid(),
+      name: 'E-commerce API',
+      role: null,
+      startDate: '2023-11',
+      endDate: null,
+      isCurrent: true,
+      url: null,
+      repoUrl: null,
+      tech: ['Node.js', 'Redis', 'MongoDB'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'Ongoing maintenance and feature development for a high-traffic retail API.',
+        },
+      ],
+    },
+  ],
+  skills: [
+    { id: nanoid(), name: 'Next.js', category: null, level: null },
+    { id: nanoid(), name: 'Tailwind', category: null, level: null },
+    { id: nanoid(), name: 'D3.js', category: null, level: null },
+    { id: nanoid(), name: 'Redis', category: null, level: null },
+    { id: nanoid(), name: 'Node.js', category: null, level: null },
+  ],
+  education: null,
+  certifications: null,
+  languages: null,
+});
+
+/**
+ * SCENARIO 3: THE "GENERALIST"
+ * Tests the AI's ability to categorize widely varied skills.
+ */
+export const mockGeneralist = (): OnboardingFormInput => ({
+  version: 1,
+  contact: {
+    firstName: 'Jordan',
+    lastName: 'Smith',
+    headline: null,
+    email: 'jordan@general.dev',
+    phone: null,
+    location: 'New York, NY',
+    githubUrl: null,
+    linkedinUrl: null,
+    websiteUrl: null,
+  },
+  summary:
+    'Jack of all trades with a background in design, dev, and management.',
+  experiences: [],
+  projects: [
+    {
+      id: nanoid(),
+      name: 'Community Garden App',
+      role: null,
+      startDate: '2022-03',
+      endDate: '2022-06',
+      isCurrent: false,
+      url: null,
+      repoUrl: 'https://github.com/jordan/garden-app',
+      tech: ['React', 'Node.js', 'PostgreSQL'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'A platform for local residents to share tools and coordinate garden maintenance.',
+        },
+      ],
+    },
+  ],
+  skills: [
+    { id: nanoid(), name: 'React', category: null, level: null },
+    { id: nanoid(), name: 'Node.js', category: null, level: null },
+    { id: nanoid(), name: 'Figma', category: null, level: null },
+    { id: nanoid(), name: 'UI/UX Design', category: null, level: null },
+    { id: nanoid(), name: 'Project Management', category: null, level: null },
+    { id: nanoid(), name: 'Docker', category: null, level: null },
+    { id: nanoid(), name: 'AWS', category: null, level: null },
+    { id: nanoid(), name: 'PostgreSQL', category: null, level: null },
+  ],
+  education: [
+    {
+      id: nanoid(),
+      school: 'NYU',
+      degree: 'BA in Liberal Arts',
+      field: null,
+      location: null,
+      startDate: '2012-09',
+      endDate: '2016-05',
+      grade: null,
+      notes: null,
+      isCurrent: null,
+    },
+  ],
+  certifications: null,
+  languages: null,
+});
+
+/**
+ * SCENARIO 4: THE "SPARSE PROFILE"
+ * Tests if the AI can fill in gaps without making up fake facts.
+ */
+export const mockSparseProfile = (): OnboardingFormInput => ({
+  version: 1,
+  contact: {
+    firstName: 'Taylor',
+    lastName: 'Reed',
+    headline: null,
+    email: 'taylor@minimal.co',
+    phone: null,
+    location: 'Chicago, IL',
+    githubUrl: null,
+    linkedinUrl: null,
+    websiteUrl: null,
+  },
+  summary: null,
+  experiences: [
+    {
+      id: nanoid(),
+      title: 'Junior Web Developer',
+      company: 'Local Shop',
+      location: null,
+      startDate: '2023-06',
+      endDate: null,
+      isCurrent: true,
+      tech: ['HTML', 'CSS', 'JavaScript'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'I build websites for local businesses using HTML, CSS, and some JavaScript.',
+        },
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: nanoid(),
+      name: 'Simple Weather App',
+      role: null,
+      startDate: '2023-10',
+      endDate: '2023-12',
+      isCurrent: false,
+      url: null,
+      repoUrl: null,
+      tech: ['HTML', 'CSS', 'JavaScript'],
+      bullets: [
+        {
+          id: nanoid(),
+          text: 'A basic weather application that fetches data from a public API.',
+        },
+      ],
+    },
+  ],
+  skills: [
+    { id: nanoid(), name: 'HTML', category: null, level: null },
+    { id: nanoid(), name: 'CSS', category: null, level: null },
+    { id: nanoid(), name: 'JavaScript', category: null, level: null },
+  ],
+  education: [
+    {
+      id: nanoid(),
+      school: 'High School',
+      degree: 'Diploma',
+      field: null,
+      location: null,
+      startDate: '2019-09',
+      endDate: '2023-05',
+      grade: null,
+      notes: null,
+      isCurrent: null,
+    },
+  ],
+  certifications: null,
+  languages: null,
+});
+
+/**
+ * SCENARIO 5: THE "VETERAN"
+ * Tests UI performance and data handling for high-volume profiles.
+ */
+export const mockVeteran = (): OnboardingFormInput => ({
+  version: 1,
+  contact: {
+    firstName: 'Maximillian-Bartholomew',
+    lastName: 'de la Sierra-Ventura',
+    headline: null,
+    email: 'maximillian.bartholomew.delasierra@longdomain.com',
+    phone: '+49 123 456 789 012',
+    location: 'Sankt-Peter-Ording, Schleswig-Holstein, Germany',
+    githubUrl: 'https://github.com/maximillian-bartholomew-de-la-sierra',
+    linkedinUrl: 'https://linkedin.com/in/maximillian-bartholomew-de-la-sierra',
+    websiteUrl: 'https://blog.maximillian-bartholomew-de-la-sierra.me',
+  },
+  summary: null,
+  experiences: Array.from({ length: 5 }).map((_, i) => ({
+    id: nanoid(),
+    title: `Principal Software Systems Architect & Engineering Lead ${i + 1}`,
+    company: `Global Enterprise Solutions Corp ${i + 1}`,
+    location: null,
+    startDate: `${2010 + i}-01`,
+    endDate: i === 4 ? null : `${2012 + i}-01`,
+    isCurrent: i === 4,
+    tech: ['Kotlin', 'Spring Boot', 'Kubernetes', 'AWS'],
+    bullets: [
+      {
+        id: nanoid(),
+        text: 'Spearheaded the complete digital transformation of legacy infrastructure using distributed cloud-native microservices architecture. Managed multiple cross-functional teams of 20+ engineers across 3 continents.',
+      },
+    ],
+  })),
+  projects: Array.from({ length: 3 }).map((_, i) => ({
+    id: nanoid(),
+    name: `Autonomous Supply Chain Platform ${i + 1}`,
+    role: null,
+    startDate: `${2020 + i}-06`,
+    endDate: `${2020 + i}-08`,
+    isCurrent: false,
+    url: null,
+    repoUrl: null,
+    tech: ['Kotlin', 'Spring Boot', 'TensorFlow', 'Kubernetes', 'AWS'],
+    bullets: [
+      {
+        id: nanoid(),
+        text: 'Designed and implemented an AI-driven autonomous supply chain management system that reduced operational costs by $2M annually.',
+      },
+    ],
+  })),
+  skills: [
+    { id: nanoid(), name: 'System Architecture', category: null, level: null },
+    { id: nanoid(), name: 'Cloud Infrastructure', category: null, level: null },
+    { id: nanoid(), name: 'Microservices', category: null, level: null },
+    { id: nanoid(), name: 'Kubernetes', category: null, level: null },
+    { id: nanoid(), name: 'AWS', category: null, level: null },
+    { id: nanoid(), name: 'TensorFlow', category: null, level: null },
+    { id: nanoid(), name: 'Distributed Systems', category: null, level: null },
+    { id: nanoid(), name: 'CI/CD Pipelines', category: null, level: null },
+  ],
+  education: [
+    {
+      id: nanoid(),
+      school: 'Massachusetts Institute of Technology (MIT)',
+      degree: 'Doctorate in Distributed Information Systems',
+      field: null,
+      location: null,
+      startDate: '2005-09',
+      endDate: '2010-05',
+      grade: null,
+      notes: null,
+      isCurrent: null,
+    },
+  ],
+  certifications: null,
+  languages: null,
+});
+
+/**
+ * MAIN FILL VALUES
+ * Cycles through each scenario sequentially every time it is called.
+ */
+const scenarios = [
+  mockWallOfText,
+  mockActiveFreelancer,
+  mockGeneralist,
+  mockSparseProfile,
+  mockVeteran,
+];
+
+let scenarioIndex = 0;
+
+export const fillValues = (): OnboardingFormInput => {
+  const selectedScenario = scenarios[scenarioIndex];
+  scenarioIndex = (scenarioIndex + 1) % scenarios.length;
+  return selectedScenario();
 };

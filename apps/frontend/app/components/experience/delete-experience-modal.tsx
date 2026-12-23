@@ -19,7 +19,7 @@ export function DeleteExperienceModal({
   onConfirm,
 }: DeleteExperienceModalProps) {
   return (
-    <Modal.Root isOpen={isOpen} onOpenChange={onOpenChange}>
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
       <Modal.Backdrop variant="blur">
         <Modal.Container className="w-full max-w-md">
           <Modal.Dialog>
@@ -35,7 +35,7 @@ export function DeleteExperienceModal({
                   <Modal.Heading>Remove job?</Modal.Heading>
                 </Modal.Header>
                 <Modal.Body>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted text-sm">
                     This will permanently remove{' '}
                     <span className="text-foreground font-medium">
                       {jobNumber ? `Job #${jobNumber}` : 'this job'}
@@ -68,6 +68,6 @@ export function DeleteExperienceModal({
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>
-    </Modal.Root>
+    </Modal>
   );
 }

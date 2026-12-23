@@ -1,15 +1,29 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "module": "CommonJS",
-    "moduleResolution": "node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "target": "ES2023",
     "lib": ["ES2023"],
     "outDir": "./dist",
+    "rootDir": "./",
     "noEmit": false,
     "esModuleInterop": true,
-    "strict": true
+    "strict": true,
+    "ignoreDeprecations": "5.0",
+    "baseUrl": ".",
+    "paths": {
+      "shared": ["../../packages/shared/src"],
+      "src/*": ["src/*"]
+    }
   },
   "include": ["src/**/*", "types/**/*", "prisma/generated/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts"
+  ],
+  "references": [{ "path": "../../packages/shared" }]
 }

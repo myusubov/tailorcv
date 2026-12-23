@@ -4,60 +4,98 @@ import { motion } from 'framer-motion';
 import { Icon } from '@iconify/react';
 import { MANUAL_STEPS, type ManualEntryStep } from '../../onboarding/types';
 
+/** Props for the onboarding step progress indicator. */
 interface ProgressBarProps {
+  /** Current step key; progress and labels update from this. */
   currentStep: ManualEntryStep;
 }
 
+/**
+ * Onboarding progress stepper for the manual entry flow.
+ *
+ * Shows a compact current-step summary on mobile and a non-interactive
+ * labeled stepper on larger screens. The component communicates completed,
+ * current, and upcoming steps without duplicate percentage or progress bar UI.
+ */
 export function ProgressBar({ currentStep }: ProgressBarProps) {
   const currentIndex = MANUAL_STEPS.findIndex((s) => s.key === currentStep);
-  const progress = ((currentIndex + 1) / MANUAL_STEPS.length) * 100;
+
+  if (currentIndex === -1) {
+    console.warn('Invalid onboarding currentStep supplied to ProgressBar', {
+      currentStep,
+    });
+    return null;
+  }
+
+  const currentStepConfig = MANUAL_STEPS[currentIndex];
+  const currentStepNumber = currentIndex + 1;
 
   return (
-    <div className="w-full space-y-4">
-      <div className="flex items-center justify-between">
-        <span className="text-muted text-sm font-medium">
-          Step {currentIndex + 1} of {MANUAL_STEPS.length}
-        </span>
-        <span className="text-muted text-sm">{Math.round(progress)}%</span>
+    <nav className="w-full" aria-label="Onboarding progress">
+      <div className="border-border bg-surface-secondary/70 mb-4 rounded-lg border px-4 py-3 sm:hidden">
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <span className="text-muted text-xs font-medium">
+            Step {currentStepNumber}
+          </span>
+          <span className="text-muted text-xs font-medium">
+            {currentStepNumber}/{MANUAL_STEPS.length}
+          </span>
+        </div>
+        <div className="text-foreground flex items-center gap-2 text-base font-semibold">
+          <Icon
+            icon={currentStepConfig.icon}
+            className="text-accent size-5 shrink-0"
+            aria-hidden
+          />
+          <span>{currentStepConfig.label}</span>
+        </div>
       </div>
 
-      <div className="bg-surface h-2 w-full overflow-hidden rounded-full">
-        <motion.div
-          className="bg-primary h-full rounded-full"
-          initial={{ width: 0 }}
-          animate={{ width: `${progress}%` }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
-        />
-      </div>
-
-      <div className="hidden gap-1 sm:flex">
+      <ol
+        className="hidden flex-wrap justify-center gap-2 sm:flex"
+        aria-label="Form steps"
+      >
         {MANUAL_STEPS.map((step, index) => {
           const isCompleted = index < currentIndex;
           const isCurrent = index === currentIndex;
 
           return (
-            <motion.div
+            <motion.li
               key={step.key}
-              className={`flex flex-1 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+              className={`flex w-fit items-center justify-start gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                 isCompleted
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-accent/10 text-accent'
                   : isCurrent
-                    ? 'bg-surface-secondary text-foreground'
-                    : 'text-muted'
+                    ? 'border-border bg-surface-secondary text-foreground border'
+                    : 'text-muted bg-surface/70'
               }`}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
+              transition={{ delay: index * 0.04 }}
+              aria-current={isCurrent ? 'step' : undefined}
+              aria-label={
+                isCompleted
+                  ? `${step.label}, completed`
+                  : isCurrent
+                    ? `${step.label}, current step`
+                    : step.label
+              }
             >
               <Icon
                 icon={isCompleted ? 'lucide:check-circle' : step.icon}
-                className={`size-4 shrink-0 ${isCompleted ? 'text-primary' : ''}`}
+                className={`size-4 shrink-0 ${isCompleted || isCurrent ? 'text-accent' : ''}`}
+                aria-hidden
               />
-              <span className="hidden truncate sm:block">{step.label}</span>
-            </motion.div>
+              <span className="truncate">{step.label}</span>
+            </motion.li>
           );
         })}
-      </div>
-    </div>
+      </ol>
+
+      <span className="sr-only">
+        Step {currentStepNumber} of {MANUAL_STEPS.length}:{' '}
+        {currentStepConfig.label}
+      </span>
+    </nav>
   );
 }

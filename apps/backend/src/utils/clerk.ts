@@ -1,6 +1,7 @@
 import type { WebhookEvent } from '@clerk/express/webhooks';
 
 import { prisma } from '../lib';
+import { logger } from '../lib/logger';
 
 const getPrimaryEmailFromClerkUser = (user: any): string => {
   if (!user?.email_addresses || !Array.isArray(user.email_addresses)) {
@@ -24,9 +25,16 @@ export const handleClerkUserWebhook = async (evt: WebhookEvent) => {
     const clerkUserId = (evt.data as any)?.id as string | undefined;
     if (!clerkUserId) return;
 
-    await prisma.user.deleteMany({
-      where: { clerkUserId },
-    });
+    try {
+      await prisma.user.delete({
+        where: { clerkUserId },
+      });
+    } catch (error) {
+      logger.error(
+        { clerkUserId, error },
+        'Clerk webhook: failed to delete user',
+      );
+    }
     return;
   }
 
@@ -36,18 +44,23 @@ export const handleClerkUserWebhook = async (evt: WebhookEvent) => {
 
   const email = getPrimaryEmailFromClerkUser(user);
 
-  await prisma.user.upsert({
-    where: { clerkUserId },
-    create: {
-      clerkUserId,
-      email,
-      firstName: user.first_name ?? '',
-      lastName: user.last_name ?? '',
-    },
-    update: {
-      email,
-      firstName: user.first_name ?? '',
-      lastName: user.last_name ?? '',
-    },
-  });
+  try {
+    await prisma.user.upsert({
+      where: { clerkUserId },
+      create: {
+        clerkUserId,
+        email,
+      },
+      update: {
+        email,
+      },
+    });
+    logger.info({ clerkUserId }, 'Clerk webhook: upserted user');
+  } catch (error) {
+    logger.error(
+      { clerkUserId, error },
+      'Clerk webhook: failed to upsert user',
+    );
+    throw error;
+  }
 };

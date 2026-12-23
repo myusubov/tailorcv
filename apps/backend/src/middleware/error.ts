@@ -5,12 +5,18 @@ import { errorResponse } from '../utils/response';
 import { ErrorCode } from 'shared';
 import { env } from '../config/env';
 import { Prisma } from '../../prisma/generated/client/client.js';
+import { mapOctokitErrorToAppError } from '../lib/octokit-error';
+import { RequestError } from '@octokit/request-error';
 
+/**
+ * Responds to errors with the standard error envelope.
+ * An Octokit `RequestError` is translated to an `AppError` first, by what the failure means.
+ */
 export const errorHandler = (
-  err: Error,
-  req: Request,
+  err: any,
+  _req: Request,
   res: Response,
-  next: NextFunction,
+  _next: NextFunction,
 ) => {
   // Log the error for debugging
   console.error(`[Error] ${err.name}: ${err.message}`);
@@ -18,14 +24,20 @@ export const errorHandler = (
     console.error(err.stack);
   }
 
+  let errorToHandle = err;
+
+  if (err instanceof RequestError) {
+    errorToHandle = mapOctokitErrorToAppError(err);
+  }
+
   // Handle AppError (operational errors)
-  if (err instanceof AppError) {
+  if (errorToHandle instanceof AppError) {
     return errorResponse(
       res,
-      err.message,
-      err.statusCode,
-      err.errorCode,
-      err.details,
+      errorToHandle.message,
+      errorToHandle.statusCode,
+      errorToHandle.errorCode,
+      errorToHandle.details,
     );
   }
 
@@ -72,7 +84,7 @@ export const errorHandler = (
   }
 
   // Handle Clerk Authentication Errors (if any specific ones bubble up)
-  if (err.message.includes('Clerk')) {
+  if (err.message && err.message.includes('Clerk')) {
     return errorResponse(
       res,
       'Authentication Error',

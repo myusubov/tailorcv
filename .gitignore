@@ -16,6 +16,8 @@ packages/*/node_modules
 
 # testing
 /coverage
+apps/frontend/playwright-report/
+apps/frontend/test-results/
 
 # next.js
 /.next/
@@ -32,6 +34,7 @@ packages/*/dist
 # misc
 .DS_Store
 *.pem
+.vscode/settings.json
 
 # debug
 npm-debug.log*
@@ -54,3 +57,6 @@ apps/*/prisma/generated/
 
 # clerk configuration (can include secrets)
 /.clerk/
+
+# archive files
+*.har

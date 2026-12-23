@@ -1,82 +1,71 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+
 import {
-  Navigation,
+  FinalCta,
   Hero,
-  ProblemSection,
-  SolutionSection,
-  GithubFeature,
-  FeaturesGrid,
-  Testimonials,
-  Pricing,
-  FAQ,
-  FinalCTA,
-  Footer,
+  HowItWorksSection,
+  MeasurementsSection,
+  QuestionsSection,
+  RulesSection,
+  SiteFooter,
+  SiteHeader,
+  TailoringSection,
+  WorkspaceSection,
 } from './components/landing';
+import { archivo, jetbrainsMono } from './components/landing/landing-fonts';
+
+const TITLE = 'TailorCV: resumes written from your GitHub repositories';
+const DESCRIPTION =
+  'TailorCV reads up to three of your GitHub repositories, writes a resume from what is in them, and fits a new copy to each job you apply for. Free.';
 
 export const metadata: Metadata = {
-  title: 'TailorCV - Tailor Your Resume for Any Job in 30 Seconds',
-  description:
-    'Stop wasting hours on ChatGPT. Connect GitHub, paste job description, download perfect resume. Built specifically for developers.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
-    'resume builder',
-    'CV builder',
     'developer resume',
-    'AI resume',
     'GitHub resume',
+    'resume from GitHub',
+    'tailored resume',
+    'job description resume',
     'ATS friendly resume',
-    'job application',
-    'tech resume',
   ],
   openGraph: {
-    title: 'TailorCV - Tailor Your Resume for Any Job in 30 Seconds',
-    description:
-      'Stop wasting hours on ChatGPT. Connect GitHub, paste job description, download perfect resume.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
-    url: 'https://tailorcv.app',
+    url: 'https://tailorcv.xyz',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TailorCV - Tailor Your Resume for Any Job in 30 Seconds',
-    description:
-      'Stop wasting hours on ChatGPT. Connect GitHub, paste job description, download perfect resume.',
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 
 export default function LandingPage() {
   return (
-    <main className="bg-landing-bg text-landing-text relative min-h-screen antialiased">
-      {/* Navigation */}
-      <Navigation />
-
-      {/* Hero Section */}
-      <Hero />
-
-      {/* Problem Section - The Old Way */}
-      <ProblemSection />
-
-      {/* Solution Section - The New Way */}
-      <SolutionSection />
-
-      {/* GitHub Feature Highlight */}
-      <GithubFeature />
-
-      {/* Features Grid */}
-      <FeaturesGrid />
-
-      {/* Testimonials */}
-      <Testimonials />
-
-      {/* Pricing */}
-      <Pricing />
-
-      {/* FAQ */}
-      <FAQ />
-
-      {/* Final CTA */}
-      <FinalCTA />
-
-      {/* Footer */}
-      <Footer />
-    </main>
+    // `light` re-declares HeroUI's light tokens so this light-only page ignores a dark system theme.
+    <div
+      className={`light landing-page ${archivo.variable} ${jetbrainsMono.variable} min-h-screen antialiased`}
+    >
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-landing-sheet focus:px-4 focus:py-2 focus:font-semibold focus:text-landing-ink"
+      >
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="content">
+        <Hero />
+        <MeasurementsSection />
+        <HowItWorksSection />
+        <TailoringSection />
+        <RulesSection />
+        <WorkspaceSection />
+        <QuestionsSection />
+        <FinalCta />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

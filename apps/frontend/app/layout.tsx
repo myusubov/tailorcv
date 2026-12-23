@@ -5,8 +5,11 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from './providers/theme-provider';
 import { QueryProvider } from './providers/query-provider';
-import { ThemeToggle } from './components/theme-toggle';
 import { Toaster } from 'sonner';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
+import { Toast } from '@heroui/react';
+import { ClientOnlyComponents } from './components/client-only-components';
+import { OfflineBanner } from './components/ui/offline-banner';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -24,26 +27,38 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider afterSignOutUrl="/login">
-      <html lang="en" suppressHydrationWarning>
-        <body className={`${inter.variable} antialiased`}>
-          <ThemeProvider>
-            <QueryProvider>
-              <Suspense
-                fallback={
-                  <div className="flex min-h-screen items-center justify-center">
-                    Loading...
-                  </div>
-                }
-              >
-                {children}
-              </Suspense>
-              <ThemeToggle />
-              <Toaster richColors closeButton position="bottom-right" />
-            </QueryProvider>
-          </ThemeProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${inter.variable} antialiased`}
+        suppressHydrationWarning
+      >
+        {/* ClerkProvider must be inside <body> in Clerk v7 for Next.js cache/PPR support */}
+        <ClerkProvider
+          afterSignOutUrl="/login"
+          signInUrl="/login"
+          signUpUrl="/register"
+        >
+          <NuqsAdapter>
+            <ThemeProvider>
+              <QueryProvider>
+                <Toast.Provider placement="bottom end" />
+                <OfflineBanner />
+                <Suspense
+                  fallback={
+                    <div className="flex min-h-screen items-center justify-center">
+                      Loading...
+                    </div>
+                  }
+                >
+                  {children}
+                </Suspense>
+                <ClientOnlyComponents />
+                <Toaster richColors closeButton position="bottom-right" />
+              </QueryProvider>
+            </ThemeProvider>
+          </NuqsAdapter>
+        </ClerkProvider>
+      </body>
+    </html>
   );
 }

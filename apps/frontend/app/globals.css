@@ -1,213 +1,168 @@
 @import 'tailwindcss';
-@import '@heroui/styles';
+@import '@heroui/styles/css';
 
+/*
+ * HeroUI Theme Customization
+ * Add this to your global.css after importing @heroui/styles
+ * Only includes variables users need to customize
+ * @see https://heroui.com/docs/react/getting-started/theming
+ */
+
+:root,
+.light,
+.default,
+[data-theme='light'],
+[data-theme='default'] {
+  /* Theme Colors (Light Mode) */
+  --accent: oklch(76.97% 0.2124 148.67);
+  --accent-foreground: oklch(15% 0.03 148.67);
+  --background: oklch(97.02% 0.002 148.67);
+  --border: oklch(90% 0.002 148.67);
+  --danger: oklch(0.5509 0.2166 25.29);
+  --danger-foreground: oklch(98% 0.02 25.29);
+  --default: oklch(94% 0.002 148.67);
+  --default-foreground: oklch(21.03% 0.0059 148.67);
+  --field-background: oklch(100% 0.001 148.67);
+  --field-border: transparent;
+  --field-foreground: oklch(21.03% 0.002 148.67);
+  --field-placeholder: oklch(55.17% 0.004 148.67);
+  --focus: oklch(76.97% 0.2124 148.67);
+  --foreground: oklch(21.03% 0.002 148.67);
+  --muted: oklch(55.17% 0.004 148.67);
+  --overlay: oklch(100% 0.0006 148.67);
+  --overlay-foreground: oklch(21.03% 0.002 148.67);
+  --scrollbar: oklch(87.1% 0.002 148.67);
+  --segment: oklch(100% 0.002 148.67);
+  --segment-foreground: oklch(21.03% 0.002 148.67);
+  --separator: oklch(92% 0.002 148.67);
+  --success: oklch(0.6072 0.1647 149.02);
+  --success-foreground: oklch(98% 0.0165 149.02);
+  --surface: oklch(100% 0.001 148.67);
+  --surface-foreground: oklch(21.03% 0.002 148.67);
+  --surface-secondary: oklch(95.24% 0.0016 148.67);
+  --surface-secondary-foreground: oklch(21.03% 0.002 148.67);
+  --surface-tertiary: oklch(93.73% 0.0016 148.67);
+  --surface-tertiary-foreground: oklch(21.03% 0.002 148.67);
+  --warning: oklch(0.6972 0.1687 54.22);
+  --warning-foreground: oklch(15% 0.05 54.22);
+
+  /* Border Radius */
+  --radius: 0.5rem;
+  --field-radius: 0.8rem;
+
+  /* Font Family */
+  /* Make sure to load Inter font in your app */
+  --font-sans: var(--font-inter);
+}
+
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Theme Colors (Dark Mode) */
+  --accent: oklch(76.97% 0.2124 148.67);
+  --accent-foreground: oklch(15% 0.03 148.67);
+  --background: oklch(12% 0.002 148.67);
+  --border: oklch(28% 0.002 148.67);
+  --danger: oklch(0.5931 0.2338 25.42);
+  --danger-foreground: oklch(98% 0.02 25.42);
+  --default: oklch(27.4% 0.002 148.67);
+  --default-foreground: oklch(99.11% 0 0);
+  --field-background: oklch(21.03% 0.004 148.67);
+  --field-border: transparent;
+  --field-foreground: oklch(99.11% 0.002 148.67);
+  --field-placeholder: oklch(70.5% 0.004 148.67);
+  --focus: oklch(76.97% 0.2124 148.67);
+  --foreground: oklch(99.11% 0.002 148.67);
+  --muted: oklch(70.5% 0.004 148.67);
+  --overlay: oklch(21.03% 0.004 148.67);
+  --overlay-foreground: oklch(99.11% 0.002 148.67);
+  --scrollbar: oklch(70.5% 0.002 148.67);
+  --segment: oklch(39.64% 0.002 148.67);
+  --segment-foreground: oklch(99.11% 0.002 148.67);
+  --separator: oklch(25% 0.002 148.67);
+  --success: oklch(0.7697 0.2124 148.67);
+  --success-foreground: oklch(15% 0.05 148.67);
+  --surface: oklch(21.03% 0.004 148.67);
+  --surface-foreground: oklch(99.11% 0.002 148.67);
+  --surface-secondary: oklch(25.7% 0.003 148.67);
+  --surface-secondary-foreground: oklch(99.11% 0.002 148.67);
+  --surface-tertiary: oklch(27.21% 0.003 148.67);
+  --surface-tertiary-foreground: oklch(99.11% 0.002 148.67);
+  --warning: oklch(0.7921 0.1626 67.42);
+  --warning-foreground: oklch(15% 0.0488 67.42);
+}
+
+/* TailorCV-specific tokens outside HeroUI's semantic theme contract. */
 :root {
-  /* Base backgrounds */
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* ═══════════════════════════════════════════════════════════════════════════
+   * DECORATIVE - Background orbs, gradients (your custom glassmorphism)
+   * ═══════════════════════════════════════════════════════════════════════════ */
+  --orb-primary: rgba(5, 150, 105, 0.08); /* Emerald glow */
+  --orb-accent: rgba(13, 148, 136, 0.06); /* Teal glow */
+  --orb-highlight: rgba(94, 234, 212, 0.05); /* Light teal */
 
-  /* Field/Input colors (HeroUI) */
-  --field-background: #ffffff;
-  --field-foreground: #0f172a;
-  --field-placeholder: #94a3b8;
-  --field-border: #e2e8f0;
+  /* ═══════════════════════════════════════════════════════════════════════════
+   * LANDING PAGE - Specific overrides for marketing pages
+   * ═══════════════════════════════════════════════════════════════════════════ */
+  --landing-bg: #fafafa;
+  --landing-bg-secondary: #f4f4f5;
+  --landing-bg-tertiary: #e4e4e7;
+  --landing-text: #18181b;
+  --landing-text-secondary: #3f3f46;
+  --landing-text-muted: #71717a;
+  --landing-border: #e4e4e7;
+  --landing-border-muted: #f4f4f5;
 
-  /* Surface colors - for cards, sections */
-  --surface: #ffffff;
-  --surface-secondary: #f1f5f9;
-  --surface-elevated: #ffffff;
+  /* ═══════════════════════════════════════════════════════════════════════════
+   * CODE BLOCKS - Terminal/code styling
+   * ═══════════════════════════════════════════════════════════════════════════ */
+  --code-bg: #f4f4f5;
+  --code-border: #e4e4e7;
 
-  /* Muted colors (used for text-muted) */
-  --muted: #64748b;
-  --muted-foreground: #64748b;
+  /* Preserve the immediate-close interaction used before HeroUI 3.2. */
+  --tooltip-close-delay: 0ms;
 
-  /* Border colors */
-  --border: #e2e8f0;
-  --border-muted: #f1f5f9;
-
-  /* Card */
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-
-  /* Primary brand colors */
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-
-  /* Secondary */
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-
-  /* Accent colors for gradients and highlights */
-  --accent: #818cf8;
-  --accent-foreground: #ffffff;
-  --accent-secondary: #a78bfa;
-  --accent-tertiary: #f472b6;
-
-  /* Landing page specific */
-  --landing-bg: #f8fafc;
-  --landing-bg-secondary: #f1f5f9;
-  --landing-bg-tertiary: #e2e8f0;
-  --landing-text: #0f172a;
-  --landing-text-secondary: #475569;
-  --landing-text-muted: #64748b;
-  --landing-border: #e2e8f0;
-  --landing-border-muted: #f1f5f9;
-
-  /* Code/terminal backgrounds */
-  --code-bg: #f1f5f9;
-  --code-border: #e2e8f0;
-
-  /* Card gradients for feature cards */
-  --card-gradient-from: #ffffff;
-  --card-gradient-to: #f8fafc;
-  --card-gradient-dark-from: #f1f5f9;
-  --card-gradient-dark-to: #e2e8f0;
-
-  /* Gradient orb colors (more subtle in light mode) */
-  --orb-indigo: rgba(99, 102, 241, 0.15);
-  --orb-purple: rgba(139, 92, 246, 0.15);
-  --orb-pink: rgba(236, 72, 153, 0.12);
-  --orb-violet: rgba(139, 92, 246, 0.15);
-  --orb-emerald: rgba(16, 185, 129, 0.12);
-  --orb-cyan: rgba(6, 182, 212, 0.12);
-
-  /* Status colors */
-  --success: #10b981;
-  --success-foreground: #ffffff;
-  --warning: #f59e0b;
-  --warning-foreground: #ffffff;
-  --danger: #ef4444;
-  --danger-foreground: #ffffff;
-
-  /* Ring/focus */
-  --ring: #6366f1;
-
-  /* Content colors */
-  --content1: #ffffff;
-  --content1-foreground: #0f172a;
+  /* Landing "pattern paper" palette. Light only by design, so it has no dark variant. */
+  --landing-paper: #f3f5f1;
+  --landing-sheet: #ffffff;
+  --landing-ink: #12352a;
+  --landing-ink-muted: #55695f;
+  --landing-action: #047857;
+  --landing-action-hover: #065f46;
+  --landing-mark: #059669;
+  --landing-highlight: #ffe066;
+  --landing-rule: #cbd5cc;
 }
 
-.dark {
-  /* Base backgrounds */
-  --background: #020617;
-  --foreground: #f8fafc;
+.dark,
+[data-theme='dark'] {
+  /* Decorative orbs - more visible in dark mode */
+  --orb-primary: rgba(16, 185, 129, 0.12);
+  --orb-accent: rgba(20, 184, 166, 0.1);
+  --orb-highlight: rgba(45, 212, 191, 0.08);
 
-  /* Field/Input colors (HeroUI) */
-  --field-background: #1e293b;
-  --field-foreground: #f8fafc;
-  --field-placeholder: #94a3b8;
-  --field-border: #334155;
+  /* Landing */
+  --landing-bg: #09090b;
+  --landing-bg-secondary: #18181b;
+  --landing-bg-tertiary: #27272a;
+  --landing-text: #fafafa;
+  --landing-text-secondary: #d4d4d8;
+  --landing-text-muted: #a1a1aa;
+  --landing-border: #27272a;
+  --landing-border-muted: #3f3f46;
 
-  /* Surface colors - for cards, sections */
-  --surface: #0f172a;
-  --surface-secondary: #1e293b;
-  --surface-elevated: #1e293b;
-
-  /* Muted colors (used for text-muted) */
-  --muted: #94a3b8;
-  --muted-foreground: #94a3b8;
-
-  /* Border colors */
-  --border: #1e293b;
-  --border-muted: #334155;
-
-  /* Card */
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-
-  /* Primary brand colors */
-  --primary: #818cf8;
-  --primary-foreground: #0f172a;
-
-  /* Secondary */
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-
-  /* Accent colors for gradients and highlights */
-  --accent: #818cf8;
-  --accent-foreground: #0f172a;
-  --accent-secondary: #a78bfa;
-  --accent-tertiary: #f472b6;
-
-  /* Landing page specific */
-  --landing-bg: #0a0a0f;
-  --landing-bg-secondary: #0f172a;
-  --landing-bg-tertiary: #1e293b;
-  --landing-text: #f8fafc;
-  --landing-text-secondary: #cbd5e1;
-  --landing-text-muted: #94a3b8;
-  --landing-border: #1e293b;
-  --landing-border-muted: #334155;
-
-  /* Code/terminal backgrounds */
-  --code-bg: #0d0d12;
-  --code-border: #1e293b;
-
-  /* Card gradients for feature cards */
-  --card-gradient-from: #18181b;
-  --card-gradient-to: #09090b;
-  --card-gradient-dark-from: #27272a;
-  --card-gradient-dark-to: #18181b;
-
-  /* Gradient orb colors (more visible in dark mode) */
-  --orb-indigo: rgba(99, 102, 241, 0.25);
-  --orb-purple: rgba(139, 92, 246, 0.2);
-  --orb-pink: rgba(236, 72, 153, 0.2);
-  --orb-violet: rgba(139, 92, 246, 0.2);
-  --orb-emerald: rgba(16, 185, 129, 0.15);
-  --orb-cyan: rgba(6, 182, 212, 0.15);
-
-  /* Status colors */
-  --success: #10b981;
-  --success-foreground: #0f172a;
-  --warning: #f59e0b;
-  --warning-foreground: #0f172a;
-  --danger: #ef4444;
-  --danger-foreground: #ffffff;
-
-  /* Ring/focus */
-  --ring: #818cf8;
-
-  /* Content colors */
-  --content1: #18181b;
-  --content1-foreground: #ffffff;
+  /* Code */
+  --code-bg: #18181b;
+  --code-border: #27272a;
 }
 
+/* Tailwind mappings for TailorCV-specific tokens not provided by HeroUI. */
 @theme inline {
-  /* Base */
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  /* Surfaces */
-  --color-surface: var(--surface);
-  --color-surface-secondary: var(--surface-secondary);
-  --color-surface-elevated: var(--surface-elevated);
-
-  /* Muted */
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-
-  /* Border */
-  --color-border: var(--border);
-  --color-border-muted: var(--border-muted);
-
-  /* Card */
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-
-  /* Primary */
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-
-  /* Secondary */
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-
-  /* Accent */
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent-secondary: var(--accent-secondary);
-  --color-accent-tertiary: var(--accent-tertiary);
+  /* Orbs */
+  --color-orb-primary: var(--orb-primary);
+  --color-orb-accent: var(--orb-accent);
+  --color-orb-highlight: var(--orb-highlight);
 
   /* Landing */
   --color-landing-bg: var(--landing-bg);
@@ -223,53 +178,559 @@
   --color-code-bg: var(--code-bg);
   --color-code-border: var(--code-border);
 
-  /* Card gradients */
-  --color-card-gradient-from: var(--card-gradient-from);
-  --color-card-gradient-to: var(--card-gradient-to);
-  --color-card-gradient-dark-from: var(--card-gradient-dark-from);
-  --color-card-gradient-dark-to: var(--card-gradient-dark-to);
-
-  /* Orbs */
-  --color-orb-indigo: var(--orb-indigo);
-  --color-orb-purple: var(--orb-purple);
-  --color-orb-pink: var(--orb-pink);
-  --color-orb-violet: var(--orb-violet);
-  --color-orb-emerald: var(--orb-emerald);
-  --color-orb-cyan: var(--orb-cyan);
-
-  /* Status */
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-danger: var(--danger);
-  --color-danger-foreground: var(--danger-foreground);
-
-  /* Ring */
-  --color-ring: var(--ring);
-
-  /* Content */
-  --color-content1: var(--content1);
-  --color-content1-foreground: var(--content1-foreground);
+  /* Landing pattern paper */
+  --color-landing-paper: var(--landing-paper);
+  --color-landing-sheet: var(--landing-sheet);
+  --color-landing-ink: var(--landing-ink);
+  --color-landing-ink-muted: var(--landing-ink-muted);
+  --color-landing-action: var(--landing-action);
+  --color-landing-action-hover: var(--landing-action-hover);
+  --color-landing-mark: var(--landing-mark);
+  --color-landing-highlight: var(--landing-highlight);
+  --color-landing-rule: var(--landing-rule);
 
   /* Fonts */
-  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-inter: var(--font-inter);
+  --font-landing: var(--font-archivo);
+  --font-landing-mono: var(--font-jetbrains-mono);
 }
 
+/* Dot-and-cross pattern paper; the cross tile is centred on a dot so both grids line up. */
+@utility landing-grid-paper {
+  background-color: var(--landing-paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 54v12M54 60h12' stroke='%23a9b8ac' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle, var(--landing-rule) 1px, transparent 1.5px);
+  background-size:
+    120px 120px,
+    24px 24px;
+}
+
+/* Dashed cut-line edges drawn as backgrounds, so GSAP can scale them in like a line being cut. */
+@utility landing-dash-x {
+  background-image: linear-gradient(
+    to right,
+    var(--landing-ink-muted) 60%,
+    transparent 0
+  );
+  background-size: 9px 100%;
+}
+
+@utility landing-dash-y {
+  background-image: linear-gradient(
+    to bottom,
+    var(--landing-ink-muted) 60%,
+    transparent 0
+  );
+  background-size: 100% 9px;
+}
+
+/* Expanded Archivo for landing headlines; font-variation-settings covers browsers that ignore font-stretch. */
+@utility landing-display {
+  font-family: var(--font-archivo);
+  font-stretch: 118%;
+  font-variation-settings: 'wdth' 118;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* Shared form column for auth routes that pair mobile forms with a desktop marketing panel. */
+@utility auth-form-panel {
+  @apply bg-background flex min-h-svh w-full flex-col justify-center px-6 py-16 lg:min-h-auto lg:flex-1 lg:py-12;
+}
+
+/* Shared content width and vertical rhythm inside split-layout auth form panels. */
+@utility auth-form-content {
+  @apply mx-auto w-full max-w-110 space-y-10;
+}
+
+/* Shared small-screen logo placement for auth forms that retain mobile branding. */
+@utility auth-form-mobile-logo {
+  @apply mb-8 flex justify-center lg:hidden;
+}
+
+/* Keeps route context visible on small screens and accessible beside the desktop brand panel. */
+@utility auth-form-mobile-intro {
+  @apply text-center lg:sr-only;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * HEROUI COMPONENT OVERRIDES
+ * HeroUI's default secondary and tertiary buttons share the same background.
+ * Keep secondary as the soft brand action, and make tertiary neutral/surface-led.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+@layer components {
+  .button--tertiary {
+    --button-bg: var(--color-surface-secondary);
+    --button-bg-hover: color-mix(
+      in oklab,
+      var(--color-surface-secondary) 72%,
+      var(--color-default)
+    );
+    --button-bg-pressed: color-mix(
+      in oklab,
+      var(--color-surface-secondary) 56%,
+      var(--color-default)
+    );
+    --button-fg: var(--color-default-foreground);
+
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * GLOBAL STYLES
+ * ═══════════════════════════════════════════════════════════════════════════════ */
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter);
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-/* Smooth transitions for theme changes */
-
-/* Disable transitions on page load to prevent flash */
+/* Prevent flash of wrong theme on page load */
 .no-transitions * {
   transition: none !important;
+}
+
+@keyframes auth-login-illustration-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-register-illustration-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-forgot-password-illustration-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-form-content-enter {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes auth-form-mobile-logo-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-form-mobile-intro-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-login-notice-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-form-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-form-fade-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-register-verification-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-register-verification-code-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-forgot-password-email-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-forgot-password-submit-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-forgot-password-redirect-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auth-forgot-password-reset-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auth-forgot-password-reset-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-login-illustration {
+  animation: auth-login-illustration-enter 750ms ease-out both;
+}
+
+.auth-login-form .auth-form-content {
+  animation: auth-form-content-enter 600ms ease-out both;
+}
+
+.auth-login-form .auth-form-mobile-logo {
+  animation: auth-form-mobile-logo-enter 400ms ease-out 100ms both;
+}
+
+.auth-login-form .auth-form-mobile-intro {
+  animation: auth-form-mobile-intro-enter 500ms ease-out 200ms both;
+}
+
+.auth-login-notice-enter {
+  animation: auth-login-notice-enter 400ms ease-out 250ms both;
+}
+
+.auth-login-email-enter {
+  animation: auth-form-item-enter 400ms ease-out 300ms both;
+}
+
+.auth-login-password-enter {
+  animation: auth-form-item-enter 400ms ease-out 400ms both;
+}
+
+.auth-login-submit-enter {
+  animation: auth-form-item-enter 400ms ease-out 500ms both;
+}
+
+.auth-login-divider-enter {
+  animation: auth-form-fade-enter 400ms ease-out 600ms both;
+}
+
+.auth-login-social-enter {
+  animation: auth-form-item-enter 400ms ease-out 700ms both;
+}
+
+.auth-login-sign-up-enter {
+  animation: auth-form-fade-enter 400ms ease-out 800ms both;
+}
+
+.auth-register-illustration {
+  animation: auth-register-illustration-enter 750ms ease-out both;
+}
+
+.auth-register-form .auth-form-content {
+  animation: auth-form-content-enter 600ms ease-out both;
+}
+
+.auth-register-form .auth-form-mobile-logo {
+  animation: auth-form-mobile-logo-enter 400ms ease-out 100ms both;
+}
+
+.auth-register-form .auth-form-mobile-intro {
+  animation: auth-form-mobile-intro-enter 500ms ease-out 200ms both;
+}
+
+.auth-register-email-enter {
+  animation: auth-form-item-enter 400ms ease-out 300ms both;
+}
+
+.auth-register-password-enter {
+  animation: auth-form-item-enter 400ms ease-out 400ms both;
+}
+
+.auth-register-confirm-password-enter {
+  animation: auth-form-item-enter 400ms ease-out 500ms both;
+}
+
+.auth-register-terms-enter {
+  animation: auth-form-item-enter 400ms ease-out 600ms both;
+}
+
+.auth-register-submit-enter {
+  animation: auth-form-item-enter 400ms ease-out 700ms both;
+}
+
+.auth-register-divider-enter {
+  animation: auth-form-fade-enter 400ms ease-out 800ms both;
+}
+
+.auth-register-social-enter {
+  animation: auth-form-item-enter 400ms ease-out 900ms both;
+}
+
+.auth-register-login-enter {
+  animation: auth-form-fade-enter 400ms ease-out 1s both;
+}
+
+.auth-register-verification-enter {
+  animation: auth-register-verification-enter 400ms ease-out 100ms both;
+}
+
+.auth-register-verification-code-enter {
+  animation: auth-register-verification-code-enter 300ms ease-out 200ms both;
+}
+
+.auth-forgot-password-illustration {
+  animation: auth-forgot-password-illustration-enter 750ms ease-out both;
+}
+
+.auth-forgot-password-form .auth-form-content {
+  animation: auth-form-content-enter 600ms ease-out both;
+}
+
+.auth-forgot-password-form .auth-form-mobile-intro {
+  animation: auth-form-mobile-intro-enter 500ms ease-out 200ms both;
+}
+
+.auth-forgot-password-email-enter {
+  animation: auth-forgot-password-email-enter 400ms ease-out 300ms both;
+}
+
+.auth-forgot-password-submit-enter {
+  animation: auth-forgot-password-submit-enter 400ms ease-out 400ms both;
+}
+
+.auth-forgot-password-redirect-enter {
+  animation: auth-forgot-password-redirect-enter 400ms ease-out 500ms both;
+}
+
+.auth-forgot-password-reset-enter {
+  animation: auth-forgot-password-reset-enter 400ms ease-out 100ms both;
+}
+
+.auth-forgot-password-code-enter,
+.auth-forgot-password-new-password-enter {
+  animation: auth-forgot-password-reset-item-enter 300ms ease-out 200ms both;
+}
+
+.auth-forgot-password-verify-enter,
+.auth-forgot-password-confirm-password-enter {
+  animation: auth-forgot-password-reset-item-enter 300ms ease-out 300ms both;
+}
+
+.auth-forgot-password-reset-submit-enter {
+  animation: auth-forgot-password-reset-item-enter 300ms ease-out 400ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-login-illustration,
+  .auth-login-form .auth-form-content,
+  .auth-login-form .auth-form-mobile-logo,
+  .auth-login-form .auth-form-mobile-intro,
+  .auth-login-notice-enter,
+  .auth-login-email-enter,
+  .auth-login-password-enter,
+  .auth-login-submit-enter,
+  .auth-login-divider-enter,
+  .auth-login-social-enter,
+  .auth-login-sign-up-enter,
+  .auth-register-illustration,
+  .auth-register-form .auth-form-content,
+  .auth-register-form .auth-form-mobile-logo,
+  .auth-register-form .auth-form-mobile-intro,
+  .auth-register-email-enter,
+  .auth-register-password-enter,
+  .auth-register-confirm-password-enter,
+  .auth-register-terms-enter,
+  .auth-register-submit-enter,
+  .auth-register-divider-enter,
+  .auth-register-social-enter,
+  .auth-register-login-enter,
+  .auth-register-verification-enter,
+  .auth-register-verification-code-enter,
+  .auth-forgot-password-illustration,
+  .auth-forgot-password-form .auth-form-content,
+  .auth-forgot-password-form .auth-form-mobile-intro,
+  .auth-forgot-password-email-enter,
+  .auth-forgot-password-submit-enter,
+  .auth-forgot-password-redirect-enter,
+  .auth-forgot-password-reset-enter,
+  .auth-forgot-password-code-enter,
+  .auth-forgot-password-verify-enter,
+  .auth-forgot-password-new-password-enter,
+  .auth-forgot-password-confirm-password-enter,
+  .auth-forgot-password-reset-submit-enter {
+    animation: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * LANDING PAGE
+ * Light-only "pattern paper" page; `.light` on its <main> keeps HeroUI parts light
+ * under a dark system theme.
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+.landing-page {
+  color-scheme: light;
+  background-color: var(--landing-paper);
+  color: var(--landing-ink);
+  font-family: var(--font-archivo);
+}
+
+.landing-page :focus-visible {
+  outline: 2px solid var(--landing-action);
+  outline-offset: 3px;
+}
+
+/* GSAP reveals these; the delayed failsafe shows them if the script never runs or throws. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .landing-page [data-reveal] {
+    visibility: hidden;
+    animation: landing-reveal-failsafe 0s linear 4s forwards;
+  }
+}
+
+@keyframes landing-reveal-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+/* SplitText masks clip at the line box, which is shorter than the glyphs at this line-height. */
+.landing-split-line {
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+
+/* Starts empty; the tailoring scene sweeps the highlighter across. */
+.landing-page mark[data-highlight] {
+  color: inherit;
+  background-color: transparent;
+  background-image: linear-gradient(
+    var(--landing-highlight),
+    var(--landing-highlight)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 85%;
+  background-size: 0% 62%;
+}
+
+/* Unlayered so these win over HeroUI's accordion defaults wherever its CSS is layered. */
+.landing-page .accordion__item::after {
+  background-color: var(--landing-rule);
+}
+
+.landing-page .accordion__trigger {
+  padding-inline: 1rem;
+  padding-block: 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--landing-ink);
+}
+
+.landing-page .accordion__indicator {
+  color: var(--landing-ink-muted);
+}
+
+.landing-page .accordion__body-inner {
+  max-width: 62ch;
+  padding-inline: 1rem;
+  padding-bottom: 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--landing-ink-muted);
 }

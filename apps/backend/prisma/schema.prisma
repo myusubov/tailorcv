@@ -1,8 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "./generated/client"
 }
 
@@ -10,70 +7,247 @@ datasource db {
   provider = "postgresql"
 }
 
-// ============================================
-// USER MODEL
-// ============================================
 model User {
-  id               String   @id @default(uuid())
-  clerkUserId      String   @unique
-  email            String   @unique
-  firstName        String
-  lastName         String
-  plan             Plan     @default(FREE)
-  creditsUsed      Int      @default(0)
-  creditsLimit     Int      @default(3) // 3 for FREE, -1 for unlimited
-  stripeCustomerId String?  @unique
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  // Relations
-  baseResumes       BaseResume[]
-  customizedResumes CustomizedResume[]
+  id                    String            @id @default(uuid())
+  clerkUserId           String            @unique
+  email                 String            @unique
+  firstName             String?
+  lastName              String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  githubConnection      GitHubConnection?
+  onboardingCompletedAt DateTime?
+  profile               Profile?
+  analyses              Analysis[]
+  resumes               Resume[]
 
   @@map("users")
 }
 
-enum Plan {
-  FREE
-  PRO_MONTHLY
-  PRO_LIFETIME
+model GitHubConnection {
+  id                               String   @id @default(uuid())
+  userId                           String   @unique
+  installationId                   String
+  installationAccessToken          String
+  installationAccessTokenExpiresAt DateTime
+  createdAt                        DateTime @default(now())
+  updatedAt                        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
+
+  @@map("github_connections")
 }
 
-// ============================================
-// BASE RESUME MODEL
-// ============================================
-model BaseResume {
-  id        String   @id @default(uuid())
-  userId    String
-  name      String   @default("My Resume") // e.g., "Software Engineer Resume"
-  data      Json // Entire resume structure as JSON
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model Profile {
+  id             String          @id @default(uuid())
+  userId         String          @unique
+  contact        Contact?
+  experiences    Experience[]
+  educations     Education[]
+  certifications Certification[]
+  languages      Language[]
+  updatedAt      DateTime        @updatedAt
 
-  // Relations
-  user              User               @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
-  customizedResumes CustomizedResume[]
+  user User @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
 
-  @@map("base_resumes")
+  @@map("profiles")
 }
 
-// ============================================
-// CUSTOMIZED RESUME MODEL
-// ============================================
-model CustomizedResume {
-  id             String   @id @default(uuid())
+model Analysis {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
+  githubRepoId String
+  repoFullName String
+  data         Json // analyzer output
+  fileContents Json // key files the AI reads
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, githubRepoId])
+  @@map("analyses")
+}
+
+model Resume {
+  id             String             @id @default(uuid())
   userId         String
-  baseResumeId   String
-  jobTitle       String? // e.g., "Senior Frontend Engineer"
-  companyName    String? // e.g., "Google"
-  jobDescription String   @db.Text // Full job description
-  customizedData Json // AI-customized resume data
-  matchScore     Int?     @default(0) // 0-100, future feature
-  createdAt      DateTime @default(now())
+  status         ResumeStatus       @default(GENERATING)
+  name           String             @default("Untitled Resume")
+  user           User               @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
+  headline       String?
+  jobDescription String?
+  summary        String?
+  contact        Contact?
+  projects       Project[]
+  experiences    Experience[]
+  skillGroups    SkillGroup[]
+  educations     Education[]
+  certifications Certification[]
+  languages      Language[]
+  repositories   ResumeRepository[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  sectionOrder   String[]
+  failureReason  String?
+  idempotencyKey String?
 
-  // Relations
- user User @relation(fields: [userId], references: [clerkUserId], onDelete: Cascade)
- baseResume BaseResume @relation(fields: [baseResumeId], references: [id], onDelete: Cascade)
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@map("resumes")
+}
 
-  @@map("customized_resumes")
+model ResumeRepository {
+  id           String                 @id @default(uuid())
+  resumeId     String
+  resume       Resume                 @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  githubRepoId String
+  repoFullName String
+  status       ResumeRepositoryStatus @default(PENDING)
+
+  @@unique([resumeId, githubRepoId])
+  @@map("resume_repositories")
+}
+
+enum ResumeStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
+enum ResumeRepositoryStatus {
+  PENDING
+  ANALYZED
+  FAILED
+}
+
+model Contact {
+  id          String   @id @default(uuid())
+  profileId   String?  @unique
+  resumeId    String?  @unique
+  name        String?
+  email       String?
+  phone       String?
+  location    String?
+  linkedinUrl String?
+  githubUrl   String?
+  websiteUrl  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@map("contacts")
+}
+
+model Project {
+  id           String    @id @default(uuid())
+  name         String
+  resumeId     String
+  role         String?
+  startDate    DateTime?
+  description  String?
+  endDate      DateTime?
+  tools        String[]
+  bullets      String[]
+  repoUrl      String?
+  liveUrl      String?
+  organization String?
+  position     Int
+
+  resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@map("projects")
+}
+
+model Experience {
+  id        String    @id @default(uuid())
+  resumeId  String?
+  profileId String?
+  jobTitle  String
+  company   String?
+  location  String?
+  startDate DateTime?
+  endDate   DateTime?
+  bullets   String[]
+  tools     String[]
+  position  Int
+
+  resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@index([profileId])
+  @@map("experiences")
+}
+
+model SkillGroup {
+  id       String   @id @default(uuid())
+  resumeId String
+  title    String
+  skills   String[]
+  position Int
+
+  resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@map("skill_groups")
+}
+
+model Education {
+  id           String    @id @default(uuid())
+  resumeId     String?
+  profileId    String?
+  degree       String?
+  fieldOfStudy String?
+  school       String
+  location     String?
+  startDate    DateTime?
+  endDate      DateTime?
+  gpa          String?
+  coursework   String[]
+  position     Int
+
+  resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@index([profileId])
+  @@map("educations")
+}
+
+model Certification {
+  id             String    @id @default(uuid())
+  name           String
+  issuer         String?
+  url            String?
+  resumeId       String?
+  profileId      String?
+  issueDate      DateTime?
+  expirationDate DateTime?
+  position       Int
+
+  resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@index([profileId])
+  @@map("certifications")
+}
+
+model Language {
+  id        String  @id @default(uuid())
+  resumeId  String?
+  profileId String?
+  language  String
+  level     String?
+  position  Int
+
+  resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@index([profileId])
+  @@map("languages")
 }

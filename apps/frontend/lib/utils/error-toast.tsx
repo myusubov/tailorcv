@@ -1,20 +1,46 @@
-import { toast } from 'sonner';
-import { ErrorCode } from 'shared';
+'use client';
 
-const FRIENDLY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
+import { toast } from '@heroui/react';
+import { ErrorCode } from 'shared';
+import type { ApiRequestError } from '@/lib/api/result';
+
+export const FRIENDLY_ERROR_MESSAGES: Partial<Record<ErrorCode, string>> = {
   [ErrorCode.AI_GENERATION_ERROR]:
     'Our AI is currently unavailable. Please try again shortly.',
   [ErrorCode.AI_PARSE_ERROR]:
     'AI generated an invalid response. Usually, retrying fixes this!',
   [ErrorCode.AI_TIMEOUT_ERROR]:
     'The AI took too long to respond. It might be busy.',
-  [ErrorCode.NETWORK_ERROR]: 'Connectivity issue. Please check your internet.',
+  [ErrorCode.NETWORK_ERROR]:
+    "We couldn't reach our servers. Please try again in a moment.",
+  [ErrorCode.INVALID_RESPONSE]:
+    'We got an unexpected response from our servers. Please try again.',
   [ErrorCode.VALIDATION_ERROR]: 'Please fix any errors in the form.',
+  [ErrorCode.INTERNAL_ERROR]: 'Something went wrong. Please try again.',
+  [ErrorCode.USER_NOT_FOUND]:
+    "We couldn't find your account. Try signing out and back in.",
+  [ErrorCode.GITHUB_REPOS_FETCH_FAILED]:
+    'Failed to fetch repositories. Please try again.',
+  [ErrorCode.GITHUB_CONNECTION_REQUIRED]:
+    'Your GitHub connection needs to be renewed. Please reconnect GitHub.',
+  [ErrorCode.GITHUB_API_ERROR]:
+    'GitHub is having problems right now. Please try again shortly.',
+  [ErrorCode.GITHUB_APP_SUSPENDED]:
+    'The TailorCV GitHub app is suspended on your account. Ask the account owner to unsuspend it in their GitHub settings.',
+};
+
+export const retrieveErrorMessage = (
+  error: { code: string; message: string } | ApiRequestError | null | undefined,
+) => {
+  if (!error) return;
+  const code = error.code as ErrorCode;
+  return FRIENDLY_ERROR_MESSAGES[code] || error.message;
 };
 
 interface ShowErrorToastOptions {
   onRetry?: (data: any) => void;
   data?: any;
+  duration?: number;
 }
 
 /**
@@ -22,25 +48,32 @@ interface ShowErrorToastOptions {
  * and automatic 'Retry' actions for specific error codes.
  */
 export function showErrorToast(
-  error: { code: ErrorCode; message: string },
+  error: { code: string; message: string } | ApiRequestError | null | undefined,
   options?: ShowErrorToastOptions,
 ) {
-  const friendlyMessage = FRIENDLY_ERROR_MESSAGES[error.code] || error.message;
+  if (!error) return;
+
+  const code = error.code as ErrorCode;
+  const friendlyMessage = FRIENDLY_ERROR_MESSAGES[code] || error.message;
 
   // Automatically add "Retry" button for specific errors if onRetry is provided
   const needsRetryAction =
     [
       ErrorCode.AI_TIMEOUT_ERROR,
       ErrorCode.AI_PARSE_ERROR,
+      ErrorCode.AI_GENERATION_ERROR,
       ErrorCode.NETWORK_ERROR,
-    ].includes(error.code) && !!options?.onRetry;
+      ErrorCode.INTERNAL_ERROR,
+      ErrorCode.INVALID_RESPONSE,
+    ].includes(code) && !!options?.onRetry;
 
-  toast.error(friendlyMessage, {
-    action: needsRetryAction
+  toast.danger(friendlyMessage, {
+    actionProps: needsRetryAction
       ? {
-          label: 'Retry',
-          onClick: () => options.onRetry?.(options.data),
+          children: 'Retry',
+          onPress: () => options.onRetry?.(options.data),
         }
       : undefined,
+    timeout: options?.duration,
   });
 }

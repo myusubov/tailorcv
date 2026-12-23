@@ -1,23 +1,15 @@
 'use client';
 
+import { useAuth } from '@clerk/nextjs';
 import {
   isServer,
-  QueryClient,
   QueryClientProvider,
+  type QueryClient,
 } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import * as React from 'react';
 
-function makeQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: {
-        // With SSR, we usually want to set some default staleTime
-        // above 0 to avoid refetching immediately on the client
-        staleTime: 60 * 1000,
-      },
-    },
-  });
-}
+import { makeQueryClient } from '@/lib/query/query-client';
 
 let browserQueryClient: QueryClient | undefined = undefined;
 
@@ -27,22 +19,34 @@ function getQueryClient() {
     return makeQueryClient();
   } else {
     // Browser: make a new query client if we don't already have one
-    // This is very important, so we don't re-make a new client if React
-    // suspends during the initial render. This may not be needed if we
-    // have a suspense boundary ABOVE the react query provider.
     if (!browserQueryClient) browserQueryClient = makeQueryClient();
     return browserQueryClient;
   }
 }
 
+/** Signing out does not reload the page, so the next user would see cached data. */
+function useClearCacheOnUserChange(queryClient: QueryClient) {
+  const { isLoaded, userId } = useAuth();
+  const lastUserId = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isLoaded) return;
+    if (lastUserId.current && lastUserId.current !== userId) {
+      queryClient.clear();
+    }
+    lastUserId.current = userId ?? null;
+  }, [isLoaded, userId, queryClient]);
+}
+
+/** Provides the app's query client and empties it when the signed-in user changes. */
 export function QueryProvider({ children }: { children: React.ReactNode }) {
-  // NOTE: Avoid useState when initializing the query client if you don't
-  // have a suspense boundary between this and the code that may
-  // suspend because React will throw away the client on the initial
-  // render if it suspends and there is no boundary
   const queryClient = getQueryClient();
+  useClearCacheOnUserChange(queryClient);
 
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      {children}
+      <ReactQueryDevtools initialIsOpen={false} buttonPosition="top-right" />
+    </QueryClientProvider>
   );
 }

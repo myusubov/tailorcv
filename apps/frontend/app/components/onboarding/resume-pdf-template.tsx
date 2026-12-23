@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
     color: '#000000',
   },
-  // Header Section
   header: {
     marginBottom: 8,
     paddingBottom: 0,
@@ -46,7 +45,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 22,
-    fontWeight: 'bold', // Helvetica-Bold
+    fontWeight: 'bold',
     textTransform: 'uppercase',
     marginBottom: 12,
     letterSpacing: 0.5,
@@ -63,8 +62,6 @@ const styles = StyleSheet.create({
     color: '#000',
     textDecoration: 'none',
   },
-
-  // Section Headers
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -83,8 +80,6 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: '#000',
   },
-
-  // Content Blocks
   block: {
     marginBottom: 8,
   },
@@ -108,12 +103,10 @@ const styles = StyleSheet.create({
   },
   subtitleText: {
     fontSize: 10,
-    fontStyle: 'italic', // Helvetica-Oblique
+    fontStyle: 'italic',
     color: '#000',
     marginBottom: 3,
   },
-
-  // Bullets
   bulletContainer: {
     marginLeft: 12,
   },
@@ -131,19 +124,13 @@ const styles = StyleSheet.create({
     fontSize: 10,
     textAlign: 'justify',
   },
-
-  // Skills
-  skillsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-  },
-  skillText: {
-    fontSize: 10,
-  },
   summaryText: {
     fontSize: 10,
     textAlign: 'justify',
     marginBottom: 5,
+  },
+  skillText: {
+    fontSize: 10,
   },
 });
 
@@ -153,9 +140,8 @@ interface ResumePDFProps {
 
 const formatDate = (dateString?: string | null) => {
   if (!dateString) return '';
-  // Try to parse YYYY-MM
   const parts = dateString.split('-');
-  if (parts.length === 2) {
+  if (parts.length >= 2) {
     const months = [
       'Jan',
       'Feb',
@@ -173,14 +159,49 @@ const formatDate = (dateString?: string | null) => {
     const year = parts[0];
     const monthIndex = parseInt(parts[1], 10) - 1;
     if (monthIndex >= 0 && monthIndex < 12) {
-      return `${months[monthIndex]} ${year}`; // e.g., "Jan 2023"
+      return `${months[monthIndex]} ${year}`;
     }
   }
   return dateString;
 };
 
+const renderDateRange = (
+  start?: string | null,
+  end?: string | null,
+  isCurrent?: boolean | null,
+) => {
+  const formattedStart = formatDate(start);
+  const isExplicitlyFalse =
+    isCurrent === false || String(isCurrent) === 'false';
+  const isExplicitlyTrue = isCurrent === true || String(isCurrent) === 'true';
+  const isPresent = isExplicitlyTrue || (!isExplicitlyFalse && !end && !!start);
+  const formattedEnd = isPresent ? 'Present' : formatDate(end);
+
+  if (!formattedStart && !formattedEnd) return null;
+  if (!formattedStart)
+    return <Text style={styles.dateText}>{formattedEnd}</Text>;
+
+  return (
+    <Text style={styles.dateText}>
+      {formattedStart}
+      {formattedEnd ? ` – ${formattedEnd}` : ''}
+    </Text>
+  );
+};
+
 export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
-  const { contact, summary, skills, experience, projects, education } = data;
+  if (!data) return null;
+
+  const {
+    contact,
+    summary,
+    skills = [],
+    experiences = [],
+    projects = [],
+    education = [],
+  } = data;
+  // Education entries to display
+  const safeEducation = education || [];
 
   return (
     <Document
@@ -190,7 +211,6 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
       language="en"
     >
       <Page size="LETTER" style={styles.page}>
-        {/* HEADER */}
         <View style={styles.header}>
           <Text style={styles.name}>
             {contact.firstName} {contact.lastName}
@@ -236,7 +256,6 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
           </View>
         </View>
 
-        {/* SUMMARY */}
         {summary && (
           <View style={styles.block}>
             <View style={styles.sectionHeader}>
@@ -247,25 +266,22 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
           </View>
         )}
 
-        {/* EDUCATION (Often top for new grads, but variable. We place it here or bottom) */}
-        {education && education.length > 0 && (
+        {safeEducation.length > 0 && (
           <View style={styles.block}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Education</Text>
               <View style={styles.line} />
             </View>
-            {education.map((edu, index) => (
+            {safeEducation.map((edu, index: number) => (
               <View key={edu.id || index} style={{ marginBottom: 4 }}>
                 <View style={styles.row}>
                   <Text style={styles.primaryText}>{edu.school}</Text>
-                  <Text style={styles.dateText}>
-                    {formatDate(edu.startDate)} –{' '}
-                    {formatDate(edu.endDate) || 'Present'}
-                  </Text>
+                  {renderDateRange(edu.startDate, edu.endDate)}
                 </View>
                 <View style={styles.row}>
                   <Text style={styles.subtitleText}>
-                    {edu.degree} {edu.field ? `in ${edu.field}` : ''}
+                    {edu.degree}
+                    {edu.field ? ` in ${edu.field}` : ''}
                   </Text>
                   {edu.location && (
                     <Text
@@ -280,25 +296,18 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
           </View>
         )}
 
-        {/* EXPERIENCE */}
-        {experience && experience.length > 0 && (
-          <View style={styles.block}>
+        {experiences.length > 0 && (
+          <>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Experience</Text>
               <View style={styles.line} />
             </View>
-            {experience.map((exp, index) => (
-              <View key={exp.id || index} style={styles.block}>
-                {/* Company Name & Date */}
+            {experiences.map((exp, index: number) => (
+              <View key={exp.id || index} style={styles.block} wrap>
                 <View style={styles.row}>
                   <Text style={styles.primaryText}>{exp.company}</Text>
-                  <Text style={styles.dateText}>
-                    {formatDate(exp.startDate)} –{' '}
-                    {exp.isCurrent ? 'Present' : formatDate(exp.endDate)}
-                  </Text>
+                  {renderDateRange(exp.startDate, exp.endDate, exp.isCurrent)}
                 </View>
-
-                {/* Title & Location */}
                 <View style={styles.row}>
                   <Text style={styles.subtitleText}>{exp.title}</Text>
                   {exp.location && (
@@ -309,10 +318,8 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                     </Text>
                   )}
                 </View>
-
-                {/* Bullets */}
                 <View style={styles.bulletContainer}>
-                  {(exp.bullets || []).map((bullet, i) => (
+                  {(exp.bullets || []).map((bullet, i: number) => (
                     <View key={bullet.id || i} style={styles.bulletRow}>
                       <Text style={styles.bulletPoint}>•</Text>
                       <Text style={styles.bulletText}>{bullet.text}</Text>
@@ -321,24 +328,24 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                 </View>
               </View>
             ))}
-          </View>
+          </>
         )}
 
-        {/* PROJECTS */}
-        {projects && projects.length > 0 && (
-          <View style={styles.block}>
+        {projects.length > 0 && (
+          <>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Projects</Text>
               <View style={styles.line} />
             </View>
-            {projects.map((proj, index) => (
-              <View key={proj.id || index} style={styles.block}>
+            {projects.map((proj, index: number) => (
+              <View key={proj.id || index} style={styles.block} wrap>
                 <View style={styles.row}>
                   <Text style={styles.primaryText}>{proj.name}</Text>
-                  <Text style={styles.dateText}>
-                    {formatDate(proj.startDate)} –{' '}
-                    {formatDate(proj.endDate) || 'Present'}
-                  </Text>
+                  {renderDateRange(
+                    proj.startDate,
+                    proj.endDate,
+                    proj.isCurrent,
+                  )}
                 </View>
                 <View
                   style={{
@@ -357,7 +364,6 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                       {proj.role}
                     </Text>
                   )}
-
                   {(proj.url || proj.repoUrl) && (
                     <View style={{ flexDirection: 'row', gap: 6 }}>
                       {proj.role && (
@@ -379,9 +385,8 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                     </View>
                   )}
                 </View>
-
                 <View style={styles.bulletContainer}>
-                  {(proj.bullets || []).map((bullet, i) => (
+                  {(proj.bullets || []).map((bullet, i: number) => (
                     <View key={bullet.id || i} style={styles.bulletRow}>
                       <Text style={styles.bulletPoint}>•</Text>
                       <Text style={styles.bulletText}>{bullet.text}</Text>
@@ -390,12 +395,11 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                 </View>
               </View>
             ))}
-          </View>
+          </>
         )}
 
-        {/* SKILLS */}
-        {skills && skills.length > 0 && (
-          <View style={styles.block}>
+        {skills.length > 0 && (
+          <>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Technical Skills</Text>
               <View style={styles.line} />
@@ -403,7 +407,7 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
             <View>
               {Object.entries(
                 skills.reduce(
-                  (acc, skill) => {
+                  (acc: Record<string, string[]>, skill) => {
                     const cat = skill.category || 'Other';
                     if (!acc[cat]) acc[cat] = [];
                     acc[cat].push(skill.name);
@@ -411,7 +415,7 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                   },
                   {} as Record<string, string[]>,
                 ),
-              ).map(([category, names], index) => (
+              ).map(([category, names]) => (
                 <View
                   key={category}
                   style={{ flexDirection: 'row', marginBottom: 2 }}
@@ -425,7 +429,7 @@ export const ResumePDFTemplate = ({ data }: ResumePDFProps) => {
                 </View>
               ))}
             </View>
-          </View>
+          </>
         )}
       </Page>
     </Document>

@@ -28,9 +28,9 @@ const envSchema = z.object({
     .string()
     .default('/dashboard'),
 
-  // After auth redirect URLs
-  NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL: z.string().default('/dashboard'),
-  NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL: z.string().default('/dashboard'),
+  // After auth redirect URLs (app-owned, not auto-consumed by Clerk v7)
+  NEXT_PUBLIC_AFTER_SIGN_IN_URL: z.string().default('/dashboard'),
+  NEXT_PUBLIC_AFTER_SIGN_UP_URL: z.string().default('/onboarding'),
   NEXT_PUBLIC_CLERK_AFTER_SIGN_OUT_URL: z.string().default('/login'),
 
   // Backend API URL
@@ -38,6 +38,11 @@ const envSchema = z.object({
 
   // App URL
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
+
+  // Vercel Environment (Public - available on client)
+  NEXT_PUBLIC_VERCEL_ENV: z
+    .enum(['production', 'preview', 'development'])
+    .default('development'),
 });
 
 // Type for the environment
@@ -59,12 +64,11 @@ const parseEnv = (): Env => {
       process.env.NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL,
     NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL:
       process.env.NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL,
-    NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL:
-      process.env.NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL,
-    NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL:
-      process.env.NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL,
+    NEXT_PUBLIC_AFTER_SIGN_IN_URL: process.env.NEXT_PUBLIC_AFTER_SIGN_IN_URL,
+    NEXT_PUBLIC_AFTER_SIGN_UP_URL: process.env.NEXT_PUBLIC_AFTER_SIGN_UP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
   });
 
   if (!parsed.success) {
@@ -73,13 +77,13 @@ const parseEnv = (): Env => {
       console.error(`  - ${issue.path.join('.')}: ${issue.message}`);
     });
 
-    // In development, throw error. In production, you might want different behavior
-    if (process.env.NODE_ENV === 'development') {
-      throw new Error('Invalid environment variables');
-    }
+    // Why: Returning `parsed.data` after a failed safeParse leaves `env`
+    // undefined and crashes later during module evaluation with a misleading
+    // property-access error instead of the actual env validation failure.
+    throw new Error('Invalid environment variables');
   }
 
-  return parsed.data as Env;
+  return parsed.data;
 };
 
 // Export the validated config
@@ -91,9 +95,8 @@ export const isServer = typeof window === 'undefined';
 // Export commonly used values for convenience
 export const config = {
   // Environment
-  isDev: env.NODE_ENV === 'development',
-  isProd: env.NODE_ENV === 'production',
-  isTest: env.NODE_ENV === 'test',
+  isDev: env.NEXT_PUBLIC_VERCEL_ENV === 'development',
+  isProd: env.NEXT_PUBLIC_VERCEL_ENV === 'production',
 
   // URLs
   apiUrl: env.API_URL ?? env.NEXT_PUBLIC_API_URL,
@@ -103,8 +106,8 @@ export const config = {
   auth: {
     signInUrl: env.NEXT_PUBLIC_CLERK_SIGN_IN_URL as Route,
     signUpUrl: env.NEXT_PUBLIC_CLERK_SIGN_UP_URL as Route,
-    afterSignInUrl: env.NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL as Route,
-    afterSignUpUrl: env.NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL as Route,
+    afterSignInUrl: env.NEXT_PUBLIC_AFTER_SIGN_IN_URL as Route,
+    afterSignUpUrl: env.NEXT_PUBLIC_AFTER_SIGN_UP_URL as Route,
     afterSignOutUrl: env.NEXT_PUBLIC_CLERK_AFTER_SIGN_OUT_URL as Route,
     signInFallbackUrl:
       env.NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL as Route,
