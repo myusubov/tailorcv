@@ -1,6 +1,9 @@
 import type { CreateResumeResponse, ErrorCode } from 'shared';
 
-import type { ResumeRepositoryStatus } from '../../prisma/generated/client/client.js';
+import type {
+  ResumeRepositoryStatus,
+  ResumeStatus,
+} from '../../prisma/generated/client/client.js';
 import type { GeneratedResumeContent } from './resume-content';
 
 export type CreateResumeInput = {
@@ -28,6 +31,12 @@ export type ResumeGenerationJobData = {
 };
 
 export type ResumeStage = 'reading' | 'writing';
+
+/** One message of the resume stream. `status` is missing only if the row is gone. */
+export type ResumeStreamMessage = {
+  status: ResumeStatus | undefined;
+  stage: ResumeStage | null;
+};
 
 export type GenerateResumeInput = {
   resumeId: string;

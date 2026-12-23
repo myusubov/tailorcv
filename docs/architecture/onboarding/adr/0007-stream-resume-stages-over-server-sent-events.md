@@ -24,14 +24,16 @@ Rules a change must keep:
 - A progress message is only forwarded for the stream's own resume (the job id is the resume id).
 - The server does not end a stream after the final status; the page closes it.
 
+**Update, 2026-12-23:** every message now carries both `status` and `stage`, so the browser saves it without merging. Stage reports add status `GENERATING`, and final messages and a connect message without a stage send `stage: null`. This replaces the single-field message shapes above and under Consequences. The Next.js route and hook now exist.
+
 ## Considered Options
 
-| Option | Tradeoff |
-| ------ | -------- |
+| Option                                  | Tradeoff                                                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SSE fed by BullMQ queue events (chosen) | The page learns each stage and the end at once, over plain HTTP, with no new storage. Holds one HTTP connection per open page, and the stage lives only in Redis job data. |
-| Poll `GET /api/v1/resumes/:id` | Simplest, no long connection. Adds a delay and a request per interval, and shows no stage unless one is stored. |
-| Store the stage on the resume row | The stage survives a Redis flush. Needs a migration and a write per stage, and the page would still poll. |
-| WebSocket | Two-way, but nothing is sent from the page, and it needs its own server setup and auth. |
+| Poll `GET /api/v1/resumes/:id`          | Simplest, no long connection. Adds a delay and a request per interval, and shows no stage unless one is stored.                                                            |
+| Store the stage on the resume row       | The stage survives a Redis flush. Needs a migration and a write per stage, and the page would still poll.                                                                  |
+| WebSocket                               | Two-way, but nothing is sent from the page, and it needs its own server setup and auth.                                                                                    |
 
 ## Consequences
 

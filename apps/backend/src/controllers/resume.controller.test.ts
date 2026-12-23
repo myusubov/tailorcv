@@ -60,6 +60,7 @@ describe('streamResumeController', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.getResumeIdForUser.mockResolvedValue({ id: 'resume-1' });
+    mocks.getResumeGenerationStage.mockResolvedValue(null);
   });
 
   describe("when the resume is not the user's", () => {
@@ -201,15 +202,17 @@ describe('streamResumeController', () => {
         'data: {"status":"GENERATING","stage":"writing"}\n\n',
       );
     });
-    it('sends only the status when there is no stage yet', async () => {
+    it('sends a null stage when there is no stage yet', async () => {
       const { req, res, next, write } = makeContext();
 
       mocks.getResumeStatusForUser.mockResolvedValue({ status: 'GENERATING' });
-      mocks.getResumeGenerationStage.mockResolvedValue(undefined);
+      mocks.getResumeGenerationStage.mockResolvedValue(null);
 
       await streamResumeController(req, res, next);
 
-      expect(write).toHaveBeenCalledWith('data: {"status":"GENERATING"}\n\n');
+      expect(write).toHaveBeenCalledWith(
+        'data: {"status":"GENERATING","stage":null}\n\n',
+      );
     });
   });
 
@@ -293,7 +296,9 @@ describe('streamResumeController', () => {
       const { onCompleted } = getListeners();
       await onCompleted({ jobId: 'resume-1' });
 
-      expect(write).toHaveBeenLastCalledWith('data: {"status":"READY"}\n\n');
+      expect(write).toHaveBeenLastCalledWith(
+        'data: {"status":"READY","stage":null}\n\n',
+      );
     });
     it('ignores it when it is for another resume', async () => {
       const { req, res, next, write } = makeContext();
@@ -350,7 +355,9 @@ describe('streamResumeController', () => {
       await controllerDone;
 
       expect(write).toHaveBeenCalledTimes(1);
-      expect(write).toHaveBeenCalledWith('data: {"status":"READY"}\n\n');
+      expect(write).toHaveBeenCalledWith(
+        'data: {"status":"READY","stage":null}\n\n',
+      );
     });
     it.todo('does not end the stream when the pending status read then fails');
   });
@@ -398,7 +405,9 @@ describe('streamResumeController', () => {
       await controllerDone;
 
       expect(write).toHaveBeenCalledTimes(1);
-      expect(write).toHaveBeenCalledWith('data: {"status":"GENERATING"}\n\n');
+      expect(write).toHaveBeenCalledWith(
+        'data: {"status":"GENERATING","stage":null}\n\n',
+      );
     });
   });
 
@@ -414,13 +423,16 @@ describe('streamResumeController', () => {
 
       expect(write).toHaveBeenNthCalledWith(
         1,
-        'data: {"status":"GENERATING"}\n\n',
+        'data: {"status":"GENERATING","stage":null}\n\n',
       );
 
       const { onCompleted } = getListeners();
       await onCompleted({ jobId: 'resume-1' });
 
-      expect(write).toHaveBeenNthCalledWith(2, 'data: {"status":"READY"}\n\n');
+      expect(write).toHaveBeenNthCalledWith(
+        2,
+        'data: {"status":"READY","stage":null}\n\n',
+      );
     });
   });
 
