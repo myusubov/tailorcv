@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ROUTES } from '@/lib/config/constants';
 
 import { LandingLogo } from './landing-logo';
-import { LANDING_BUTTON_TAPE, LANDING_CONTAINER } from './landing-styles';
+import { LANDING_BUTTON, LANDING_CONTAINER } from './landing-styles';
 
 const SECTION_LINKS = [
   { href: '#how-it-works', label: 'How it works' },
@@ -14,7 +14,7 @@ const SECTION_LINKS = [
 /** Renders the sticky landing header with section links and the sign-in and sign-up actions. */
 export function SiteHeader() {
   return (
-    <header className="landing-on-mat bg-landing-mat text-landing-chalk sticky top-0 z-40">
+    <header className="sticky top-0 z-40 border-b border-landing-rule/80 bg-landing-paper/90 backdrop-blur-md">
       <div className={`${LANDING_CONTAINER} flex h-16 items-center gap-10`}>
         <LandingLogo />
 
@@ -24,7 +24,7 @@ export function SiteHeader() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="text-landing-chalk-muted hover:text-landing-chalk rounded-sm text-[0.9375rem] font-medium transition-colors"
+                  className="rounded-sm text-[0.9375rem] font-medium text-landing-ink-muted transition-colors hover:text-landing-ink"
                 >
                   {link.label}
                 </a>
@@ -36,14 +36,14 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-5">
           <Link
             href={ROUTES.LOGIN}
-            className="hover:text-landing-tape rounded-sm text-[0.9375rem] font-semibold transition-colors"
+            className="rounded-sm text-[0.9375rem] font-semibold text-landing-ink transition-colors hover:text-landing-action"
           >
             Sign in
           </Link>
           {/* Small screens rely on the hero button right below, so the header keeps only Sign in. */}
           <Link
             href={ROUTES.REGISTER}
-            className={`${LANDING_BUTTON_TAPE} hidden h-10 px-5 text-[0.9375rem] sm:inline-flex`}
+            className={`${LANDING_BUTTON} hidden h-10 px-4 text-[0.9375rem] sm:inline-flex`}
           >
             Create your resume
           </Link>

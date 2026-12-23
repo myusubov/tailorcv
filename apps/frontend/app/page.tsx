@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 import {
   FinalCta,
   Hero,
+  HowItWorksSection,
+  MeasurementsSection,
   QuestionsSection,
-  RailSection,
   RulesSection,
   SiteFooter,
   SiteHeader,
-  StepsSection,
   TailoringSection,
-  TapeSection,
+  WorkspaceSection,
 } from './components/landing';
 import { archivo, jetbrainsMono } from './components/landing/landing-fonts';
 
@@ -50,18 +50,18 @@ export default function LandingPage() {
     >
       <a
         href="#content"
-        className="focus:bg-landing-sheet focus:text-landing-ink sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-landing-sheet focus:px-4 focus:py-2 focus:font-semibold focus:text-landing-ink"
       >
         Skip to content
       </a>
       <SiteHeader />
       <main id="content">
         <Hero />
-        <TapeSection />
-        <StepsSection />
+        <MeasurementsSection />
+        <HowItWorksSection />
         <TailoringSection />
         <RulesSection />
-        <RailSection />
+        <WorkspaceSection />
         <QuestionsSection />
         <FinalCta />
       </main>

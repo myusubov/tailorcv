@@ -1,7 +1,7 @@
 /**
  * Sample data, lists and the screenshot manifest for the landing page.
- * Product claims follow the Notion user stories; the sample repository, resume
- * and job postings are invented and labelled as samples on the page.
+ * Product claims follow the Notion user stories; the sample repository and
+ * resume are invented and labelled as samples on the page.
  */
 
 export const LANDING_LINKS = {
@@ -89,47 +89,51 @@ export const LANDING_ASSETS: Record<LandingAssetKey, LandingAsset> = {
   },
 };
 
-interface ThreadBand {
-  file: string;
-  /** What this file contributes to the sample resume. */
-  wrote: string;
-  color: string;
-  /** Where the band stops on the cloth, as a share of its height from the top. */
-  end: number;
+type HeroLinkId = 'api' | 'schema' | 'ci';
+
+interface HeroTreeRow {
+  label: string;
+  depth: number;
+  isDirectory: boolean;
+  linkId?: HeroLinkId;
+  hideOnSmall?: boolean;
 }
 
-/** Hero threads, top to bottom. Each band meets the cloth at the lines that file supports. */
-export const THREAD_BANDS: ThreadBand[] = [
+export const HERO_TREE: HeroTreeRow[] = [
+  { label: 'ledger-app/', depth: 0, isDirectory: true },
+  { label: 'apps/', depth: 1, isDirectory: true },
+  { label: 'api/', depth: 2, isDirectory: true },
+  { label: 'src/routes/', depth: 3, isDirectory: true, hideOnSmall: true },
+  { label: 'src/controllers/', depth: 3, isDirectory: true },
   {
-    file: 'README.md',
-    wrote: 'Headline and summary',
-    color: '#ffd42e',
-    end: 0.3125,
+    label: 'accounts.controller.ts',
+    depth: 4,
+    isDirectory: false,
+    linkId: 'api',
+  },
+  { label: 'tests/', depth: 3, isDirectory: true, hideOnSmall: true },
+  { label: 'web/', depth: 2, isDirectory: true },
+  { label: 'app/', depth: 3, isDirectory: true, hideOnSmall: true },
+  { label: 'components/', depth: 3, isDirectory: true, hideOnSmall: true },
+  {
+    label: 'prisma/schema.prisma',
+    depth: 1,
+    isDirectory: false,
+    linkId: 'schema',
   },
   {
-    file: 'next.config.ts',
-    wrote: 'Skills',
-    color: '#8fc1ff',
-    end: 0.54,
+    label: '.github/workflows/ci.yml',
+    depth: 1,
+    isDirectory: false,
+    linkId: 'ci',
   },
   {
-    file: 'accounts.controller.ts',
-    wrote: 'The Express API',
-    color: '#ff7a5c',
-    end: 0.7125,
+    label: 'docker-compose.yml',
+    depth: 1,
+    isDirectory: false,
+    hideOnSmall: true,
   },
-  {
-    file: 'schema.prisma',
-    wrote: 'The data models',
-    color: '#ffabc8',
-    end: 0.8025,
-  },
-  {
-    file: 'ci.yml',
-    wrote: 'Tests on every push',
-    color: '#7fe3b4',
-    end: 1,
-  },
+  { label: 'README.md', depth: 1, isDirectory: false },
 ];
 
 interface SkillGroup {
@@ -145,70 +149,71 @@ const SAMPLE_SKILLS: SkillGroup[] = [
   { group: 'Tools and DevOps', items: 'Docker, GitHub Actions, Vitest' },
 ];
 
-/** The sample resume printed on the hero cloth. Lines are positioned to match `THREAD_BANDS`. */
-export const CLOTH_PRINT = {
+export const HERO_RESUME = {
   name: 'Sam Rivera',
-  contact: 'Berlin   sam@example.com',
-  headline: 'Full-Stack TypeScript Engineer',
+  contact: ['Berlin', 'sam@example.com'],
+  headline: 'Full-Stack TypeScript Engineer | Next.js, Express, PostgreSQL',
   summary:
-    'Builds TypeScript apps with a layered Express API, a Next.js front end and PostgreSQL through Prisma, tested in CI on every push.',
+    'Builds full-stack TypeScript applications with a layered Express API and a Next.js front end. Works with PostgreSQL through Prisma and automated tests in CI.',
   skills: SAMPLE_SKILLS,
   project: {
     name: 'ledger-app',
-    tech: 'Next.js, Express, Prisma',
+    description: 'Budgeting app that imports bank statements.',
+    tech: 'Next.js, Express, Prisma, PostgreSQL',
     bullets: [
-      'Built a layered Express API for accounts, transactions and statement imports.',
-      'Modelled accounts, transactions and categories in PostgreSQL with Prisma.',
-      'Backed the API with 148 test files that run in GitHub Actions on every push.',
-    ],
+      {
+        linkId: 'api',
+        text: 'Built a layered Express API with controllers for accounts, transactions and statement imports.',
+      },
+      {
+        linkId: 'schema',
+        text: 'Modelled accounts, transactions and spending categories in PostgreSQL with Prisma.',
+      },
+      {
+        linkId: 'ci',
+        text: 'Backed the API with 148 test files that run in GitHub Actions on every push.',
+      },
+    ] satisfies { linkId: HeroLinkId; text: string }[],
   },
 };
 
-interface Measurement {
-  label: string;
-  value: string;
-  detail: string;
-  paths?: string[];
-}
+type Measurement =
+  | { label: string; kind: 'text'; value: string }
+  | { label: string; kind: 'areas'; areas: { name: string; path: string }[] }
+  | { label: string; kind: 'paths'; paths: string[] };
 
-/** What the analyzer records for the sample repository, in the order the tape reaches it. */
 export const MEASUREMENTS: Measurement[] = [
-  {
-    label: 'Shape',
-    value: 'Full-stack monorepo',
-    detail: 'Worked out from the file tree, before any code is read.',
-  },
+  { label: 'Project shape', kind: 'text', value: 'Full-stack monorepo' },
   {
     label: 'Stack',
+    kind: 'text',
     value: 'Next.js, Express, Prisma, PostgreSQL, Docker',
-    detail: 'Recognized from config files and folders.',
   },
   {
     label: 'Areas',
-    value: 'Frontend, API, database, CI/CD',
-    detail: 'Each one tied to the folder it lives in.',
-    paths: ['apps/web', 'apps/api', 'prisma', '.github/workflows'],
+    kind: 'areas',
+    areas: [
+      { name: 'Frontend app', path: 'apps/web' },
+      { name: 'Backend API', path: 'apps/api' },
+      { name: 'Database schema', path: 'prisma' },
+      { name: 'CI/CD workflows', path: '.github/workflows' },
+    ],
   },
   {
     label: 'Architecture',
-    value: 'Layered backend',
-    detail: 'Client and server are kept apart.',
+    kind: 'text',
+    value: 'Layered backend, client/server separation',
   },
+  { label: 'Tests', kind: 'text', value: '148 test files' },
   {
-    label: 'Tests',
-    value: '148 test files',
-    detail: 'Counted, so this number is allowed on the resume.',
-  },
-  {
-    label: 'Key files',
-    value: '5 files read',
-    detail: 'A short list, not the whole repository.',
+    label: 'Key files read',
+    kind: 'paths',
     paths: [
       'README.md',
       'prisma/schema.prisma',
-      'accounts.controller.ts',
-      'app/layout.tsx',
-      'app/page.tsx',
+      'apps/api/src/controllers/accounts.controller.ts',
+      'apps/web/app/layout.tsx',
+      'apps/web/app/page.tsx',
     ],
   },
 ];
@@ -241,28 +246,44 @@ export const STEPS: Step[] = [
   },
 ];
 
-type JobSegment = string | { mark: string };
-
-interface TailoredJob {
-  id: string;
-  title: string;
-  posting: JobSegment[];
-  headline: string;
-  /** Indexes into `TAILORING.skills`, in the order this copy shows them. */
-  skills: number[];
-  /** Indexes into `TAILORING.projects`, in the order this copy shows them. */
-  projects: number[];
-  bullet: string;
-}
+type JobSegment = string | { highlight: string };
 
 export const TAILORING = {
-  name: CLOTH_PRINT.name,
+  job: {
+    title: 'Backend Engineer, Payments',
+    segments: [
+      'We’re hiring a backend engineer to build the services behind our payments platform. You’ll design APIs in ',
+      { highlight: 'Node.js and TypeScript' },
+      ', model data in ',
+      { highlight: 'PostgreSQL' },
+      ' and package services with ',
+      { highlight: 'Docker' },
+      '. We care about ',
+      { highlight: 'automated testing' },
+      ' and ship through ',
+      { highlight: 'CI' },
+      ' several times a day. React experience is a plus.',
+    ] satisfies JobSegment[],
+  },
+  name: HERO_RESUME.name,
+  headline: {
+    original: HERO_RESUME.headline,
+    tailored: 'Backend Engineer | Node.js, Express, PostgreSQL',
+  },
   skills: SAMPLE_SKILLS,
+  /** DOM indexes of `skills` in their tailored order. */
+  skillsTailoredOrder: [2, 3, 0, 4, 1],
   projects: [
     {
       name: 'ledger-app',
       description: 'Budgeting app that imports bank statements',
       tech: 'Next.js, Express, Prisma, PostgreSQL',
+      bullet: {
+        original:
+          'Built a Next.js dashboard and a layered Express API for accounts and transactions.',
+        tailored:
+          'Built a layered Express API in TypeScript with PostgreSQL models for accounts and transactions.',
+      },
     },
     {
       name: 'pixel-board',
@@ -275,95 +296,28 @@ export const TAILORING = {
       tech: 'Node.js, Express, PostgreSQL, Docker',
     },
   ],
-  jobs: [
-    {
-      id: 'backend',
-      title: 'Backend Engineer',
-      posting: [
-        'Build the services behind our payments platform. You’ll design APIs in ',
-        { mark: 'Node.js and TypeScript' },
-        ', model data in ',
-        { mark: 'PostgreSQL' },
-        ' and package services with ',
-        { mark: 'Docker' },
-        '.',
-      ],
-      headline: 'Backend Engineer | Node.js, Express, PostgreSQL',
-      skills: [2, 3, 0, 4, 1],
-      projects: [0, 2, 1],
-      bullet:
-        'Built a layered Express API in TypeScript with PostgreSQL models for accounts and transactions.',
-    },
-    {
-      id: 'frontend',
-      title: 'Frontend Engineer',
-      posting: [
-        'Own the screens our customers use all day. We work in ',
-        { mark: 'React' },
-        ' and ',
-        { mark: 'Next.js' },
-        ', write ',
-        { mark: 'TypeScript' },
-        ' everywhere and care about ',
-        { mark: 'live updates' },
-        ' that feel instant.',
-      ],
-      headline: 'Frontend Engineer | React, Next.js, TypeScript',
-      skills: [1, 0, 4, 2, 3],
-      projects: [1, 0, 2],
-      bullet:
-        'Built a Next.js dashboard in TypeScript for accounts, transactions and statement imports.',
-    },
-    {
-      id: 'platform',
-      title: 'Platform Engineer',
-      posting: [
-        'Keep our releases boring. You’ll look after ',
-        { mark: 'CI pipelines' },
-        ', ',
-        { mark: 'Docker' },
-        ' images and ',
-        { mark: 'uptime monitoring' },
-        ', and help every team trust its ',
-        { mark: 'automated tests' },
-        '.',
-      ],
-      headline: 'Platform Engineer | Docker, GitHub Actions, Node.js',
-      skills: [4, 2, 0, 3, 1],
-      projects: [2, 0, 1],
-      bullet:
-        'Set up GitHub Actions to run 148 test files on every push, with services packaged in Docker.',
-    },
-  ] as TailoredJob[],
+  /** DOM indexes of `projects` in their tailored order. */
+  projectsTailoredOrder: [0, 2, 1],
 };
 
-/** `cut` is where the shears go through the claim, as a percentage of its width. */
 export const RULES = [
   {
     example: 'Improved API performance by 40%',
-    color: '#ffd42e',
-    cut: 62,
     title: 'No numbers it didn’t count',
     body: 'A figure appears only when the analyzer verified it, like the number of test files in a repository.',
   },
   {
     example: 'Senior engineer with 7+ years of experience',
-    color: '#8fc1ff',
-    cut: 44,
     title: 'No years or seniority',
     body: 'Your code shows what you built, not how long you’ve been building. Experience you add yourself stays as you wrote it.',
   },
   {
     example: 'Kubernetes, Kafka, GraphQL',
-    color: '#ffabc8',
-    cut: 57,
     title: 'No skills your code doesn’t show',
     body: 'Tailoring moves the relevant skills up and may drop unrelated ones. It never adds one.',
   },
   {
     example: 'Thrives in a fast-paced environment',
-    color: '#7fe3b4',
-    cut: 38,
     title: 'Nothing copied from the posting',
     body: 'A tailored copy stresses what the job asks for using your own work, without repeating the job description back.',
   },
@@ -373,16 +327,9 @@ interface WorkspacePage {
   title: string;
   body: string;
   assetId: LandingAssetKey;
-  isWide?: boolean;
 }
 
 export const WORKSPACE_PAGES: WorkspacePage[] = [
-  {
-    title: 'The editor',
-    body: 'Sections on the left, the finished page on the right, updating as you type. Re-order any of the nine sections, leave the ones you don’t need empty, and export a PDF as often as you like.',
-    assetId: 'editor',
-    isWide: true,
-  },
   {
     title: 'Resumes',
     body: 'Every resume as a card, with search by name. Start a new tailored copy from here.',
