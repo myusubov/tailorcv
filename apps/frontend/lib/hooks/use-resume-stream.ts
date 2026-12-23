@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { resumeQueries } from '@/lib/queries/resumes.queries';
-import type { ResumeStreamMessage } from '@/lib/types/resumes';
+import type { ResumeProgress } from '@/lib/types/resumes';
 
 /**
  * Listens to a resume's generation until it is `READY` or `FAILED`, and does not
- * start again for the same id until remount. `progress` is `undefined` until the
- * first message. `isDisconnected` means updates stopped and will not resume.
+ * start again for the same id until remount. `progress` is `undefined` or the
+ * last message, which can be left from an earlier mount. `isDisconnected` means
+ * updates stopped and will not resume.
  */
 export function useResumeStream(id: string) {
   const queryClient = useQueryClient();
@@ -21,18 +22,12 @@ export function useResumeStream(id: string) {
     );
 
     source.onmessage = (event: MessageEvent<string>) => {
-      const message = JSON.parse(event.data) as ResumeStreamMessage;
-      // A message with only a stage means the job is running, even if the
-      // cache still holds FAILED from an earlier attempt.
-      const status = message.status ?? 'GENERATING';
+      const message = JSON.parse(event.data) as ResumeProgress;
 
-      queryClient.setQueryData(
-        resumeQueries.progress(id).queryKey,
-        (previous) => ({ stage: null, ...previous, ...message, status }),
-      );
+      queryClient.setQueryData(resumeQueries.progress(id).queryKey, message);
 
       // The server leaves the stream open, and EventSource would reconnect.
-      if (status !== 'GENERATING') source.close();
+      if (message.status !== 'GENERATING') source.close();
     };
 
     source.onopen = () => setIsDisconnected(false);
@@ -42,7 +37,10 @@ export function useResumeStream(id: string) {
       if (source.readyState === EventSource.CLOSED) setIsDisconnected(true);
     };
 
-    return () => source.close();
+    return () => {
+      source.close();
+      setIsDisconnected(false);
+    };
   }, [id, queryClient]);
 
   const { data: progress } = useQuery(resumeQueries.progress(id));

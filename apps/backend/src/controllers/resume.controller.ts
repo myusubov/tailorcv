@@ -4,6 +4,7 @@ import { ErrorCode } from 'shared';
 import { successResponse } from '../utils/response';
 import { AppError } from '../utils/AppError';
 import type { ClerkLocals } from '../types/locals';
+import type { ResumeStreamMessage } from '../types/resume';
 import {
   getResumeForUser,
   getResumeIdForUser,
@@ -100,7 +101,10 @@ export const streamResumeController = async (
       if (jobId !== resume.id) return;
       try {
         const resumeStatus = await getResumeStatusForUser(input);
-        const message = { status: resumeStatus?.status };
+        const message = {
+          status: resumeStatus?.status,
+          stage: null,
+        } satisfies ResumeStreamMessage;
         sendSseMessage({ res, message });
         finished = true;
       } catch (error) {
@@ -149,7 +153,7 @@ export const streamResumeController = async (
     const message = {
       status: resumeStatus.value?.status,
       stage: resumeStage.status === 'rejected' ? null : resumeStage.value,
-    };
+    } satisfies ResumeStreamMessage;
     sendSseMessage({ res, message });
   } catch (err) {
     next(err);

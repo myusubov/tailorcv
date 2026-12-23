@@ -63,16 +63,16 @@ export async function removeResumeGenerationJob({
 }
 
 /**
- * Returns the stage the resume's job last reported, or `undefined` without a job
- * or a report. A finished job keeps its stage. Rejects if Redis is unreachable.
+ * Returns the stage the resume's job last reported, or `null` without a job or a
+ * stage. A completed job keeps its stage. Rejects if Redis is unreachable.
  */
 export async function getResumeGenerationStage({
   resumeId,
 }: GetResumeGenerationStageInput) {
   const job = await resumeGenerationQueue.getJob(resumeId);
   const progress = job?.progress;
-  if (typeof progress !== 'object' || !('stage' in progress)) return undefined;
-  return progress.stage as ResumeStage;
+  if (typeof progress !== 'object' || !('stage' in progress)) return null;
+  return progress.stage as ResumeStage | null;
 }
 
 /**

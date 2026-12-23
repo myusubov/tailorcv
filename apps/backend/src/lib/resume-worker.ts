@@ -1,6 +1,9 @@
 import { Worker } from 'bullmq';
 import { logger } from './logger';
-import type { ResumeGenerationJobData } from '../types/resume';
+import type {
+  ResumeGenerationJobData,
+  ResumeStreamMessage,
+} from '../types/resume';
 import { createRedisConnection, RESUME_GENERATION_QUEUE } from './queue-config';
 import {
   failResumeGeneration,
@@ -17,7 +20,10 @@ export const resumeGenerationWorker = new Worker<ResumeGenerationJobData>(
       resumeId: job.data.resumeId,
       reportStage: async (stage) => {
         try {
-          await job.updateProgress({ stage });
+          await job.updateProgress({
+            status: 'GENERATING',
+            stage,
+          } satisfies ResumeStreamMessage);
         } catch (err) {
           logger.warn(
             { err, resumeId: job.data.resumeId, stage },
@@ -56,7 +62,10 @@ resumeGenerationWorker.on('failed', async (job, err) => {
   // BullMQ's own 'failed' event fired before FAILED was saved, so open
   // streams are told through progress instead.
   try {
-    await job.updateProgress({ status: 'FAILED' });
+    await job.updateProgress({
+      status: 'FAILED',
+      stage: null,
+    } satisfies ResumeStreamMessage);
   } catch (progressError) {
     logger.warn(
       { err: progressError, resumeId },

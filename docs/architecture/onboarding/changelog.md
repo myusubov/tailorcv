@@ -8,6 +8,17 @@ Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (Jan
 
 ## 2026-12-23
 
+### Every Stream Message Carries Status and Stage
+
+- **Decision:** The server sends both fields in every message, so the browser saves a message as it is; see the update in [ADR 0007](adr/0007-stream-resume-stages-over-server-sent-events.md).
+- **Problem:** Stage reports had no status and final messages had no stage, so the hook had to fill in the missing field.
+- **Solution:**
+  1. **Type — `apps/backend/src/types/resume.ts`**: `ResumeStreamMessage`, checked with `satisfies` in `lib/resume-worker.ts` and `controllers/resume.controller.ts`.
+  2. **No stage — `services/resume-generation.service.ts`**: `getResumeGenerationStage` returns `null` instead of `undefined`, which JSON would drop from the message.
+  3. **Browser — `apps/frontend/lib/hooks/use-resume-stream.ts`, `lib/types/resumes.ts`**: the status fallback and the optional-field message type are removed.
+  4. **Tests — `controllers/resume.controller.test.ts`**: expected messages include `stage`.
+- **Outcome:** A worker still running the old code sends a stage without a status, which the new hook treats as final, so it must be restarted with the frontend.
+
 ### Resume Stream Reaches the Browser
 
 - **Decision:** A Next.js route passes the backend stream through, and a hook writes its messages into the React Query cache; see [ADR 0007](adr/0007-stream-resume-stages-over-server-sent-events.md).
