@@ -6,6 +6,16 @@
 
 Historical pipeline entries currently live in the parent GitHub Analysis changelog: [../changelog.md](../changelog.md).
 
+## 2026-12-24
+
+### One Function Returns a Usable GitHub Connection
+
+- **Problem:** Callers had to read the connection and then pass it to a second function to refresh its token.
+- **Solution:**
+  1. **Service — `apps/backend/src/services/github.service.ts`**: `getValidGithubConnection(userId)` replaces `getValidInstallationToken`, and the suspended lookup is exported as `isInstallationSuspended`.
+  2. **Callers — `apps/backend/src/middleware/github-auth.ts`, `services/resume-generation.service.ts`**: both call the new function; see the [onboarding changelog](../../onboarding/changelog.md#suspended-app-found-after-a-refused-request).
+- **Outcome:** Token refresh is meant to behave as before. The fakes in `resume-generation.service.test.ts` were updated, and lint, typecheck and tests passed.
+
 ## 2026-11-20
 
 ### Analysis Runs in the Resume Generation Job

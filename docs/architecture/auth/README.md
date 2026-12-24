@@ -21,7 +21,7 @@
 - **`signUp.finalize()` not `setActive()`**: Post-completion navigation uses `finalize()`. `setActive()` is only for the `existingSession` edge case.
 - **`hasRun` ref**: Prevents double-execution in React StrictMode on the SSO callback hook.
 - **`auth_reason` login redirects**: When OAuth cannot finish sign-in because Clerk requires the primary factor, a second factor, or a password reset, redirect to `/login` with a reason code so the login page can explain the next step inline. The `session_expired` reason is used by the global 401 handler.
-- **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn` and `onboarding/layout.tsx` runs `requireNotOnboardedUser`.
+- **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn`, `onboarding/layout.tsx` runs `requireNotOnboardedUser` and `(app)/layout.tsx` runs `requireOnboardedUser`. `resumes/[id]/page.tsx` calls `requireUser` itself.
 - **One place handles an expired session**: `makeQueryClient` (`lib/query/query-client.ts`) gives the `QueryCache` and `MutationCache` an `onError` that sends any `UNAUTHORIZED` error to `/login?auth_reason=session_expired` with a full page load, once per load. Individual calls do not handle it.
 - **The backend answers a missing session with a 401, never a redirect**: `requireClerkAuth` uses `getAuth` and forwards an `UNAUTHORIZED` `AppError`. Do not switch it back to Clerk's `requireAuth()`, which redirects and would hide the code from the handler above.
 - **No account profile names**: TailorCV auth flows do not collect or submit account first/last name. If Clerk reports `missing_requirements` for names, treat it as dashboard configuration drift.
@@ -52,15 +52,15 @@ Auth smoke / real auth testing  -> testing/README.md
 
 ## 3. Key Files & Entry Points
 
-| File                                       | Purpose                                                                            | When to Read                                |
-| ------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-| `docs/architecture/auth/flows/README.md`   | Main doc for login, register, forgot-password, and shared auth-controller patterns | Any non-SSO auth UI or flow change          |
-| `docs/architecture/auth/sso/README.md`     | Main doc for OAuth start/callback/continuation behavior                            | Any Google/Apple auth or SSO routing change |
-| `docs/architecture/auth/testing/README.md` | Main doc for auth browser automation, Gmail polling, and test env setup            | Any auth test or E2E change                 |
-| `apps/frontend/lib/auth/guards.ts`         | Server guards: `requireUser`, `requireNotOnboardedUser`, `requireOnboardedUser`, `redirectIfSignedIn` | Route access or redirect changes            |
-| `apps/frontend/lib/query/query-client.ts`  | Global `UNAUTHORIZED` handler that redirects to sign-in with the `session_expired` notice | Expired-session behavior changes            |
-| `apps/frontend/app/providers/query-provider.tsx` | Provides the query client and clears its cache when the signed-in user changes | Sign-out or account-switch changes          |
-| `apps/backend/src/middleware/auth.ts`      | `requireClerkAuth`: reads the Clerk session and answers a missing one with a 401 `UNAUTHORIZED` error | Backend login check changes                 |
+| File                                             | Purpose                                                                                               | When to Read                                |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `docs/architecture/auth/flows/README.md`         | Main doc for login, register, forgot-password, and shared auth-controller patterns                    | Any non-SSO auth UI or flow change          |
+| `docs/architecture/auth/sso/README.md`           | Main doc for OAuth start/callback/continuation behavior                                               | Any Google/Apple auth or SSO routing change |
+| `docs/architecture/auth/testing/README.md`       | Main doc for auth browser automation, Gmail polling, and test env setup                               | Any auth test or E2E change                 |
+| `apps/frontend/lib/auth/guards.ts`               | Server guards: `requireUser`, `requireNotOnboardedUser`, `requireOnboardedUser`, `redirectIfSignedIn` | Route access or redirect changes            |
+| `apps/frontend/lib/query/query-client.ts`        | Global `UNAUTHORIZED` handler that redirects to sign-in with the `session_expired` notice             | Expired-session behavior changes            |
+| `apps/frontend/app/providers/query-provider.tsx` | Provides the query client and clears its cache when the signed-in user changes                        | Sign-out or account-switch changes          |
+| `apps/backend/src/middleware/auth.ts`            | `requireClerkAuth`: reads the Clerk session and answers a missing one with a 401 `UNAUTHORIZED` error | Backend login check changes                 |
 
 ---
 
@@ -112,13 +112,13 @@ docs/architecture/
 
 ## 7. Integration Points
 
-| Domain                  | Relationship                                                       | Key Interface                                               |
-| ----------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Middleware (`proxy.ts`) | Only sends a signed-in user on `/` to `/resumes`; it protects no route | `ROUTES.RESUMES`                                            |
-| Server layouts          | Decide who may see the auth pages and onboarding                   | `redirectIfSignedIn`, `requireNotOnboardedUser`             |
-| Onboarding              | After sign-up, user is sent to onboarding                          | `config.auth.afterSignUpUrl`                                |
-| Dashboard               | After sign-in, user is sent to dashboard                           | `config.auth.afterSignInUrl`                                |
-| Frontend E2E            | Playwright exercises auth pages and route guards in a real browser | `apps/frontend/playwright.config.ts`, `apps/frontend/e2e/`  |
+| Domain                  | Relationship                                                           | Key Interface                                              |
+| ----------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Middleware (`proxy.ts`) | Only sends a signed-in user on `/` to `/resumes`; it protects no route | `ROUTES.RESUMES`                                           |
+| Server layouts          | Decide who may see the auth pages and onboarding                       | `redirectIfSignedIn`, `requireNotOnboardedUser`            |
+| Onboarding              | After sign-up, user is sent to onboarding                              | `config.auth.afterSignUpUrl`                               |
+| Dashboard               | After sign-in, user is sent to dashboard                               | `config.auth.afterSignInUrl`                               |
+| Frontend E2E            | Playwright exercises auth pages and route guards in a real browser     | `apps/frontend/playwright.config.ts`, `apps/frontend/e2e/` |
 
 ---
 
@@ -142,7 +142,7 @@ docs/architecture/
 
 ### Phase 2: Hardening (Pending)
 
-- [ ] Guard the other routes: `requireOnboardedUser` has no caller, and `app/test/page.tsx` and any future `/resumes` page have no guard since the matchers were removed
+- [ ] Guard the other routes: `app/test/page.tsx` has no guard since the matchers were removed
 
 - [ ] Terms of Service acceptance enforced for SSO sign-up (currently bypassed — handle via Clerk dashboard "Legal acceptance" or onboarding)
 - [ ] Phone number collection if required by instance settings

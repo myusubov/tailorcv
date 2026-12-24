@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-24
+
+### Resume Page Checks Sign-In Itself
+
+- **Problem:** The resume route had its own layout only to run the sign-in check.
+- **Solution:**
+  1. **Page — `apps/frontend/app/(resume)/resumes/[id]/page.tsx`**: calls `requireUser` before reading the resume.
+  2. **Removed — `apps/frontend/app/(resume)/layout.tsx`**.
+- **Outcome:** The page still requires a signed-in user. The signed-out redirect was not checked, and no test covers it.
+
 ## 2026-12-23
 
 ### Session Handling Moved into the Shared Request Layer
