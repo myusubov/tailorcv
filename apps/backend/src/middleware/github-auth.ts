@@ -1,10 +1,7 @@
 import type { RequestHandler } from 'express';
 import { ErrorCode } from 'shared';
 
-import {
-  getGithubConnection,
-  getValidInstallationToken,
-} from '../services/github.service';
+import { getValidGithubConnection } from '../services/github.service';
 import type { ClerkLocals, GitHubConnectionLocals } from '../types/locals';
 import { AppError } from '../utils/AppError';
 
@@ -20,7 +17,7 @@ export const requireGithubConnection: RequestHandler = async (
 ) => {
   try {
     const { clerkUserId } = res.locals as ClerkLocals;
-    const githubConnection = await getGithubConnection(clerkUserId);
+    const githubConnection = await getValidGithubConnection(clerkUserId);
 
     if (!githubConnection) {
       throw new AppError(
@@ -30,9 +27,7 @@ export const requireGithubConnection: RequestHandler = async (
       );
     }
 
-    const validConnection = await getValidInstallationToken(githubConnection);
-
-    (res.locals as GitHubConnectionLocals).githubConnection = validConnection;
+    (res.locals as GitHubConnectionLocals).githubConnection = githubConnection;
     next();
   } catch (error) {
     next(error);

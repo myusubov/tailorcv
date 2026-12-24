@@ -1,7 +1,7 @@
 import { ApiError } from '@google/genai';
 import { RequestError } from '@octokit/request-error';
 import { ErrorCode } from 'shared';
-import type { AnalyzeGithubReposResponse } from 'shared';
+import type { AnalyzeGithubReposResponse, GitHubConnection } from 'shared';
 import { logger } from '../lib/logger';
 import { mapOctokitErrorToAppError } from '../lib/octokit-error';
 import { resumeGenerationQueue } from '../lib/resume-queue';
@@ -9,15 +9,16 @@ import type {
   EnqueueResumeGenerationInput,
   FailResumeGenerationInput,
   GenerateResumeInput,
-  GetResumeGenerationStageInput,
+  GetResumeGenerationProgressInput,
   RemoveResumeGenerationJobInput,
-  ResumeStage,
+  ResumeStreamMessage,
   RetryResumeGenerationInput,
 } from '../types/resume';
 import { AppError } from '../utils/AppError';
 import {
   getGithubConnection,
-  getValidInstallationToken,
+  getValidGithubConnection,
+  isInstallationSuspended,
 } from './github.service';
 import {
   getResumeByIdForWorker,
@@ -63,16 +64,16 @@ export async function removeResumeGenerationJob({
 }
 
 /**
- * Returns the stage the resume's job last reported, or `null` without a job or a
- * stage. A completed job keeps its stage. Rejects if Redis is unreachable.
+ * Returns the message the resume's job last reported, or `null` without a job or a
+ * report. A completed job keeps its last one. Rejects if Redis is unreachable.
  */
-export async function getResumeGenerationStage({
+export async function getResumeGenerationProgress({
   resumeId,
-}: GetResumeGenerationStageInput) {
+}: GetResumeGenerationProgressInput) {
   const job = await resumeGenerationQueue.getJob(resumeId);
   const progress = job?.progress;
   if (typeof progress !== 'object' || !('stage' in progress)) return null;
-  return progress.stage as ResumeStage | null;
+  return progress as ResumeStreamMessage;
 }
 
 /**
@@ -146,6 +147,23 @@ type ResumeForWorker = NonNullable<
   Awaited<ReturnType<typeof getResumeByIdForWorker>>
 >;
 
+async function storeAndMarkAnalyzed({
+  resume,
+  summaries,
+}: {
+  resume: ResumeForWorker;
+  summaries: AnalyzeGithubReposResponse['summaries'];
+}) {
+  // Save first: a retry reuses whatever is stored for an ANALYZED repository, so
+  // marking it before the save could hand the retry an older analysis.
+  await storeAnalyses({ userId: resume.userId, summaries });
+  await updateResumeRepositoriesStatus({
+    resumeId: resume.id,
+    status: 'ANALYZED',
+    githubRepoIds: summaries.map((summary) => String(summary.repository.id)),
+  });
+}
+
 // Everything that needs GitHub access lives here, so reusing a stored analysis
 // never calls GitHub. Returns null after marking the resume failed.
 async function analyzeAndStoreRepositories({
@@ -155,22 +173,10 @@ async function analyzeAndStoreRepositories({
   resume: ResumeForWorker;
   reportStage: GenerateResumeInput['reportStage'];
 }) {
-  await reportStage('reading');
-  const githubConnection = await getGithubConnection(resume.userId);
-  if (!githubConnection) {
-    logger.warn(
-      { resumeId: resume.id, userId: resume.userId },
-      'GitHub connection is missing, marking resume as failed',
-    );
-    await markResumeFailed({
-      resumeId: resume.id,
-      failureReason: ErrorCode.GITHUB_CONNECTION_REQUIRED,
-    });
-    return null;
-  }
-  let validConnection: Awaited<ReturnType<typeof getValidInstallationToken>>;
+  await reportStage({ stage: 'reading', reusedAnalysis: false });
+  let githubConnection: GitHubConnection | null;
   try {
-    validConnection = await getValidInstallationToken(githubConnection);
+    githubConnection = await getValidGithubConnection(resume.userId);
   } catch (error) {
     if (
       error instanceof AppError &&
@@ -189,10 +195,22 @@ async function analyzeAndStoreRepositories({
     throw error;
   }
 
+  if (!githubConnection) {
+    logger.warn(
+      { resumeId: resume.id, userId: resume.userId },
+      'GitHub connection is missing, marking resume as failed',
+    );
+    await markResumeFailed({
+      resumeId: resume.id,
+      failureReason: ErrorCode.GITHUB_CONNECTION_REQUIRED,
+    });
+    return null;
+  }
+
   const analysis = await analyzeGithubRepositories({
     clerkUserId: resume.userId,
     repoIds: resume.repositories.map((repo) => Number(repo.githubRepoId)),
-    accessToken: validConnection.installationAccessToken,
+    accessToken: githubConnection.installationAccessToken,
   });
   // allSettled lets both writes finish before a failure is rethrown, so
   // the job's retry never starts while one of them is still running.
@@ -202,18 +220,7 @@ async function analyzeAndStoreRepositories({
       status: 'FAILED',
       githubRepoIds: analysis.failedRepoIds.map(String),
     }),
-    storeAnalyses({
-      userId: resume.userId,
-      summaries: analysis.summaries,
-    }).then(() =>
-      updateResumeRepositoriesStatus({
-        resumeId: resume.id,
-        status: 'ANALYZED',
-        githubRepoIds: analysis.summaries.map((summary) =>
-          String(summary.repository.id),
-        ),
-      }),
-    ),
+    storeAndMarkAnalyzed({ resume, summaries: analysis.summaries }),
   ]);
   const rejected = writes.find(
     (write): write is PromiseRejectedResult => write.status === 'rejected',
@@ -240,10 +247,10 @@ async function loadStoredAnalysis(
 }
 
 /**
- * Runs one generation job: reuses the stored analysis when every ANALYZED
- * repository still has one, else analyzes the resume's repositories, then asks
- * Gemini and saves the content. GitHub access loss, failed analysis or a failed
- * Gemini call marks the resume `FAILED`; any other error is thrown for a retry.
+ * Runs one generation job: reuses the stored analysis if complete, else reads the
+ * repositories, then saves what Gemini writes. Marks the resume `FAILED` for a missing
+ * connection, a suspension seen at token refresh, no readable repository or a Gemini
+ * failure. Anything else, including refused GitHub access, is thrown for a retry.
  */
 export async function generateResume({
   resumeId,
@@ -261,8 +268,9 @@ export async function generateResume({
     );
     return;
   }
+  const storedAnalysis = await loadStoredAnalysis(resume);
   const analysis =
-    (await loadStoredAnalysis(resume)) ??
+    storedAnalysis ??
     (await analyzeAndStoreRepositories({ resume, reportStage }));
   if (!analysis) return;
 
@@ -278,7 +286,10 @@ export async function generateResume({
     return;
   }
 
-  await reportStage('writing');
+  await reportStage({
+    stage: 'writing',
+    reusedAnalysis: storedAnalysis !== null,
+  });
   let resumeContent: GeneratedResumeContent;
   try {
     resumeContent = await generateResumeContent({
@@ -323,18 +334,44 @@ function getFailureReason(error: unknown) {
   return ErrorCode.INTERNAL_ERROR;
 }
 
+// GitHub refuses a suspended app like any other lost access, so ask it. A failed
+// check must not stop the resume from being marked failed.
+async function getRefusedAccessReason(resumeId: string) {
+  try {
+    const resume = await getResumeByIdForWorker({ resumeId });
+    const connection = resume && (await getGithubConnection(resume.userId));
+    if (
+      connection &&
+      (await isInstallationSuspended(connection.installationId))
+    ) {
+      return ErrorCode.GITHUB_APP_SUSPENDED;
+    }
+  } catch (err) {
+    logger.warn(
+      { err, resumeId },
+      'Failed to check whether the GitHub app is suspended',
+    );
+  }
+  return ErrorCode.GITHUB_CONNECTION_REQUIRED;
+}
+
 /**
- * Marks the resume failed once its generation job has used all attempts. The
- * reason is the error's code for an `AppError` or a GitHub error, with
- * `SERVICE_UNAVAILABLE` for a database connection error or a GitHub outage or rate
- * limit, and `INTERNAL_ERROR` otherwise, so raw messages never reach the resume row.
+ * Marks the resume failed once its generation job has used all attempts. The reason
+ * is the error's code for an `AppError` or GitHub error (asking GitHub whether refused
+ * access means a suspended app), `SERVICE_UNAVAILABLE` for an outage, rate limit or
+ * database connection error, else `INTERNAL_ERROR`, never a raw message.
  */
 export async function failResumeGeneration({
   resumeId,
   error,
 }: FailResumeGenerationInput) {
+  const reason = getFailureReason(error);
+
   await markResumeFailed({
     resumeId,
-    failureReason: getFailureReason(error),
+    failureReason:
+      reason === ErrorCode.GITHUB_CONNECTION_REQUIRED
+        ? await getRefusedAccessReason(resumeId)
+        : reason,
   });
 }

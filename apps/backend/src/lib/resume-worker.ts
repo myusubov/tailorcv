@@ -1,4 +1,4 @@
-import { Worker } from 'bullmq';
+import { Worker, type Job } from 'bullmq';
 import { logger } from './logger';
 import type {
   ResumeGenerationJobData,
@@ -18,11 +18,12 @@ export const resumeGenerationWorker = new Worker<ResumeGenerationJobData>(
   async (job) =>
     generateResume({
       resumeId: job.data.resumeId,
-      reportStage: async (stage) => {
+      reportStage: async ({ stage, reusedAnalysis }) => {
         try {
           await job.updateProgress({
             status: 'GENERATING',
             stage,
+            reusedAnalysis,
           } satisfies ResumeStreamMessage);
         } catch (err) {
           logger.warn(
@@ -39,8 +40,14 @@ resumeGenerationWorker.on('error', (err) => {
   logger.error({ err }, 'Resume generation worker error');
 });
 
+// BullMQ does not wait for 'failed' listeners when closing, so shutdown waits on these.
+const pendingFailures = new Set<Promise<void>>();
+
 // BullMQ emits 'failed' after every attempt, so only the last one marks the resume.
-resumeGenerationWorker.on('failed', async (job, err) => {
+async function handleFailedJob(
+  job: Job<ResumeGenerationJobData> | undefined,
+  err: Error,
+) {
   if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
 
   const { resumeId } = job.data;
@@ -65,6 +72,7 @@ resumeGenerationWorker.on('failed', async (job, err) => {
     await job.updateProgress({
       status: 'FAILED',
       stage: null,
+      reusedAnalysis: null,
     } satisfies ResumeStreamMessage);
   } catch (progressError) {
     logger.warn(
@@ -72,11 +80,21 @@ resumeGenerationWorker.on('failed', async (job, err) => {
       'Failed to update progress after marking resume as failed',
     );
   }
+}
+
+resumeGenerationWorker.on('failed', (job, err) => {
+  const pending = handleFailedJob(job, err).finally(() =>
+    pendingFailures.delete(pending),
+  );
+  pendingFailures.add(pending);
 });
 
 const shutdown = async (signal: string) => {
   logger.info({ signal }, 'Closing resume generation worker');
   try {
+    // pause() waits for active jobs but keeps Redis open for their last progress message.
+    await resumeGenerationWorker.pause();
+    await Promise.allSettled(pendingFailures);
     await resumeGenerationWorker.close();
     process.exit(0);
   } catch (err) {

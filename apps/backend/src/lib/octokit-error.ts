@@ -43,7 +43,7 @@ const rateLimitMessage = (error: RequestError): string => {
 /**
  * Converts an Octokit `RequestError` into an `AppError` by what the failure means:
  * a rate limit, a rejected token or uninstalled app, a GitHub outage, or a request we built wrong.
- * A suspended app is detected in `getValidInstallationToken`.
+ * A suspended app is not told apart here.
  * GitHub's own status is kept in `details.githubStatus`.
  */
 export function mapOctokitErrorToAppError(error: RequestError): AppError {
@@ -65,9 +65,9 @@ export function mapOctokitErrorToAppError(error: RequestError): AppError {
     error.status === 404 &&
     /\/app\/installations\/\d+(\/access_tokens)?$/.test(error.request.url);
 
-  // A 401, or a 403 that is not a rate limit (checked above), means GitHub
-  // refuses this installation token: revoked, suspended or missing a
-  // permission. The user's fix ims the same for all of them, so they share a code.
+  // A 401, or a 403 that is not a rate limit (checked above), means GitHub refuses
+  // this installation token: revoked, suspended or missing a permission. Only the
+  // message text tells these apart, too fragile to match, so they share a code.
   if (error.status === 401 || error.status === 403 || isUninstalled) {
     return new AppError(
       'GitHub refused access for this installation',

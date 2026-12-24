@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   on: vi.fn(),
   off: vi.fn(),
   getResumeStatusForUser: vi.fn(),
-  getResumeGenerationStage: vi.fn(),
+  getResumeGenerationProgress: vi.fn(),
   loggerError: vi.fn(),
   loggerWarn: vi.fn(),
 }));
@@ -20,7 +20,7 @@ vi.mock('../services/resume.service', () => ({
   getResumeStatusForUser: mocks.getResumeStatusForUser,
 }));
 vi.mock('../services/resume-generation.service', () => ({
-  getResumeGenerationStage: mocks.getResumeGenerationStage,
+  getResumeGenerationProgress: mocks.getResumeGenerationProgress,
 }));
 vi.mock('../lib/resume-queue-events', () => ({
   resumeGenerationQueueEvents: { on: mocks.on, off: mocks.off },
@@ -60,7 +60,7 @@ describe('streamResumeController', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.getResumeIdForUser.mockResolvedValue({ id: 'resume-1' });
-    mocks.getResumeGenerationStage.mockResolvedValue(null);
+    mocks.getResumeGenerationProgress.mockResolvedValue(null);
   });
 
   describe("when the resume is not the user's", () => {
@@ -183,35 +183,39 @@ describe('streamResumeController', () => {
       const [statusRead] =
         mocks.getResumeStatusForUser.mock.invocationCallOrder;
       const [stageRead] =
-        mocks.getResumeGenerationStage.mock.invocationCallOrder;
+        mocks.getResumeGenerationProgress.mock.invocationCallOrder;
 
       expect(attached).toHaveLength(2);
       expect(Math.max(...attached)).toBeLessThan(
         Math.min(statusRead, stageRead),
       );
     });
-    it('sends the current status and stage', async () => {
+    it('sends the current status, stage and reusedAnalysis', async () => {
       const { req, res, next, write } = makeContext();
 
       mocks.getResumeStatusForUser.mockResolvedValue({ status: 'GENERATING' });
-      mocks.getResumeGenerationStage.mockResolvedValue('writing');
+      mocks.getResumeGenerationProgress.mockResolvedValue({
+        status: 'GENERATING',
+        stage: 'writing',
+        reusedAnalysis: true,
+      });
 
       await streamResumeController(req, res, next);
 
       expect(write).toHaveBeenCalledWith(
-        'data: {"status":"GENERATING","stage":"writing"}\n\n',
+        'data: {"status":"GENERATING","stage":"writing","reusedAnalysis":true}\n\n',
       );
     });
     it('sends a null stage when there is no stage yet', async () => {
       const { req, res, next, write } = makeContext();
 
       mocks.getResumeStatusForUser.mockResolvedValue({ status: 'GENERATING' });
-      mocks.getResumeGenerationStage.mockResolvedValue(null);
+      mocks.getResumeGenerationProgress.mockResolvedValue(null);
 
       await streamResumeController(req, res, next);
 
       expect(write).toHaveBeenCalledWith(
-        'data: {"status":"GENERATING","stage":null}\n\n',
+        'data: {"status":"GENERATING","stage":null,"reusedAnalysis":null}\n\n',
       );
     });
   });
@@ -250,7 +254,7 @@ describe('streamResumeController', () => {
       const error = new Error('redis down');
 
       mocks.getResumeStatusForUser.mockResolvedValue({ status: 'GENERATING' });
-      mocks.getResumeGenerationStage.mockRejectedValue(error);
+      mocks.getResumeGenerationProgress.mockRejectedValue(error);
 
       await streamResumeController(req, res, next);
 
@@ -263,19 +267,23 @@ describe('streamResumeController', () => {
       const { req, res, next, write } = makeContext();
 
       mocks.getResumeStatusForUser.mockResolvedValue({ status: 'GENERATING' });
-      mocks.getResumeGenerationStage.mockRejectedValue(new Error('redis down'));
+      mocks.getResumeGenerationProgress.mockRejectedValue(
+        new Error('redis down'),
+      );
 
       await streamResumeController(req, res, next);
 
       expect(write).toHaveBeenCalledWith(
-        'data: {"status":"GENERATING","stage":null}\n\n',
+        'data: {"status":"GENERATING","stage":null,"reusedAnalysis":null}\n\n',
       );
     });
     it('keeps the stream open', async () => {
       const { req, res, next, end } = makeContext();
 
       mocks.getResumeStatusForUser.mockResolvedValue({ status: 'GENERATING' });
-      mocks.getResumeGenerationStage.mockRejectedValue(new Error('redis down'));
+      mocks.getResumeGenerationProgress.mockRejectedValue(
+        new Error('redis down'),
+      );
 
       await streamResumeController(req, res, next);
 
@@ -297,7 +305,7 @@ describe('streamResumeController', () => {
       await onCompleted({ jobId: 'resume-1' });
 
       expect(write).toHaveBeenLastCalledWith(
-        'data: {"status":"READY","stage":null}\n\n',
+        'data: {"status":"READY","stage":null,"reusedAnalysis":null}\n\n',
       );
     });
     it('ignores it when it is for another resume', async () => {
@@ -356,7 +364,7 @@ describe('streamResumeController', () => {
 
       expect(write).toHaveBeenCalledTimes(1);
       expect(write).toHaveBeenCalledWith(
-        'data: {"status":"READY","stage":null}\n\n',
+        'data: {"status":"READY","stage":null,"reusedAnalysis":null}\n\n',
       );
     });
     it.todo('does not end the stream when the pending status read then fails');
@@ -406,7 +414,7 @@ describe('streamResumeController', () => {
 
       expect(write).toHaveBeenCalledTimes(1);
       expect(write).toHaveBeenCalledWith(
-        'data: {"status":"GENERATING","stage":null}\n\n',
+        'data: {"status":"GENERATING","stage":null,"reusedAnalysis":null}\n\n',
       );
     });
   });
@@ -423,7 +431,7 @@ describe('streamResumeController', () => {
 
       expect(write).toHaveBeenNthCalledWith(
         1,
-        'data: {"status":"GENERATING","stage":null}\n\n',
+        'data: {"status":"GENERATING","stage":null,"reusedAnalysis":null}\n\n',
       );
 
       const { onCompleted } = getListeners();
@@ -431,7 +439,7 @@ describe('streamResumeController', () => {
 
       expect(write).toHaveBeenNthCalledWith(
         2,
-        'data: {"status":"READY","stage":null}\n\n',
+        'data: {"status":"READY","stage":null,"reusedAnalysis":null}\n\n',
       );
     });
   });
