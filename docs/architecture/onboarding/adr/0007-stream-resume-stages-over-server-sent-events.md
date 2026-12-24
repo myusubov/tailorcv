@@ -26,6 +26,8 @@ Rules a change must keep:
 
 **Update, 2026-12-23:** every message now carries both `status` and `stage`, so the browser saves it without merging. Stage reports add status `GENERATING`, and final messages and a connect message without a stage send `stage: null`. This replaces the single-field message shapes above and under Consequences. The Next.js route and hook now exist.
 
+**Update, 2026-12-24:** messages also carry `reusedAnalysis`, and `getResumeGenerationStage` is now `getResumeGenerationProgress`. The browser saves only `GENERATING` messages; on a final one it refetches the resume, and it also refetches every 10 seconds while generating, so a missed message still ends in the result. The progress screen on `/resumes/{id}` consumes the stream.
+
 ## Considered Options
 
 | Option                                  | Tradeoff                                                                                                                                                                   |
@@ -50,5 +52,5 @@ Rules a change must keep:
 
 - `apps/backend/src/controllers/resume.controller.ts` (`streamResumeController`), `apps/backend/src/routes/resume.router.ts`
 - `apps/backend/src/utils/sse.ts`, `apps/backend/src/lib/resume-queue-events.ts`
-- `apps/backend/src/lib/resume-worker.ts`, `apps/backend/src/services/resume-generation.service.ts` (`getResumeGenerationStage`)
+- `apps/backend/src/lib/resume-worker.ts`, `apps/backend/src/services/resume-generation.service.ts` (`getResumeGenerationProgress`)
 - `apps/backend/src/controllers/resume.controller.test.ts`

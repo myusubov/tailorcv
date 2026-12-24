@@ -77,7 +77,12 @@ export type GetResumeOutput = {
   }[];
 };
 
+export type RetryResumeOutput = {
+  id: string;
+};
+
 export type ResumeProgress = {
   status: GetResumeOutput['status'];
   stage: 'reading' | 'writing' | null;
+  reusedAnalysis: boolean | null;
 };

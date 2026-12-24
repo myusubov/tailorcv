@@ -72,13 +72,13 @@ WRITE   component → lib/queries → lib/actions (Server Action) → Express
 PAGE    server component        →               lib/data    → Express
 ```
 
-| File                              | Job                                                          |
-| --------------------------------- | ------------------------------------------------------------ |
-| `lib/data/{entity}.ts`            | Server-only reads                                            |
-| `lib/actions/{entity}.actions.ts` | Writes, as Server Actions                                    |
-| `app/api/.../route.ts`            | Lets the browser reach a read                                |
-| `lib/queries/{entity}.queries.ts` | Every query and mutation of one entity                       |
-| `lib/query/query-client.ts`       | Rules for all of them: freshness, retry, errors, refetching  |
+| File                              | Job                                                         |
+| --------------------------------- | ----------------------------------------------------------- |
+| `lib/data/{entity}.ts`            | Server-only reads                                           |
+| `lib/actions/{entity}.actions.ts` | Writes, as Server Actions                                   |
+| `app/api/.../route.ts`            | Lets the browser reach a read                               |
+| `lib/queries/{entity}.queries.ts` | Every query and mutation of one entity                      |
+| `lib/query/query-client.ts`       | Rules for all of them: freshness, retry, errors, refetching |
 
 ---
 
@@ -238,6 +238,8 @@ showErrorToast(error);
 - All API responses follow: `{ success: boolean, data?, error?: { message, code, details }, meta: { timestamp, requestId } }`
 - `ErrorCode` enum lives in `packages/shared` -- use it everywhere
 - An `UNAUTHORIZED` error from any query or action is handled once in `lib/query/query-client.ts` (redirect to sign-in, no toast); do not handle it per call
+- A server page that cannot load its data renders the error itself instead of throwing, because in production `error.tsx` gets no status or error code from a server error. Example: `app/(resume)/resumes/[id]/page.tsx` with `ResumeLoadError`
+- A missing resource calls `notFound()`. `error.tsx` is for unexpected crashes, and a layout gate that cannot decide access still throws
 
 ---
 
@@ -307,19 +309,19 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 
 ## Key Utilities & Shared Functions
 
-| Utility                             | Location                                         | Purpose                                                        |
-| ----------------------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
-| `backendRequest`                    | `apps/frontend/lib/api/backend.ts`               | Server-only JSON request to the backend, returns `ApiResult`   |
-| `backendFetch`                      | `apps/frontend/lib/api/backend.ts`               | Same, but returns the raw response; for streams                |
-| `apiGet`                            | `apps/frontend/lib/api/browser.ts`               | Browser request to one of our own `/api` routes                |
-| `unwrap`, `ApiRequestError`         | `apps/frontend/lib/api/result.ts`                | Turns an `ApiResult` into data or a thrown error               |
-| `makeQueryClient`                   | `apps/frontend/lib/query/query-client.ts`        | Rules every query and mutation follows                         |
-| `successResponse`                   | `apps/backend/src/utils/response.ts`             | Standardized success response wrapper                          |
-| `AppError`                          | `apps/backend/src/utils/AppError.ts`             | Typed error class with ErrorCode                               |
-| `openSseStream`, `sendSseMessage`   | `apps/backend/src/utils/sse.ts`                  | Opens a server-sent event stream and writes one `data:` event  |
-| `showErrorToast`                    | `apps/frontend/lib/utils/error-toast.tsx`        | HeroUI toast for API errors                                    |
-| `deepMerge`                         | `packages/shared/src/utils/deepMerge.ts`         | Deep object merge                                              |
-| `makeRepo`                          | `apps/backend/src/test-utils/analyzed-repository.ts` | Builds an analyzed repository for backend tests            |
+| Utility                           | Location                                             | Purpose                                                       |
+| --------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| `backendRequest`                  | `apps/frontend/lib/api/backend.ts`                   | Server-only JSON request to the backend, returns `ApiResult`  |
+| `backendFetch`                    | `apps/frontend/lib/api/backend.ts`                   | Same, but returns the raw response; for streams               |
+| `apiGet`                          | `apps/frontend/lib/api/browser.ts`                   | Browser request to one of our own `/api` routes               |
+| `unwrap`, `ApiRequestError`       | `apps/frontend/lib/api/result.ts`                    | Turns an `ApiResult` into data or a thrown error              |
+| `makeQueryClient`                 | `apps/frontend/lib/query/query-client.ts`            | Rules every query and mutation follows                        |
+| `successResponse`                 | `apps/backend/src/utils/response.ts`                 | Standardized success response wrapper                         |
+| `AppError`                        | `apps/backend/src/utils/AppError.ts`                 | Typed error class with ErrorCode                              |
+| `openSseStream`, `sendSseMessage` | `apps/backend/src/utils/sse.ts`                      | Opens a server-sent event stream and writes one `data:` event |
+| `showErrorToast`                  | `apps/frontend/lib/utils/error-toast.tsx`            | HeroUI toast for API errors                                   |
+| `deepMerge`                       | `packages/shared/src/utils/deepMerge.ts`             | Deep object merge                                             |
+| `makeRepo`                        | `apps/backend/src/test-utils/analyzed-repository.ts` | Builds an analyzed repository for backend tests               |
 
 ## Cross-Project Workflows
 
@@ -340,22 +342,22 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 
 ## Naming Conventions
 
-| Thing                    | Convention                              | Example                         |
-| ------------------------ | --------------------------------------- | ------------------------------- |
-| Backend controllers      | `{verb}{Entity}Controller`              | `listBaseResumesController`     |
-| Backend services         | `{verb}{Entity}`                        | `createBaseResume`              |
-| Backend routes           | `{entity}Router`                        | `resumesRouter`                 |
-| Backend route files      | `{entity}.router.ts`                    | `resumes.router.ts`             |
-| Backend controller files | `{entity}.controller.ts`                | `resumes.controller.ts`         |
-| Backend service files    | `{entity}.service.ts`                   | `resumes.service.ts`            |
-| Backend type files       | `{entity}.ts` in `src/types/`           | `resumes.ts`                    |
-| Frontend query files     | `{entity}.queries.ts`                   | `github.queries.ts`             |
-| Frontend queries         | `{entity}Queries`, `{entity}Mutations`  | `githubQueries.repos()`         |
-| Frontend actions         | `{verb}{Entity}`                        | `analyzeGithubRepos`            |
-| Frontend action files    | `{entity}.actions.ts`                   | `github.actions.ts`             |
-| Frontend type files      | `{entity}.ts` in `lib/types/`           | `resumes.ts`                    |
-| Components               | PascalCase, feature-grouped             | `OnboardingForm`                |
-| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-resume-analysis.ts`        |
-| Feature flow hooks       | `use-{feature}-flow.ts`                 | `use-login-flow.ts`             |
-| Frontend colocated tests | `{name}.test.ts(x)` beside feature code | `use-login-flow.test.tsx`       |
-| API routes               | kebab-case paths                        | `/api/github/repos`             |
+| Thing                    | Convention                              | Example                     |
+| ------------------------ | --------------------------------------- | --------------------------- |
+| Backend controllers      | `{verb}{Entity}Controller`              | `listBaseResumesController` |
+| Backend services         | `{verb}{Entity}`                        | `createBaseResume`          |
+| Backend routes           | `{entity}Router`                        | `resumesRouter`             |
+| Backend route files      | `{entity}.router.ts`                    | `resumes.router.ts`         |
+| Backend controller files | `{entity}.controller.ts`                | `resumes.controller.ts`     |
+| Backend service files    | `{entity}.service.ts`                   | `resumes.service.ts`        |
+| Backend type files       | `{entity}.ts` in `src/types/`           | `resumes.ts`                |
+| Frontend query files     | `{entity}.queries.ts`                   | `github.queries.ts`         |
+| Frontend queries         | `{entity}Queries`, `{entity}Mutations`  | `githubQueries.repos()`     |
+| Frontend actions         | `{verb}{Entity}`                        | `analyzeGithubRepos`        |
+| Frontend action files    | `{entity}.actions.ts`                   | `github.actions.ts`         |
+| Frontend type files      | `{entity}.ts` in `lib/types/`           | `resumes.ts`                |
+| Components               | PascalCase, feature-grouped             | `OnboardingForm`            |
+| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-resume-analysis.ts`    |
+| Feature flow hooks       | `use-{feature}-flow.ts`                 | `use-login-flow.ts`         |
+| Frontend colocated tests | `{name}.test.ts(x)` beside feature code | `use-login-flow.test.tsx`   |
+| API routes               | kebab-case paths                        | `/api/github/repos`         |

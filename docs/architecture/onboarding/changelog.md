@@ -6,6 +6,39 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-24
+
+### Retry Button Matches the Server, and Shutdown Waits for Failed Jobs
+
+- **Problem:** The failed screen offered **Try again** for reasons the server refuses, and a worker restart during the suspension check could leave a resume `GENERATING`.
+- **Solution:**
+  1. **Retry list — `packages/shared/src/types/resume.ts`**: `RETRYABLE_FAILURE_REASONS` is read by `services/resume.service.ts` and `resume-failed.tsx`; any other unlisted reason shows "This resume can’t be retried."
+  2. **Shutdown — `apps/backend/src/lib/resume-worker.ts`**: the worker pauses, waits for unfinished failure handling, then closes.
+- **Outcome:** Lint, typecheck and tests passed. No test covers the shutdown wait, and it was not tried with a real restart. A crashed or force-killed worker can still leave a resume `GENERATING`.
+
+### Resume Page Shows Progress, Result and Failure
+
+- **Decision:** The server page hands the resume to a client view that picks a screen by status, and renders a failed load itself instead of throwing it to `error.tsx`, which gets no status or code from a server error in production.
+- **Problem:** The page printed the stored fields once per request, with no progress, no retry and one plain line for a failed load.
+- **Solution:**
+  1. **Page — `apps/frontend/app/(resume)/resumes/[id]/page.tsx`, `loading.tsx`, `not-found.tsx`**: a skeleton while loading, `notFound()` for a 404 and `ResumeLoadError` with **Try Again** for any other failure.
+  2. **Screens — `apps/frontend/app/components/resume/`**: progress, result and failure screens in a shared `ResumePageMain`.
+  3. **Live data — `lib/queries/resumes.queries.ts`, `lib/hooks/use-resume-stream.ts`, `app/api/resumes/[id]/route.ts`**: the resume query refetches every 10 seconds while generating, and the hook refetches it on the final status.
+  4. **Retry — `lib/actions/resumes.actions.ts`**: **Try again** calls the retry route and drops the old progress message.
+  5. **Stage reports — backend `lib/resume-worker.ts`, `controllers/resume.controller.ts`, `services/resume-generation.service.ts`**: messages carry `reusedAnalysis`; `getResumeGenerationStage` became `getResumeGenerationProgress`.
+  6. **API — `services/resume.service.ts`, `schemas/resume.schema.ts`**: the response leaves out `userId` and `idempotencyKey`, and a malformed id gives 404 like an unknown one.
+  7. **Tests — `controllers/resume.controller.test.ts`**: updated for the new message and function name.
+- **Outcome:** A user can follow generation, read the result and retry a failure. The load-error screen was seen with a forced error; the full progress flow was not tested. Lint, typecheck and tests passed. `GITHUB_CONNECTION_REQUIRED` still has no reconnect link, and **Choose other repositories** redirects users who finished onboarding.
+
+### Suspended App Found After a Refused Request
+
+- **Decision:** When a job's last failure is refused access, ask GitHub whether the installation is suspended instead of matching the error message; see the update in [ADR 0005](adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md).
+- **Problem:** An app suspended while the stored token was still fresh failed as `GITHUB_CONNECTION_REQUIRED`, so the user was told to reconnect.
+- **Solution:**
+  1. **Failure — `apps/backend/src/services/resume-generation.service.ts`**: `failResumeGeneration` stores `GITHUB_APP_SUSPENDED` when GitHub says so; a check that fails keeps the old reason.
+  2. **Token — `apps/backend/src/services/github.service.ts`, `middleware/github-auth.ts`**: `isInstallationSuspended` is shared, and `getValidGithubConnection` replaces `getValidInstallationToken`.
+- **Outcome:** Checked by hand with a suspended app before the later refactor. The fakes in `resume-generation.service.test.ts` were updated, and lint, typecheck and tests passed. No test covers the new suspension check.
+
 ## 2026-12-23
 
 ### Every Stream Message Carries Status and Stage

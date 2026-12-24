@@ -1,4 +1,4 @@
-import { ErrorCode } from 'shared';
+import { RETRYABLE_FAILURE_REASONS } from 'shared';
 import { Prisma } from '../../prisma/generated/client/client.js';
 import { prisma } from '../lib';
 
@@ -225,6 +225,7 @@ export async function getResumeForUser({
 }: GetResumeForUserInput) {
   return prisma.resume.findFirst({
     where: { id: resumeId, userId },
+    omit: { idempotencyKey: true, userId: true },
     include: {
       skillGroups: { orderBy: { position: 'asc' } },
       projects: { orderBy: { position: 'asc' } },
@@ -285,13 +286,6 @@ export async function updateResumeRepositoriesStatus({
     },
   });
 }
-
-const RETRYABLE_FAILURE_REASONS = [
-  ErrorCode.SERVICE_UNAVAILABLE,
-  ErrorCode.GITHUB_REPO_ANALYSIS_FAILED,
-  ErrorCode.GITHUB_APP_SUSPENDED,
-  ErrorCode.INTERNAL_ERROR,
-];
 
 /**
  * Moves the user's resume from `FAILED` back to `GENERATING` and clears its

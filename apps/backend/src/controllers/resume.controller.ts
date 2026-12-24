@@ -11,7 +11,7 @@ import {
   getResumeStatusForUser,
 } from '../services/resume.service';
 import {
-  getResumeGenerationStage,
+  getResumeGenerationProgress,
   retryResumeGeneration,
 } from '../services/resume-generation.service';
 import { logger } from '../lib/logger';
@@ -104,6 +104,7 @@ export const streamResumeController = async (
         const message = {
           status: resumeStatus?.status,
           stage: null,
+          reusedAnalysis: null,
         } satisfies ResumeStreamMessage;
         sendSseMessage({ res, message });
         finished = true;
@@ -125,9 +126,9 @@ export const streamResumeController = async (
       resumeGenerationQueueEvents.off('completed', onCompleted);
     });
 
-    const [resumeStatus, resumeStage] = await Promise.allSettled([
+    const [resumeStatus, resumeProgress] = await Promise.allSettled([
       getResumeStatusForUser(input),
-      getResumeGenerationStage(input),
+      getResumeGenerationProgress(input),
     ]);
 
     // onCompleted or onProgress may have sent newer data while these reads were
@@ -143,16 +144,19 @@ export const streamResumeController = async (
       return;
     }
 
-    if (resumeStage.status === 'rejected') {
+    if (resumeProgress.status === 'rejected') {
       logger.warn(
-        { err: resumeStage.reason, resumeId: resume.id },
+        { err: resumeProgress.reason, resumeId: resume.id },
         'Failed to read resume stage for stream',
       );
     }
 
+    const progress =
+      resumeProgress.status === 'fulfilled' ? resumeProgress.value : null;
     const message = {
       status: resumeStatus.value?.status,
-      stage: resumeStage.status === 'rejected' ? null : resumeStage.value,
+      stage: progress?.stage ?? null,
+      reusedAnalysis: progress?.reusedAnalysis ?? null,
     } satisfies ResumeStreamMessage;
     sendSseMessage({ res, message });
   } catch (err) {

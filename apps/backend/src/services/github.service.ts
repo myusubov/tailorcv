@@ -219,15 +219,28 @@ export async function createInstallationAccessToken(
   return data;
 }
 
+/** Asks GitHub whether the installation is suspended. Rejects if GitHub cannot say. */
+export async function isInstallationSuspended(installationId: string) {
+  const { data } = await createOctokit(
+    signGithubAppJwt(),
+  ).rest.apps.getInstallation({
+    installation_id: Number(installationId),
+  });
+
+  return Boolean(data.suspended_at);
+}
+
 /**
- * Returns the connection with an installation token valid for more than five minutes,
- * refreshing and persisting a new token when needed.
+ * Returns the user's GitHub connection with a token valid for more than five
+ * minutes, refreshing and saving it when needed, or `null` without a connection.
  * Throws `GITHUB_APP_SUSPENDED` when a refresh finds the installation suspended.
  */
-export async function getValidInstallationToken(
-  githubConnection: GitHubConnection,
-): Promise<GitHubConnection> {
-  const now = new Date();
+export async function getValidGithubConnection(
+  userId: string,
+): Promise<GitHubConnection | null> {
+  const githubConnection = await getGithubConnection(userId);
+  if (!githubConnection) return null;
+
   const tokenExpiresAt = new Date(
     githubConnection.installationAccessTokenExpiresAt,
   );
@@ -243,16 +256,10 @@ export async function getValidInstallationToken(
   // 5 minute buffer to account for clock skew and network latency
   const refreshBufferMs = 5 * 60 * 1000;
   const shouldRefresh =
-    tokenExpiresAt.getTime() - now.getTime() <= refreshBufferMs;
+    tokenExpiresAt.getTime() - Date.now() <= refreshBufferMs;
 
   if (shouldRefresh) {
-    const { data: installation } = await createOctokit(
-      signGithubAppJwt(),
-    ).rest.apps.getInstallation({
-      installation_id: Number(githubConnection.installationId),
-    });
-
-    if (installation.suspended_at) {
+    if (await isInstallationSuspended(githubConnection.installationId)) {
       throw new AppError(
         'The GitHub app installation is suspended',
         ErrorCode.GITHUB_APP_SUSPENDED,
@@ -267,7 +274,7 @@ export async function getValidInstallationToken(
     githubConnection.installationAccessTokenExpiresAt = new Date(expires_at);
 
     await prisma.gitHubConnection.update({
-      where: { userId: githubConnection.userId },
+      where: { userId },
       data: {
         installationAccessToken: githubConnection.installationAccessToken,
         installationAccessTokenExpiresAt:

@@ -22,7 +22,7 @@ export type RemoveResumeGenerationJobInput = {
   resumeId: string;
 };
 
-export type GetResumeGenerationStageInput = {
+export type GetResumeGenerationProgressInput = {
   resumeId: string;
 };
 
@@ -32,15 +32,25 @@ export type ResumeGenerationJobData = {
 
 export type ResumeStage = 'reading' | 'writing';
 
-/** One message of the resume stream. `status` is missing only if the row is gone. */
+export type ResumeStageReport = {
+  stage: ResumeStage;
+  /** True when this run used the stored analysis instead of reading GitHub. */
+  reusedAnalysis: boolean;
+};
+
+/**
+ * One message of the resume stream. `status` is missing only if the row is gone.
+ * `stage` and `reusedAnalysis` are `null` together, when there is no stage.
+ */
 export type ResumeStreamMessage = {
   status: ResumeStatus | undefined;
   stage: ResumeStage | null;
+  reusedAnalysis: boolean | null;
 };
 
 export type GenerateResumeInput = {
   resumeId: string;
-  reportStage: (stage: ResumeStage) => Promise<void>;
+  reportStage: (report: ResumeStageReport) => Promise<void>;
 };
 
 export type MarkResumeFailedInput = {

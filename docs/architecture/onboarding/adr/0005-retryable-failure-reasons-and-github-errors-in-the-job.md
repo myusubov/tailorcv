@@ -28,14 +28,16 @@ A `GITHUB_REPO_ANALYSIS_FAILED` retry needs no job change: nothing was stored wh
 
 A failed repository carries no reason of its own. The analysis cannot tell most causes apart (a repository missing from the installation has no name, and a 404 covers both lost access and a missing default branch), so `failedRepoNames` stays a list of names.
 
+**Update, 2026-12-24:** `getValidInstallationToken` is now `getValidGithubConnection`, and its check still saves no token. When a job's last failure is `GITHUB_CONNECTION_REQUIRED`, `failResumeGeneration` now asks GitHub whether the installation is suspended and stores `GITHUB_APP_SUSPENDED` if it is. Matching GitHub's message text was rejected as fragile. If the check fails, or the app was unsuspended in between, the reason stays `GITHUB_CONNECTION_REQUIRED`, which cannot be retried. This replaces the accepted risk under Consequences about an app suspended within a token's life. The failed screen now has a retry button.
+
 ## Considered Options
 
-| Option | Tradeoff |
-| ------ | -------- |
-| One list of retryable reasons (chosen) | One place to read and extend; costs a test expectation that is updated by hand with the list. |
-| A second `OR` condition in the reset query | No list, but the rule spreads across the query and is harder to read. |
-| Store `GITHUB_API_ERROR` and `RATE_LIMIT_EXCEEDED` as their own reasons | More precise, but each needs a story and a retry, for the same user action as `SERVICE_UNAVAILABLE`. |
-| A reason per failed repository | Would need a structured field in place of `failedRepoNames`, for causes the analysis mostly cannot distinguish. |
+| Option                                                                  | Tradeoff                                                                                                        |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| One list of retryable reasons (chosen)                                  | One place to read and extend; costs a test expectation that is updated by hand with the list.                   |
+| A second `OR` condition in the reset query                              | No list, but the rule spreads across the query and is harder to read.                                           |
+| Store `GITHUB_API_ERROR` and `RATE_LIMIT_EXCEEDED` as their own reasons | More precise, but each needs a story and a retry, for the same user action as `SERVICE_UNAVAILABLE`.            |
+| A reason per failed repository                                          | Would need a structured field in place of `failedRepoNames`, for causes the analysis mostly cannot distinguish. |
 
 ## Consequences
 

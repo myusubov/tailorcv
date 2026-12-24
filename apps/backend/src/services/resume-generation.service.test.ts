@@ -17,7 +17,8 @@ const mocks = vi.hoisted(() => ({
   markResumeFailed: vi.fn(),
   saveResumeContent: vi.fn(),
   getGithubConnection: vi.fn(),
-  getValidInstallationToken: vi.fn(),
+  getValidGithubConnection: vi.fn(),
+  isInstallationSuspended: vi.fn(),
   analyzeGithubRepositories: vi.fn(),
   storeAnalyses: vi.fn(),
   generateResumeContent: vi.fn(),
@@ -31,7 +32,8 @@ vi.mock('../lib/resume-queue', () => ({
 }));
 vi.mock('./github.service', () => ({
   getGithubConnection: mocks.getGithubConnection,
-  getValidInstallationToken: mocks.getValidInstallationToken,
+  getValidGithubConnection: mocks.getValidGithubConnection,
+  isInstallationSuspended: mocks.isInstallationSuspended,
 }));
 vi.mock('./resume.service', () => ({
   getResumeByIdForWorker: mocks.getResumeByIdForWorker,
@@ -135,8 +137,7 @@ describe('generateResume', () => {
       userId: 'user-1',
       repositories: [makeRepository(101), makeRepository(202)],
     });
-    mocks.getGithubConnection.mockResolvedValue({ id: 'connection-1' });
-    mocks.getValidInstallationToken.mockResolvedValue({
+    mocks.getValidGithubConnection.mockResolvedValue({
       installationAccessToken: 'token-1',
     });
     mocks.analyzeGithubRepositories.mockResolvedValue({
@@ -160,7 +161,7 @@ describe('generateResume', () => {
         generateResume({ resumeId: 'resume-1', reportStage }),
       ).resolves.toBeUndefined();
 
-      expect(mocks.getGithubConnection).not.toHaveBeenCalled();
+      expect(mocks.getValidGithubConnection).not.toHaveBeenCalled();
       expect(mocks.markResumeFailed).not.toHaveBeenCalled();
     });
 
@@ -188,7 +189,7 @@ describe('generateResume', () => {
 
   describe('when GitHub access is lost after Analyze', () => {
     it('marks the resume FAILED with GITHUB_CONNECTION_REQUIRED when there is no connection', async () => {
-      mocks.getGithubConnection.mockResolvedValue(null);
+      mocks.getValidGithubConnection.mockResolvedValue(null);
 
       await expect(
         generateResume({ resumeId: 'resume-1', reportStage }),
@@ -203,7 +204,7 @@ describe('generateResume', () => {
     });
 
     it('marks the resume FAILED with GITHUB_APP_SUSPENDED when the app is suspended', async () => {
-      mocks.getValidInstallationToken.mockRejectedValue(
+      mocks.getValidGithubConnection.mockRejectedValue(
         new AppError('Suspended', ErrorCode.GITHUB_APP_SUSPENDED, 403),
       );
 
@@ -224,7 +225,7 @@ describe('generateResume', () => {
         ErrorCode.SERVICE_UNAVAILABLE,
         503,
       );
-      mocks.getValidInstallationToken.mockRejectedValue(error);
+      mocks.getValidGithubConnection.mockRejectedValue(error);
 
       await expect(
         generateResume({ resumeId: 'resume-1', reportStage }),
@@ -235,7 +236,7 @@ describe('generateResume', () => {
 
     it('rethrows an unexpected error from the token refresh so the job is retried', async () => {
       const error = new Error('socket hang up');
-      mocks.getValidInstallationToken.mockRejectedValue(error);
+      mocks.getValidGithubConnection.mockRejectedValue(error);
 
       await expect(
         generateResume({ resumeId: 'resume-1', reportStage }),
@@ -486,12 +487,11 @@ describe('generateResume', () => {
     it('does not check the GitHub connection or refresh the token', async () => {
       await generateResume({ resumeId: 'resume-1', reportStage });
 
-      expect(mocks.getGithubConnection).not.toHaveBeenCalled();
-      expect(mocks.getValidInstallationToken).not.toHaveBeenCalled();
+      expect(mocks.getValidGithubConnection).not.toHaveBeenCalled();
     });
 
     it('still generates the resume when the GitHub connection is gone', async () => {
-      mocks.getGithubConnection.mockResolvedValue(null);
+      mocks.getValidGithubConnection.mockResolvedValue(null);
 
       await generateResume({ resumeId: 'resume-1', reportStage });
 
@@ -501,7 +501,7 @@ describe('generateResume', () => {
 
     it('checks the GitHub connection when it has to analyze again', async () => {
       mocks.getStoredAnalyses.mockResolvedValue([summaries[0]]);
-      mocks.getGithubConnection.mockResolvedValue(null);
+      mocks.getValidGithubConnection.mockResolvedValue(null);
 
       await generateResume({ resumeId: 'resume-1', reportStage });
 
