@@ -7,19 +7,18 @@ import { LANDING_LINKS } from './landing-content';
 import { LandingLogo } from './landing-logo';
 import { LANDING_CONTAINER } from './landing-styles';
 
-const FOOTER_LINK =
-  'rounded-sm text-landing-ink transition-colors hover:text-landing-action';
+const FOOTER_LINK = 'rounded-sm transition-colors hover:text-landing-tape';
 
 /** Renders the landing footer: account links, the source code link and the author credit. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-landing-rule">
+    <footer className="landing-on-mat bg-landing-mat-deep text-landing-chalk">
       <div
         className={`${LANDING_CONTAINER} flex flex-col gap-10 py-12 md:flex-row md:items-start md:justify-between`}
       >
         <div className="max-w-[22rem]">
           <LandingLogo />
-          <p className="mt-4 text-[0.9375rem] leading-relaxed text-landing-ink-muted">
+          <p className="text-landing-chalk-muted mt-4 text-[0.9375rem] leading-relaxed">
             Resumes written from your GitHub repositories, fitted to each job.
           </p>
         </div>
@@ -49,15 +48,15 @@ export function SiteFooter() {
         </nav>
       </div>
 
-      <div className="border-t border-landing-rule">
+      <div className="border-t border-white/12">
         <div
-          className={`${LANDING_CONTAINER} flex flex-col gap-2 py-6 text-sm text-landing-ink-muted sm:flex-row sm:justify-between`}
+          className={`${LANDING_CONTAINER} text-landing-chalk-muted flex flex-col gap-2 py-6 text-sm sm:flex-row sm:justify-between`}
         >
           <p>
             A personal project by{' '}
             <a
               href={LANDING_LINKS.author}
-              className="rounded-sm font-semibold text-landing-ink underline decoration-landing-ink/30 underline-offset-4 transition-colors hover:decoration-landing-ink"
+              className="text-landing-chalk rounded-sm font-semibold underline decoration-current/35 underline-offset-4 transition-colors hover:decoration-current"
             >
               Murad Yusubov
             </a>

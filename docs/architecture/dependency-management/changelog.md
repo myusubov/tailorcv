@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-23
+
+### Three.js for the Landing Page Scenes
+
+- **Decision:** Declare Three.js in the frontend workspace, which is the only workspace that imports it.
+- **Problem:** The redesigned landing page has two 3D scenes, and no declared package draws them (see the [UI changelog](../ui/changelog.md)).
+- **Solution:**
+  1. **Frontend ownership — `apps/frontend/package.json`**: Adds `three` `^0.187.0` to `dependencies` and `@types/three` `^0.187.0` to `devDependencies`.
+  2. **Reproducible resolution — `package-lock.json`**: Records both packages and the development-only dependencies of `@types/three`.
+- **Outcome:** Landing source imports Three.js from a workspace that declares it. The scenes load it with a dynamic `import()`, so it stays out of the initial bundle. No install audit or `npm ls` result is recorded.
+
 ## 2026-12-09
 
 ### Remove the Unused SSE Client Dependency

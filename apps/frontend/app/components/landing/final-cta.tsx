@@ -1,45 +1,90 @@
+'use client';
+
+import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
-import { ROUTES } from '@/lib/config/constants';
+import { LOGOS, ROUTES } from '@/lib/config/constants';
 
+import { MOTION_OK } from './gsap';
 import {
-  LANDING_BODY,
-  LANDING_BUTTON,
+  LANDING_BUTTON_INK,
   LANDING_CONTAINER,
   LANDING_TEXT_LINK,
 } from './landing-styles';
+import type { JacketScene } from './three/jacket-scene';
 
-// The two halves of the TailorCV jacket mark, from public/brand/tailorcv-mark-primary.svg.
-const MARK_PATHS = [
-  'M346 282H439L603 378V483H418V557L552 616V972L374 865C367 861 363 854 363 846V606L317 566C309 559 304 549 304 539V327C304 302 323 282 346 282Z',
-  'M908 282H787L632 378V483H816V557L684 616V972L879 865C886 861 890 854 890 846V606L936 566C944 559 949 549 949 539V327C949 302 931 282 908 282Z',
-];
-
-/** Renders the closing call to action, with the logo drawn as an uncut pattern piece. */
+/** Renders the closing call to action beside the logo as a sewn jacket that can be spun. */
 export function FinalCta() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isFlat, setIsFlat] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let scene: JacketScene | null = null;
+    let isCancelled = false;
+
+    // Loads a screen early; the halves come together once most of the jacket is visible.
+    const loader = new IntersectionObserver(
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) return;
+        loader.disconnect();
+        void import('./three/jacket-scene')
+          .then(({ createJacketScene }) => {
+            if (isCancelled) return;
+            scene = createJacketScene({
+              canvas,
+              isStill: !window.matchMedia(MOTION_OK).matches,
+            });
+            if (scene) joiner.observe(canvas);
+            else setIsFlat(true);
+          })
+          .catch(() => setIsFlat(true));
+      },
+      { rootMargin: '100% 0px' },
+    );
+    const joiner = new IntersectionObserver(
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) return;
+        joiner.disconnect();
+        scene?.join();
+      },
+      { threshold: 0.55 },
+    );
+    loader.observe(canvas);
+
+    return () => {
+      isCancelled = true;
+      loader.disconnect();
+      joiner.disconnect();
+      scene?.dispose();
+    };
+  }, []);
+
   return (
     <section
       aria-labelledby="cta-title"
-      className="landing-grid-paper border-t border-landing-rule"
+      className="bg-landing-tape text-landing-ink overflow-hidden"
     >
       <div
-        className={`${LANDING_CONTAINER} grid gap-12 py-24 lg:grid-cols-12 lg:items-center lg:py-32`}
+        className={`${LANDING_CONTAINER} grid lg:min-h-[46rem] lg:grid-cols-12 lg:items-center`}
       >
-        <div className="lg:col-span-7">
+        <div className="relative z-10 pt-24 lg:col-span-6 lg:py-32">
           <h2
             id="cta-title"
-            className="landing-display text-[clamp(2.25rem,5vw,4rem)] leading-[1] text-landing-ink"
+            className="landing-display text-[clamp(3rem,7.4vw,6.5rem)] leading-[0.88] text-balance"
           >
             Your repositories are the first draft.
           </h2>
-          <p className={`${LANDING_BODY} mt-6 max-w-[34rem]`}>
-            Free, with no plans to choose from. Connect GitHub, pick up to three
-            repositories and get your first resume.
+          <p className="mt-7 max-w-[28rem] text-[1.1875rem] leading-[1.45]">
+            Connect GitHub, pick up to three repositories and get your first
+            resume. It’s free, with no plans to choose from.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               href={ROUTES.REGISTER}
-              className={`${LANDING_BUTTON} inline-flex h-12 px-6 text-base`}
+              className={`${LANDING_BUTTON_INK} inline-flex h-13 px-7 text-[1.0625rem]`}
             >
               Create your resume
             </Link>
@@ -49,24 +94,22 @@ export function FinalCta() {
           </div>
         </div>
 
-        <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
-          <svg
-            aria-hidden="true"
-            viewBox="242 242 770 770"
-            className="size-72 text-landing-ink-muted"
-          >
-            {MARK_PATHS.map((path) => (
-              <path
-                key={path}
-                d={path}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeDasharray="7 6"
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </svg>
+        <div className="relative h-[26rem] sm:h-[34rem] lg:col-span-6 lg:h-full lg:min-h-[46rem]">
+          {isFlat ? (
+            <Image
+              src={LOGOS.TAILORCV_PRIMARY}
+              alt=""
+              fill
+              unoptimized
+              className="object-contain p-16"
+            />
+          ) : (
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="absolute -inset-x-8 inset-y-0 h-full w-[calc(100%+4rem)] cursor-grab touch-pan-y touch-pinch-zoom mask-x-from-88% mask-x-to-100% active:cursor-grabbing lg:-inset-x-24 lg:w-[calc(100%+12rem)]"
+            />
+          )}
         </div>
       </div>
     </section>
