@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 220" fill="none">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .thread { transform-origin: 134px 128px; animation: reach 2.2s ease-in-out infinite alternate; }
+  .gap { animation: gap 2.2s ease-in-out infinite alternate; }
+}
+@keyframes reach { from { transform: rotate(4deg); } to { transform: rotate(-4deg); } }
+@keyframes gap { from { opacity: .35; } to { opacity: 1; } }
+</style>
+<path d="M0 0H376V220H0Z" fill="#fbeaf3"/>
+
+<rect x="226" y="30" width="122" height="172" rx="4" fill="#e3cbd9"/>
+<rect x="226" y="24" width="122" height="172" rx="4" fill="#fff"/>
+<rect x="240" y="40" width="50" height="8" rx="4" fill="#762366"/>
+<g stroke="#d888b8" stroke-width="2" stroke-dasharray="5 4">
+<rect x="240" y="62" width="94" height="34" rx="6"/>
+<rect x="240" y="104" width="94" height="34" rx="6"/>
+<rect x="240" y="146" width="94" height="34" rx="6"/>
+</g>
+<g fill="#e3cbd9">
+<circle cx="255" cy="79" r="6"/><rect x="268" y="72" width="44" height="5" rx="2.500"/><rect x="268" y="82" width="28" height="5" rx="2.500"/>
+<circle cx="255" cy="121" r="6"/><rect x="268" y="114" width="36" height="5" rx="2.500"/><rect x="268" y="124" width="48" height="5" rx="2.500"/>
+<circle cx="255" cy="163" r="6"/><rect x="268" y="156" width="48" height="5" rx="2.500"/><rect x="268" y="166" width="24" height="5" rx="2.500"/>
+</g>
+
+<ellipse cx="88" cy="196" rx="62" ry="8" fill="#d888b8" opacity=".35"/>
+<g class="thread">
+<path d="M130 128C152 150 160 152 164 130C167 110 176 100 194 100" stroke="#d9481f" stroke-width="4" stroke-linecap="round"/>
+</g>
+<path class="gap" d="M205 96L219 90" stroke="#d9481f" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>
+
+<path d="M44 52H132V174H44Z" fill="#d9481f"/>
+<path d="M44 66L132 58M44 80L132 72M44 94L132 86M44 108L132 100M44 122L132 114M44 136L132 128M44 150L132 142M44 164L132 156" stroke="#2b1026" stroke-width="2" opacity=".28"/>
+<rect x="32" y="32" width="112" height="22" rx="8" fill="#762366"/>
+<rect x="32" y="172" width="112" height="22" rx="8" fill="#762366"/>
+<circle cx="88" cy="113" r="33" fill="#fff"/>
+<path transform="translate(60.400 85.400) scale(2.300)" d="M12 2A10 10 0 0 0 2 12c0 4.420 2.870 8.170 6.840 9.500c.5.080.660-.230.660-.5v-1.690c-2.770.6-3.360-1.340-3.360-1.340c-.460-1.160-1.110-1.470-1.110-1.470c-.910-.620.070-.6.070-.6c1 .070 1.530 1.030 1.530 1.030c.870 1.520 2.340 1.070 2.910.830c.090-.650.350-1.090.630-1.340c-2.220-.250-4.550-1.110-4.550-4.920c0-1.110.380-2 1.030-2.710c-.1-.250-.450-1.290.1-2.640c0 0 .840-.270 2.750 1.020c.790-.220 1.650-.330 2.500-.330s1.710.110 2.500.330c1.910-1.290 2.750-1.020 2.750-1.020c.550 1.350.2 2.390.1 2.640c.650.710 1.030 1.600 1.030 2.710c0 3.820-2.340 4.660-4.570 4.910c.360.310.690.920.690 1.850V21c0 .270.160.590.670.5C19.140 20.160 22 16.420 22 12A10 10 0 0 0 12 2" fill="#2b1026"/>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 220" fill="none">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .tag { transform-origin: 232px 46px; animation: sway 2.4s ease-in-out infinite alternate; }
+}
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+</style>
+<path d="M0 0H376V220H0Z" fill="#fbeaf3"/>
+
+<ellipse cx="168" cy="200" rx="72" ry="8" fill="#d888b8" opacity=".35"/>
+<path d="M124 176C96 170 92 196 66 198C50 199 42 192 32 196" stroke="#d9481f" stroke-width="4" stroke-linecap="round"/>
+<path d="M122 52H214V178H122Z" fill="#d9481f"/>
+<path d="M122 66L214 58M122 80L214 72M122 94L214 86M122 108L214 100M122 122L214 114M122 136L214 128M122 150L214 142M122 164L214 156" stroke="#2b1026" stroke-width="2" opacity=".28"/>
+<rect x="108" y="30" width="120" height="24" rx="8" fill="#762366"/>
+<rect x="108" y="176" width="120" height="24" rx="8" fill="#762366"/>
+<circle cx="168" cy="115" r="34" fill="#fff"/>
+<path transform="translate(139.200 86.200) scale(2.400)" d="M12 2A10 10 0 0 0 2 12c0 4.420 2.870 8.170 6.840 9.500c.5.080.660-.230.660-.5v-1.690c-2.770.6-3.360-1.340-3.360-1.340c-.460-1.160-1.110-1.470-1.110-1.470c-.910-.620.070-.6.070-.6c1 .070 1.530 1.030 1.530 1.030c.870 1.520 2.340 1.070 2.910.830c.090-.650.350-1.090.630-1.340c-2.220-.250-4.550-1.110-4.550-4.920c0-1.110.380-2 1.030-2.710c-.1-.250-.450-1.290.1-2.640c0 0 .840-.270 2.750 1.020c.790-.220 1.650-.330 2.500-.330s1.710.110 2.500.330c1.910-1.290 2.750-1.020 2.750-1.020c.550 1.350.2 2.390.1 2.640c.650.710 1.030 1.600 1.030 2.710c0 3.820-2.340 4.660-4.570 4.910c.360.310.690.920.690 1.850V21c0 .270.160.590.670.5C19.140 20.160 22 16.420 22 12A10 10 0 0 0 12 2" fill="#2b1026"/>
+
+<g class="tag">
+<path d="M222 42C240 44 262 54 272 72" stroke="#2b1026" stroke-width="2.600" stroke-linecap="round"/>
+<path d="M272 60L306 84V154Q306 162 298 162H246Q238 162 238 154V84Z" fill="#e3cbd9" transform="translate(0 5)"/>
+<path d="M272 60L306 84V154Q306 162 298 162H246Q238 162 238 154V84Z" fill="#fff"/>
+<circle cx="272" cy="76" r="4.500" fill="#2b1026"/>
+<rect x="255" y="98" width="12" height="42" rx="4" fill="#762366"/>
+<rect x="277" y="98" width="12" height="42" rx="4" fill="#762366"/>
+</g>
+</svg>

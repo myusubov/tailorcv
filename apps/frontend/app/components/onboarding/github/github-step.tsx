@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { toast } from '@heroui/react';
+import { buttonVariants, toast } from '@heroui/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ApiRequestError } from '@/lib/api/result';
 import { githubMutations, githubQueries } from '@/lib/queries/github.queries';
@@ -14,6 +14,7 @@ import { ErrorState } from '@/app/components/ui/error-state';
 import { ErrorCode, type GitHubRepo } from 'shared';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/lib/config';
+import { GITHUB_APP_SETTINGS_URL } from '@/lib/constants/github';
 
 /**
  * Coordinates GitHub connection, repository loading, and resume creation for onboarding.
@@ -53,6 +54,7 @@ export function GitHubStep() {
   const {
     data: githubRepos,
     isLoading: isLoadingRepos,
+    isFetching: isFetchingRepos,
     error: reposError,
     refetch: refetchRepos,
   } = useQuery({
@@ -143,8 +145,9 @@ export function GitHubStep() {
     message: string;
   }) => (
     <ErrorState
-      error={error}
+      image="/images/errors/broken-link.svg"
       title="Reconnect your GitHub account"
+      error={error}
       onRetry={handleConnect}
       retryLabel="Reconnect GitHub"
     />
@@ -168,9 +171,21 @@ export function GitHubStep() {
       if (reposError.code === ErrorCode.GITHUB_APP_SUSPENDED) {
         return (
           <ErrorState
-            error={reposError}
+            image="/images/errors/paused-spool.svg"
             title="GitHub app is suspended"
+            description="The TailorCV GitHub app is suspended on your account. Unsuspend it in your GitHub settings, then try again."
+            action={
+              <a
+                href={GITHUB_APP_SETTINGS_URL}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({ size: 'lg', variant: 'outline' })}
+              >
+                Open GitHub settings
+              </a>
+            }
             onRetry={() => refetchRepos()}
+            isRetrying={isFetchingRepos}
           />
         );
       }
@@ -181,9 +196,11 @@ export function GitHubStep() {
 
       return (
         <ErrorState
+          image="/images/errors/unreached-repos.svg"
+          title="We couldn’t load your repositories"
           error={reposError}
-          title="Failed to fetch repositories"
           onRetry={() => refetchRepos()}
+          isRetrying={isFetchingRepos}
         />
       );
     }
