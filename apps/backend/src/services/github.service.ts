@@ -334,7 +334,7 @@ export async function saveGitHubConnection(input: SaveGitHubConnectionInput) {
 }
 
 /**
- * Returns the first 100 repositories the installation can access.
+ * Returns the first 100 repositories the installation can access, most recently pushed first.
  * Pagination is deferred, so repositories beyond the first page are not listed.
  */
 export async function fetchGithubRepos(accessToken: string) {
@@ -344,7 +344,10 @@ export async function fetchGithubRepos(accessToken: string) {
     per_page: 100,
   });
 
-  return data.repositories;
+  // GitHub cannot sort this endpoint. The empty string puts a repository with no push date last.
+  return data.repositories.toSorted((a, b) =>
+    (b.pushed_at ?? '').localeCompare(a.pushed_at ?? ''),
+  );
 }
 
 /**
