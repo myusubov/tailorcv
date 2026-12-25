@@ -66,17 +66,17 @@ export default function NotFound() {
           className="relative"
         >
           <h1 className="text-[150px] leading-none font-black sm:text-[200px] md:text-[250px]">
-            <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent opacity-90">
+            <span className="bg-linear-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent opacity-90">
               4
             </span>
             <span className="relative inline-block">
-              <span className="bg-gradient-to-b from-indigo-500 to-purple-600 bg-clip-text text-transparent">
+              <span className="bg-linear-to-b from-indigo-500 to-purple-600 bg-clip-text text-transparent">
                 0
               </span>
               {/* Zero glow effect */}
               <div className="absolute inset-0 rounded-full bg-indigo-500/20 blur-2xl" />
             </span>
-            <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 bg-clip-text text-transparent opacity-90">
+            <span className="bg-linear-to-r from-purple-500 via-pink-500 to-red-500 bg-clip-text text-transparent opacity-90">
               4
             </span>
           </h1>
@@ -100,7 +100,7 @@ export default function NotFound() {
           <div className="pt-4">
             <Link
               href="/"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:scale-105 hover:shadow-indigo-500/40 active:scale-95"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-indigo-500/25 transition-all hover:scale-105 hover:shadow-indigo-500/40 active:scale-95"
             >
               <ArrowLeft
                 size={20}

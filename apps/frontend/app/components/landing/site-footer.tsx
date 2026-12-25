@@ -9,15 +9,15 @@ import { LANDING_CONTAINER } from './landing-styles';
 
 const FOOTER_LINK = 'rounded-sm transition-colors hover:text-landing-tape';
 
-/** Renders the landing footer: account links, the source code link and the author credit. */
+/** Renders the footer shared by the landing and legal pages. */
 export function SiteFooter() {
   return (
-    <footer className="landing-on-mat bg-landing-mat-deep text-landing-chalk">
+    <footer className="landing-on-dark bg-landing-mat-deep text-landing-chalk">
       <div
         className={`${LANDING_CONTAINER} flex flex-col gap-10 py-12 md:flex-row md:items-start md:justify-between`}
       >
-        <div className="max-w-[22rem]">
-          <LandingLogo />
+        <div className="max-w-88">
+          <LandingLogo isOnDark />
           <p className="text-landing-chalk-muted mt-4 text-[0.9375rem] leading-relaxed">
             Resumes written from your GitHub repositories, fitted to each job.
           </p>
@@ -33,6 +33,16 @@ export function SiteFooter() {
             <li>
               <Link href={ROUTES.REGISTER} className={FOOTER_LINK}>
                 Create account
+              </Link>
+            </li>
+            <li>
+              <Link href={ROUTES.PRIVACY} className={FOOTER_LINK}>
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link href={ROUTES.TERMS} className={FOOTER_LINK}>
+                Terms
               </Link>
             </li>
             <li>

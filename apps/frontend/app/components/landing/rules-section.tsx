@@ -81,7 +81,7 @@ export function RulesSection() {
             What ends up on the cutting room floor.
           </h2>
           <p
-            className={`${LANDING_BODY} max-w-[30rem] lg:col-span-5 lg:col-start-8`}
+            className={`${LANDING_BODY} max-w-120 lg:col-span-5 lg:col-start-8`}
           >
             The AI writes your headline, summary, skills and projects under
             these rules. You can edit every word, so read it before you send it.
