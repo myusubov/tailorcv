@@ -342,22 +342,23 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 
 ## Naming Conventions
 
-| Thing                    | Convention                              | Example                     |
-| ------------------------ | --------------------------------------- | --------------------------- |
-| Backend controllers      | `{verb}{Entity}Controller`              | `listBaseResumesController` |
-| Backend services         | `{verb}{Entity}`                        | `createBaseResume`          |
-| Backend routes           | `{entity}Router`                        | `resumesRouter`             |
-| Backend route files      | `{entity}.router.ts`                    | `resumes.router.ts`         |
-| Backend controller files | `{entity}.controller.ts`                | `resumes.controller.ts`     |
-| Backend service files    | `{entity}.service.ts`                   | `resumes.service.ts`        |
-| Backend type files       | `{entity}.ts` in `src/types/`           | `resumes.ts`                |
-| Frontend query files     | `{entity}.queries.ts`                   | `github.queries.ts`         |
-| Frontend queries         | `{entity}Queries`, `{entity}Mutations`  | `githubQueries.repos()`     |
-| Frontend actions         | `{verb}{Entity}`                        | `analyzeGithubRepos`        |
-| Frontend action files    | `{entity}.actions.ts`                   | `github.actions.ts`         |
-| Frontend type files      | `{entity}.ts` in `lib/types/`           | `resumes.ts`                |
-| Components               | PascalCase, feature-grouped             | `OnboardingForm`            |
-| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-resume-stream.ts`      |
-| Feature flow hooks       | `use-{feature}-flow.ts`                 | `use-login-flow.ts`         |
-| Frontend colocated tests | `{name}.test.ts(x)` beside feature code | `use-login-flow.test.tsx`   |
-| API routes               | kebab-case paths                        | `/api/github/repos`         |
+| Thing                    | Convention                                                                                                                       | Example                               |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Backend controllers      | `{verb}{Entity}Controller`                                                                                                       | `listBaseResumesController`           |
+| Backend services         | `{verb}{Entity}`                                                                                                                 | `createBaseResume`                    |
+| Backend routes           | `{entity}Router`                                                                                                                 | `resumesRouter`                       |
+| Backend route files      | `{entity}.router.ts`                                                                                                             | `resumes.router.ts`                   |
+| Backend controller files | `{entity}.controller.ts`                                                                                                         | `resumes.controller.ts`               |
+| Backend service files    | `{entity}.service.ts`                                                                                                            | `resumes.service.ts`                  |
+| Backend type files       | `{entity}.ts` in `src/types/`                                                                                                    | `resumes.ts`                          |
+| Frontend query files     | `{entity}.queries.ts`                                                                                                            | `github.queries.ts`                   |
+| Frontend queries         | `{entity}Queries`, `{entity}Mutations`                                                                                           | `githubQueries.repos()`               |
+| Frontend actions         | `{verb}{Entity}`                                                                                                                 | `analyzeGithubRepos`                  |
+| Frontend action files    | `{entity}.actions.ts`                                                                                                            | `github.actions.ts`                   |
+| Frontend type files      | `{entity}.ts` in `lib/types/`                                                                                                    | `resumes.ts`                          |
+| Components               | PascalCase, feature-grouped                                                                                                      | `OnboardingForm`                      |
+| Component files          | One component per file, named after it. Its private parts sit in the same feature folder; shared ones go in `app/components/ui/` | `resume/generating/progress-step.tsx` |
+| Hooks                    | `use-{name}.ts` (kebab-case file)                                                                                                | `use-resume-stream.ts`                |
+| Feature flow hooks       | `use-{feature}-flow.ts`                                                                                                          | `use-login-flow.ts`                   |
+| Frontend colocated tests | `{name}.test.ts(x)` beside feature code                                                                                          | `use-login-flow.test.tsx`             |
+| API routes               | kebab-case paths                                                                                                                 | `/api/github/repos`                   |

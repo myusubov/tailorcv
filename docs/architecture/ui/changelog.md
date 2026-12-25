@@ -6,6 +6,25 @@
 
 ## 2026-12-25
 
+### One Error Page Component, With Its Own Pictures
+
+- **Problem:** Error screens looked different from each other, and none had a picture or the brand.
+- **Solution:**
+  1. **Error page — `apps/frontend/app/components/ui/error-state.tsx`**: A centered card over the `.brand-backdrop` gradient, with the brand, an optional `image`, `details`, a link `action` and retry. It covers the whole window. The unused back button is removed.
+  2. **Pictures — `apps/frontend/public/images/errors/`**: `cat-on-resume.svg` (load error), `empty-hanger.svg` (not found) and `snapped-thread.svg` (failed resume). Each is 376×220 and animates with CSS inside the file, only when motion is allowed.
+  3. **Logo — `drawing-logo.tsx`, `logo-loader.tsx`, `brand-lockup.tsx`**: The mark drawing itself, a full-window loader built on it, and the mark beside the name.
+- **Outcome:** The three resume error pages were checked in a browser. `app/error.tsx` and the GitHub onboarding errors get the new card without a picture and were not viewed.
+
+### One Component per File
+
+- **Decision:** A file holds one component. Parts used by one component sit with it in a folder named after the feature.
+- **Problem:** Eleven files held two or three components, which made parts hard to find.
+- **Solution:**
+  1. **Landing — `apps/frontend/app/components/landing/hero/`, `rail/`, `tailoring/`**: Each section moved next to its private parts. `index.ts` exports the same names.
+  2. **Elsewhere — `legal/`, `icons/github-icon.tsx`, `not-found/floating-orb.tsx`, `onboarding/`, `resume/`**: Same split. The unused Twitter and LinkedIn icons are deleted.
+  3. **Shared values — `apps/frontend/lib/constants/motion.ts`, `lib/constants/github.ts`**: Hold the easing curve and the GitHub settings link that two files each needed.
+- **Outcome:** Markup and behavior did not change. The landing, privacy, terms and 404 pages loaded without page errors; the repository picker and the finished resume were not opened.
+
 ### Archivo Loaded in the Root Layout, and One Artwork Component
 
 - **Problem:** Four layouts and pages each switched on the headline font, and the auth artwork image was written out three times.
