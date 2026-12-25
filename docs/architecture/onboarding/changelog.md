@@ -6,6 +6,37 @@
 
 Older history: [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-25
+
+### Repository Picker Redesigned Around Three Slots
+
+- **Problem:** The picker was a full-width grid of cards with stars and forks that are mostly zero on personal projects, and an account with no shared repository saw "No repositories match your search."
+- **Solution:**
+  1. **Layout — `apps/frontend/app/components/onboarding/github/github-repo-selection-view.tsx`**: One auth-style card with the title, search, a scrolling list and **Create my resume**. It hands the picked repositories themselves to `github-step.tsx`, which no longer looks them up again.
+  2. **List — `github-repo-list.tsx`, `github-repo-row.tsx`**: Full-width checkbox rows, a list skeleton, and separate messages for no match and no shared repository.
+  3. **Picks — `github-repo-picks.tsx`**: A resume sheet with three slots, and removable chips on phones.
+  4. **Order — see the [pipeline changelog](../github-analysis/pipeline/changelog.md)**: Repositories arrive most recently pushed first, and "Updated" shows `pushed_at`.
+  5. **Removed**: `github-repo-card.tsx`, `github-repo-grid-skeleton.tsx` and the five `github-repo-selection-*` parts of the old view.
+- **Outcome:** Picking, the limit, removing, search and the submitted ids were checked in a temporary page with sample repositories, before the picks were passed as whole repositories. Lint, typecheck and unit tests passed. No component test covers the picker.
+
+### Connect Screen Redesigned, With an Animated Preview
+
+- **Decision:** GitHub is the only onboarding path. Upload and manual entry are deleted instead of kept dormant, because they will not return for a long time and would be redesigned.
+- **Problem:** The first screen offered a method choice with one method, and its text promised commits and pull requests, which TailorCV does not read.
+- **Solution:**
+  1. **Screen — `apps/frontend/app/components/onboarding/github/github-connect-view.tsx`**: The auth card with one **Connect GitHub** button and a link to the Privacy page.
+  2. **Preview — `github-resume-preview.tsx`**: A sample repository becomes resume lines. A GSAP timeline drops each file's dot through the badge and draws its line, once.
+  3. **Route — `apps/frontend/app/onboarding/page.tsx`**: Renders `GitHubStep` directly. The `?method=` value is gone from the page, the backend callback redirects and `resume-failed.tsx`.
+  4. **Removed**: `method-selection.tsx`, `manual-entry-form.tsx`, `progress-bar.tsx`, `step-header.tsx`, `steps/`, `upload/`, their tests, `app/onboarding/types.ts` and the helpers only they used, such as `ReorderableItem`, `ArrayInput` and `lib/utils/resume-date.ts`.
+- **Outcome:** The animation was checked frame by frame in a temporary page on desktop, and its end state at 360 pixels wide, in dark mode and with reduced motion. The real page was not checked signed in. The unused PDF template and three packages were removed too; see the [dependency changelog](../dependency-management/changelog.md).
+
+### Onboarding Open to Users Who Finished It
+
+- **Problem:** A finished user was redirected to `/resumes`, which has no page yet, so they got a 404 and could not reach onboarding again.
+- **Solution:**
+  1. **Gate — `apps/frontend/app/onboarding/layout.tsx`**: Calls `requireUser` instead of `requireNotOnboardedUser`.
+- **Outcome:** Temporary, until `/resumes` exists. **Choose other repositories** on a failed resume now reaches the picker for these users too.
+
 ## 2026-12-24
 
 ### Retry Button Matches the Server, and Shutdown Waits for Failed Jobs

@@ -21,7 +21,7 @@
 - **`signUp.finalize()` not `setActive()`**: Post-completion navigation uses `finalize()`. `setActive()` is only for the `existingSession` edge case.
 - **`hasRun` ref**: Prevents double-execution in React StrictMode on the SSO callback hook.
 - **`auth_reason` login redirects**: When OAuth cannot finish sign-in because Clerk requires the primary factor, a second factor, or a password reset, redirect to `/login` with a reason code so the login page can explain the next step inline. The `session_expired` reason is used by the global 401 handler.
-- **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn`, `onboarding/layout.tsx` runs `requireNotOnboardedUser` and `(app)/layout.tsx` runs `requireOnboardedUser`. `resumes/[id]/page.tsx` calls `requireUser` itself.
+- **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn`, `onboarding/layout.tsx` runs `requireUser` for now (`requireNotOnboardedUser` returns once `/resumes` exists) and `(app)/layout.tsx` runs `requireOnboardedUser`. `resumes/[id]/page.tsx` calls `requireUser` itself.
 - **One place handles an expired session**: `makeQueryClient` (`lib/query/query-client.ts`) gives the `QueryCache` and `MutationCache` an `onError` that sends any `UNAUTHORIZED` error to `/login?auth_reason=session_expired` with a full page load, once per load. Individual calls do not handle it.
 - **The backend answers a missing session with a 401, never a redirect**: `requireClerkAuth` uses `getAuth` and forwards an `UNAUTHORIZED` `AppError`. Do not switch it back to Clerk's `requireAuth()`, which redirects and would hide the code from the handler above.
 - **No account profile names**: TailorCV auth flows do not collect or submit account first/last name. If Clerk reports `missing_requirements` for names, treat it as dashboard configuration drift.
@@ -115,7 +115,7 @@ docs/architecture/
 | Domain                  | Relationship                                                           | Key Interface                                              |
 | ----------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Middleware (`proxy.ts`) | Only sends a signed-in user on `/` to `/resumes`; it protects no route | `ROUTES.RESUMES`                                           |
-| Server layouts          | Decide who may see the auth pages and onboarding                       | `redirectIfSignedIn`, `requireNotOnboardedUser`            |
+| Server layouts          | Decide who may see the auth pages and onboarding                       | `redirectIfSignedIn`, `requireUser`                        |
 | Onboarding              | After sign-up, user is sent to onboarding                              | `config.auth.afterSignUpUrl`                               |
 | Dashboard               | After sign-in, user is sent to dashboard                               | `config.auth.afterSignInUrl`                               |
 | Frontend E2E            | Playwright exercises auth pages and route guards in a real browser     | `apps/frontend/playwright.config.ts`, `apps/frontend/e2e/` |

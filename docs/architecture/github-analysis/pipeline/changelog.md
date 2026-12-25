@@ -6,6 +6,16 @@
 
 Historical pipeline entries currently live in the parent GitHub Analysis changelog: [../changelog.md](../changelog.md).
 
+## 2026-12-25
+
+### Repositories Listed Most Recently Pushed First
+
+- **Problem:** The picker showed repositories in whatever order GitHub returned them, so a user's current work could be far down the list.
+- **Solution:**
+  1. **Sort — `apps/backend/src/services/github.service.ts`**: `fetchGithubRepos` sorts its page by `pushed_at`, with a missing date last. GitHub's endpoint has no sort option.
+  2. **Type — `packages/shared/src/types/github.ts`**: `GitHubRepo` gains `pushed_at`.
+- **Outcome:** Only the first 100 repositories are sorted, so a newer one beyond them is still not listed. A push by a bot counts as recent. The analysis job uses the same function and finds repositories by id, so the order does not affect it. No test covers the order.
+
 ## 2026-12-24
 
 ### One Function Returns a Usable GitHub Connection

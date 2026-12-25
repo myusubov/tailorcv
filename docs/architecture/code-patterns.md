@@ -357,7 +357,7 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 | Frontend action files    | `{entity}.actions.ts`                   | `github.actions.ts`         |
 | Frontend type files      | `{entity}.ts` in `lib/types/`           | `resumes.ts`                |
 | Components               | PascalCase, feature-grouped             | `OnboardingForm`            |
-| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-resume-analysis.ts`    |
+| Hooks                    | `use-{name}.ts` (kebab-case file)       | `use-resume-stream.ts`      |
 | Feature flow hooks       | `use-{feature}-flow.ts`                 | `use-login-flow.ts`         |
 | Frontend colocated tests | `{name}.test.ts(x)` beside feature code | `use-login-flow.test.tsx`   |
 | API routes               | kebab-case paths                        | `/api/github/repos`         |
