@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import type { FormEvent } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockSignUpState = vi.hoisted(() => ({
@@ -9,7 +10,6 @@ const mockFormState = vi.hoisted(() => ({
   data: {
     email: 'new-user@example.com',
     password: 'Password123!',
-    confirmPassword: 'Password123!',
     terms: true,
   },
   isSubmitting: false,
@@ -106,12 +106,45 @@ const createFlowError = ({ message }: { message: string }) => ({
   message,
 });
 
+/**
+ * Submits the registration form so the flow reaches its code step.
+ * Set failing verification mocks after this call, because submitting also sends the first code.
+ */
+const renderAtCodeStep = async () => {
+  const { result } = renderHook(() => useRegisterFlow());
+
+  const getCodeStepProps = () => {
+    if (result.current.mode !== 'verification') {
+      throw new Error('Expected register flow to be in verification mode');
+    }
+    return result.current.verificationViewProps;
+  };
+
+  const current = result.current;
+  if (current.mode !== 'form') {
+    throw new Error('Expected register flow to start in form mode');
+  }
+  await act(async () => {
+    await current.formViewProps.onSubmit();
+  });
+
+  const submitCode = async (code: string) => {
+    act(() => getCodeStepProps().onCodeChange(code));
+    await act(async () => {
+      await getCodeStepProps().onSubmit({
+        preventDefault: vi.fn(),
+      } as unknown as FormEvent);
+    });
+  };
+
+  return { getCodeStepProps, submitCode };
+};
+
 describe('useRegisterFlow', () => {
   beforeEach(() => {
     mockFormState.data = {
       email: 'new-user@example.com',
       password: 'Password123!',
-      confirmPassword: 'Password123!',
       terms: true,
     };
     mockFormState.isSubmitting = false;
@@ -253,6 +286,67 @@ describe('useRegisterFlow', () => {
     }
     expect(toastMocks.danger).toHaveBeenCalledWith('Sign-up reset failed');
     expect(mockSetValue).not.toHaveBeenCalled();
+  });
+
+  it('shows the Clerk error in a danger toast when resending the code fails', async () => {
+    const signUp = createSignUpMock();
+    mockSignUpState.signUp = signUp;
+    const { getCodeStepProps } = await renderAtCodeStep();
+    signUp.verifications.sendEmailCode.mockResolvedValue({
+      error: createFlowError({ message: 'Unable to resend code' }),
+    });
+
+    await act(async () => {
+      await getCodeStepProps().onResend();
+    });
+
+    expect(toastMocks.danger).toHaveBeenCalledWith('Unable to resend code');
+    expect(toastMocks.success).not.toHaveBeenCalled();
+  });
+
+  it('shows the Clerk error in a danger toast when the submitted code is rejected', async () => {
+    const signUp = createSignUpMock();
+    mockSignUpState.signUp = signUp;
+    const { submitCode } = await renderAtCodeStep();
+    signUp.verifications.verifyEmailCode.mockResolvedValue({
+      error: createFlowError({ message: 'Invalid verification code' }),
+    });
+
+    await submitCode('123456');
+
+    expect(signUp.verifications.verifyEmailCode).toHaveBeenCalledWith({
+      code: '123456',
+    });
+    expect(toastMocks.danger).toHaveBeenCalledWith('Invalid verification code');
+    expect(signUp.finalize).not.toHaveBeenCalled();
+  });
+
+  it('shows the Clerk error in a danger toast when finalizing the sign-up fails', async () => {
+    const signUp = createSignUpMock();
+    mockSignUpState.signUp = signUp;
+    const { submitCode } = await renderAtCodeStep();
+    signUp.status = 'complete';
+    signUp.finalize.mockResolvedValue({
+      error: createFlowError({ message: 'Unable to finish sign up' }),
+    });
+
+    await submitCode('123456');
+
+    expect(toastMocks.danger).toHaveBeenCalledWith('Unable to finish sign up');
+  });
+
+  it('names the status in a danger toast when an accepted code leaves the sign-up incomplete', async () => {
+    const signUp = createSignUpMock();
+    mockSignUpState.signUp = signUp;
+    const { submitCode } = await renderAtCodeStep();
+    signUp.status = 'needs_identifier';
+
+    await submitCode('123456');
+
+    expect(toastMocks.danger).toHaveBeenCalledWith(
+      'Unexpected verification status: needs identifier. Please try again.',
+    );
+    expect(signUp.finalize).not.toHaveBeenCalled();
   });
 
   it('starts Google sign-up directly through the native SSO operation', async () => {

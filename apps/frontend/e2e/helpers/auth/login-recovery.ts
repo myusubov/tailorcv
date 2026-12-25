@@ -23,8 +23,8 @@ async function waitForLoginFormReady({ page }: { page: Page }) {
   await page.goto('/login', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-auth-ready="true"]')).toBeVisible();
   await expect(page.getByLabel('Email')).toBeVisible();
-  await expect(page.getByLabel('Password')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign In' })).toBeVisible();
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 }
 
 /**
@@ -60,8 +60,8 @@ async function loginWithPassword({
 }): Promise<LoginAttemptState> {
   await waitForLoginFormReady({ page });
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign In' }).click();
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Sign in' }).click();
 
   const navigationResult = await Promise.race([
     page
@@ -116,7 +116,7 @@ async function loginWithPassword({
 
   if (navigationResult === 'second_factor_email_code') {
     const verificationButton = page.getByRole('button', {
-      name: 'Complete Sign In',
+      name: 'Complete sign in',
     });
     const challengeStartedAt = Date.now();
 

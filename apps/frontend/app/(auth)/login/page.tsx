@@ -1,8 +1,7 @@
 'use client';
 
-import { AuthBrandPanel } from '@/app/components/auth/auth-brand-panel';
+import { AuthCard } from '@/app/components/auth/auth-card';
 import { VerificationView, LoginFormView } from '@/app/components/auth/login';
-import { LoginBrandPanelContent } from '@/app/components/auth/login/login-brand-panel-content';
 import { useLoginFlow } from '@/app/components/auth/login/use-login-flow';
 
 export default function LoginPage() {
@@ -26,39 +25,38 @@ export default function LoginPage() {
     handleBackToLogin,
   } = useLoginFlow();
 
-  if (verifying) {
-    return (
-      <VerificationView
-        code={code}
-        onCodeChange={setCode}
-        onSubmit={handleVerification}
-        isVerifying={isVerifying}
-        isResending={resending}
-        onResend={handleResend}
-        onBack={handleBackToLogin}
-      />
-    );
-  }
-
+  // One card for both steps, so moving to the code step does not replay its entrance.
   return (
-    <div
-      className="flex min-h-svh flex-col lg:flex-row"
-      data-auth-ready={isClientReady ? 'true' : 'false'}
-    >
-      <AuthBrandPanel>
-        <LoginBrandPanelContent />
-      </AuthBrandPanel>
-
-      <LoginFormView
-        control={control}
-        isSubmitting={isSubmitting}
-        googleLoading={googleLoading}
-        appleLoading={appleLoading}
-        authNotice={authNotice}
-        onSubmit={handleSubmit}
-        onGoogleSignIn={handleGoogleSignIn}
-        onAppleSignIn={handleAppleSignIn}
-      />
+    <div data-auth-ready={isClientReady ? 'true' : 'false'}>
+      <AuthCard
+        title={verifying ? 'Verify your identity' : 'Sign in to TailorCV'}
+        description={
+          verifying ? 'Enter the 6-digit code we sent to your email' : undefined
+        }
+      >
+        {verifying ? (
+          <VerificationView
+            code={code}
+            onCodeChange={setCode}
+            onSubmit={handleVerification}
+            isVerifying={isVerifying}
+            isResending={resending}
+            onResend={handleResend}
+            onBack={handleBackToLogin}
+          />
+        ) : (
+          <LoginFormView
+            control={control}
+            isSubmitting={isSubmitting}
+            googleLoading={googleLoading}
+            appleLoading={appleLoading}
+            authNotice={authNotice}
+            onSubmit={handleSubmit}
+            onGoogleSignIn={handleGoogleSignIn}
+            onAppleSignIn={handleAppleSignIn}
+          />
+        )}
+      </AuthCard>
     </div>
   );
 }

@@ -54,7 +54,6 @@ export function useRegisterFlow(): UseRegisterFlowResult {
     defaultValues: {
       email: '',
       password: '',
-      confirmPassword: '',
       terms: false,
     },
     mode: 'onSubmit',
@@ -176,9 +175,9 @@ export function useRegisterFlow(): UseRegisterFlowResult {
    * Starts password registration, sends Clerk's email code, and opens verification
    * only for the supported pending-email state.
    *
-   * @param data - Locally validated email, password, confirmation, and terms values.
+   * @param data - Locally validated email, password, and terms values.
    * @returns A promise that resolves after Clerk advances or feedback is shown.
-   * @remarks Sends only email and password to Clerk; confirmation and terms remain local guards.
+   * @remarks Sends only email and password to Clerk; terms remains a local guard.
    */
   const submitRegistration = async (data: RegisterFormValues) => {
     if (fetchStatus === 'fetching' || !signUp) return;
