@@ -2,6 +2,7 @@ import type {
   CreateResumeResponse,
   FetchGithubReposResponse,
   GitHubConnectionResponse,
+  GitHubRepo,
 } from 'shared';
 
 export type GetGithubConnectionOutput = GitHubConnectionResponse | null;
@@ -18,3 +19,9 @@ export type AnalyzeGithubReposInput = {
 };
 
 export type AnalyzeGithubReposOutput = CreateResumeResponse;
+
+export interface GitHubRepoPicksProps {
+  picks: GitHubRepo[];
+  maxPicks: number;
+  onRemove: (repoId: number) => void;
+}

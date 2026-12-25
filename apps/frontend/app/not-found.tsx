@@ -4,35 +4,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
-// Floating orb component (reused concept from landing)
-function FloatingOrb({
-  className,
-  delay = 0,
-}: {
-  className: string;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{
-        opacity: [0.4, 0.8, 0.4],
-        scale: [1, 1.2, 1],
-        x: [0, 30, 0],
-        y: [0, -30, 0],
-      }}
-      transition={{
-        type: 'tween',
-        duration: 10,
-        repeat: 9999,
-        repeatType: 'reverse',
-        delay,
-        ease: 'easeInOut',
-      }}
-      className={`absolute rounded-full blur-3xl ${className}`}
-    />
-  );
-}
+import { FloatingOrb } from '@/app/components/not-found/floating-orb';
 
 export default function NotFound() {
   return (

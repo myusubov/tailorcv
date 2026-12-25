@@ -7,8 +7,9 @@ import type { GitHubRepo } from 'shared';
 
 import type { GetGithubReposOutput } from '@/lib/types/github';
 
-import { GitHubRepoList } from './github-repo-list';
-import { GitHubRepoPickChips, GitHubRepoPicksSheet } from './github-repo-picks';
+import { GitHubRepoList } from './repo-list/github-repo-list';
+import { GitHubRepoPickChips } from './repo-picks/github-repo-pick-chips';
+import { GitHubRepoPicksSheet } from './repo-picks/github-repo-picks-sheet';
 
 const MAX_REPOS = 3;
 

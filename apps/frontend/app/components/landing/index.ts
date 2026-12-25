@@ -1,10 +1,10 @@
 export { FinalCta } from './final-cta';
-export { Hero } from './hero';
+export { Hero } from './hero/hero';
 export { QuestionsSection } from './questions-section';
-export { RailSection } from './rail-section';
+export { RailSection } from './rail/rail-section';
 export { RulesSection } from './rules-section';
 export { SiteFooter } from './site-footer';
 export { SiteHeader } from './site-header';
 export { StepsSection } from './steps-section';
-export { TailoringSection } from './tailoring-section';
+export { TailoringSection } from './tailoring/tailoring-section';
 export { TapeSection } from './tape-section';

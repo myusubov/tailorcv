@@ -6,6 +6,8 @@ import type { GitHubRepo } from 'shared';
 
 import { LANGUAGE_COLORS } from '@/lib/constants/github';
 
+import { RepoTag } from './repo-tag';
+
 interface GitHubRepoRowProps {
   repo: GitHubRepo;
   isSelected: boolean;
@@ -75,13 +77,5 @@ export function GitHubRepoRow({
         </span>
       </Checkbox.Content>
     </Checkbox>
-  );
-}
-
-function RepoTag({ children }: { children: string }) {
-  return (
-    <span className="border-muted/40 text-muted shrink-0 rounded-md border px-1.5 text-xs font-medium">
-      {children}
-    </span>
   );
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { ROUTES } from '@/lib/config/constants';
 
-import { GithubIcon } from '../icons/brand-icons';
+import { GithubIcon } from '../icons/github-icon';
 import { LANDING_LINKS } from './landing-content';
 import { LandingLogo } from './landing-logo';
 import { LANDING_CONTAINER } from './landing-styles';
