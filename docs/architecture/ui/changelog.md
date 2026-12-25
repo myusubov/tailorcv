@@ -4,6 +4,36 @@
 
 ---
 
+## 2026-12-25
+
+### Plum Theme and New Logo
+
+- **Problem:** The green theme, the green and yellow landing palette and the old mark were replaced by a new brand look, and `ErrorState` used `destructive` color classes that the theme does not define.
+- **Solution:**
+  1. **Theme — `apps/frontend/app/globals.css`**: Sets a plum accent, warm neutrals and new status colors for light and dark. The `--landing-*` palette becomes a pale mat with plum actions, `--landing-thread-coral` becomes `--landing-stitch`, and `landing-on-mat` becomes `landing-on-dark`.
+  2. **Logo — `apps/frontend/public/brand/`, `apps/frontend/app/favicon.ico`, `landing-logo.tsx`**: New mark in all three variants. `LandingLogo` takes `isOnDark` to pick the white one.
+  3. **Landing — `apps/frontend/app/components/landing/`**: Sections, thread colours and buttons use the new palette. `three/logo-scene.ts` replaces `three/jacket-scene.ts` and shows the mark as a sewn patch that can be spun.
+  4. **Error state — `apps/frontend/app/components/ui/error-state.tsx`**: Uses `danger` tokens.
+- **Outcome:** The app and the landing page share one brand colour. No contrast check or browser check of the recoloured landing page is recorded.
+
+### Privacy and Terms Pages
+
+- **Problem:** The sign-up form asked people to accept Terms and a Privacy Policy that did not exist; both links were `#`. Google also expects a live app to link a real privacy policy from its homepage.
+- **Solution:**
+  1. **Pages — `apps/frontend/app/privacy/page.tsx`, `apps/frontend/app/terms/page.tsx`**: Plain-language text written from what the code stores and sends.
+  2. **Layout — `apps/frontend/app/components/legal/`**: `LegalPage` renders the wordmark, page links, a contents list and one text column, and reuses the landing palette and footer.
+  3. **Links — `apps/frontend/lib/config/constants.ts`, `site-footer.tsx`, `register-terms-field.tsx`**: Add `ROUTES.PRIVACY`, `ROUTES.TERMS` and `CONTACT_EMAIL`, and link both pages from the landing footer and the sign-up form.
+  4. **Font — `apps/frontend/lib/fonts/archivo.ts`**: Moves Archivo out of `landing-fonts.ts`, so the auth and legal pages do not preload JetBrains Mono.
+- **Outcome:** Both routes load in `next dev`. The top of the Privacy page was checked in headless Chromium at 390 and 1440 pixels wide; the Terms page was not viewed in a browser. The text has had no legal review. Account deletion is promised by email, because the app has no delete action.
+
+### Canonical Tailwind Class Lint Rule
+
+- **Problem:** Arbitrary values such as `h-[26rem]` kept appearing where Tailwind has a built-in class.
+- **Solution:**
+  1. **Rule — `eslint.config.mjs`**: Turns on `better-tailwindcss/enforce-canonical-classes` as a warning for the frontend. `rounded-*` is skipped, because the theme rescales radii.
+  2. **Existing classes — landing sections and `apps/frontend/app/not-found.tsx`**: Rewritten to the built-in names at the same size, except the hero's file tags, which went from a 3px to a 4px radius.
+- **Outcome:** ESLint reported no warnings in the frontend after the change. The rule misses some `px` values, such as `gap-[116px]`, on Tailwind 4.1.17.
+
 ## 2026-12-23
 
 ### Landing Page Redesigned as a Cutting Table

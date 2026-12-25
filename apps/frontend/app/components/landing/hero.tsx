@@ -7,7 +7,7 @@ import { ROUTES } from '@/lib/config/constants';
 
 import { gsap, MOTION_OK, useGSAP } from './gsap';
 import { CLOTH_PRINT, getBandStart, THREAD_BANDS } from './landing-content';
-import { LANDING_BUTTON_TAPE, LANDING_CONTAINER } from './landing-styles';
+import { LANDING_BUTTON_PLUM, LANDING_CONTAINER } from './landing-styles';
 import type { LoomScene } from './three/loom-scene';
 
 /** `still` is a single finished frame, for people who prefer reduced motion. */
@@ -141,7 +141,7 @@ export function Hero() {
     <section
       ref={rootRef}
       aria-labelledby="hero-title"
-      className="landing-mat landing-on-mat text-landing-chalk relative overflow-hidden"
+      className="landing-mat text-landing-ink relative overflow-hidden"
     >
       <canvas
         ref={canvasRef}
@@ -175,7 +175,7 @@ export function Hero() {
           <p
             data-reveal
             data-hero="intro"
-            className="text-landing-chalk pointer-events-auto mt-7 max-w-[27rem] text-[1.1875rem] leading-[1.45] lg:max-xl:max-w-[22rem]"
+            className="text-landing-ink pointer-events-auto mt-7 max-w-108 text-[1.1875rem] leading-[1.45] lg:max-xl:max-w-88"
           >
             TailorCV reads up to three of your GitHub repositories and writes a
             resume from what’s actually in them. Then it fits a new copy to each
@@ -188,7 +188,7 @@ export function Hero() {
           >
             <Link
               href={ROUTES.REGISTER}
-              className={`${LANDING_BUTTON_TAPE} inline-flex h-13 px-7 text-[1.0625rem]`}
+              className={`${LANDING_BUTTON_PLUM} inline-flex h-13 px-7 text-[1.0625rem]`}
             >
               Create your resume
             </Link>
@@ -196,7 +196,7 @@ export function Hero() {
           <p
             data-reveal
             data-hero="intro"
-            className="text-landing-chalk-muted mt-4"
+            className="text-landing-ink-muted mt-4"
           >
             Free, and private repositories work too.
           </p>
@@ -236,7 +236,7 @@ export function Hero() {
                     }}
                     onFocus={() => pickFile(index)}
                     onBlur={() => setActiveBand(null)}
-                    className={`${activeBand !== null && activeBand !== index ? 'opacity-45' : ''} bg-landing-chalk font-landing-mono text-landing-ink flex h-7 cursor-default items-center gap-2 rounded-[3px] pr-2.5 pl-2 text-[0.78125rem] whitespace-nowrap shadow-[0_2px_0_rgb(0_0_0/0.22)] transition-opacity duration-300`}
+                    className={`${activeBand !== null && activeBand !== index ? 'opacity-45' : ''} border-landing-ink/25 bg-landing-sheet font-landing-mono text-landing-ink flex h-7 cursor-default items-center gap-2 rounded-sm border pr-2.5 pl-2 text-[0.78125rem] whitespace-nowrap shadow-[0_2px_0_rgb(43_16_38/0.12)] transition-opacity duration-300`}
                   >
                     <span
                       aria-hidden="true"
@@ -254,7 +254,7 @@ export function Hero() {
           <figcaption
             data-reveal
             data-hero="intro"
-            className="text-landing-chalk-muted mt-5 -ml-[28%] text-sm lg:mt-7 lg:ml-0 lg:text-center"
+            className="text-landing-ink-muted mt-5 -ml-[28%] text-sm lg:mt-7 lg:ml-0 lg:text-center"
           >
             {status === 'ready'
               ? 'Pick a file, grab the cloth, or pull a pin. '

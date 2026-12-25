@@ -20,19 +20,13 @@ test.describe.serial('Real Clerk sign-up flow', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: /^(Start with your story\.|Create account)$/,
+        name: 'Create account',
       }),
     ).toBeVisible();
     await expect(page.getByLabel('Email')).toBeVisible();
     await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
-    await expect(
-      page.getByLabel('Confirm password', { exact: true }),
-    ).toBeVisible();
     const emailInput = page.getByLabel('Email');
     const passwordInput = page.getByLabel('Password', { exact: true });
-    const confirmPasswordInput = page.getByLabel('Confirm password', {
-      exact: true,
-    });
     const termsCheckboxInput = page.getByRole('checkbox', {
       name: /terms|agree/i,
     });
@@ -41,15 +35,13 @@ test.describe.serial('Real Clerk sign-up flow', () => {
       .filter({ hasText: /terms|agree/i })
       .locator('[data-slot="checkbox-control"]');
     const createAccountButton = page.getByRole('button', {
-      name: 'Create Account',
+      name: 'Create account',
     });
 
     await emailInput.fill(signUpEmail);
     await expect(emailInput).toHaveValue(signUpEmail);
     await passwordInput.fill(signUpPassword);
     await expect(passwordInput).toHaveValue(signUpPassword);
-    await confirmPasswordInput.fill(signUpPassword);
-    await expect(confirmPasswordInput).toHaveValue(signUpPassword);
     await termsCheckboxControl.click();
     if (!(await termsCheckboxInput.isChecked())) {
       await termsCheckboxInput.focus();

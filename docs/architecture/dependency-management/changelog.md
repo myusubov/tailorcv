@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-25
+
+### Tailwind Lint Plugin
+
+- **Decision:** Declare `eslint-plugin-better-tailwindcss` in the frontend workspace next to `eslint-config-next`, although the root `eslint.config.mjs` imports both.
+- **Problem:** ESLint had no rule that replaces arbitrary Tailwind values with built-in classes (see the [UI changelog](../ui/changelog.md)).
+- **Solution:**
+  1. **Frontend ownership — `apps/frontend/package.json`**: Adds `eslint-plugin-better-tailwindcss` `^4.12.0` to `devDependencies`.
+  2. **Reproducible resolution — `package-lock.json`**: Records the plugin and its dependencies.
+- **Outcome:** `npm run lint` loads the plugin for frontend files. Tailwind stays at its installed version. No install audit or `npm ls` result is recorded.
+
 ## 2026-12-23
 
 ### Three.js for the Landing Page Scenes

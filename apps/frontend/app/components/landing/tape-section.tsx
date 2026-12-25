@@ -167,9 +167,7 @@ export function TapeSection() {
         <h2 id="tape-title" className={`${LANDING_HEADING} lg:col-span-7`}>
           It measures before it writes.
         </h2>
-        <p
-          className={`${LANDING_BODY} max-w-[30rem] lg:col-span-5 lg:col-start-8`}
-        >
+        <p className={`${LANDING_BODY} max-w-120 lg:col-span-5 lg:col-start-8`}>
           Before any AI is involved, TailorCV measures each repository from its
           file tree. The resume is written from these readings, so what it says
           about a project comes from the project.
@@ -181,7 +179,7 @@ export function TapeSection() {
           <div data-tape="body">
             <div
               ref={tapeRef}
-              className="bg-landing-tape text-landing-ink relative h-34 cursor-grab touch-pan-y rounded-l-md shadow-[0_14px_24px_-14px_rgb(11_45_35/0.45)] select-none active:cursor-grabbing"
+              className="bg-landing-tape text-landing-ink relative h-34 cursor-grab touch-pan-y rounded-l-md shadow-[0_14px_24px_-14px_rgb(43_16_38/0.45)] select-none active:cursor-grabbing"
               style={{
                 width: TOTAL_INCHES * INCH,
                 backgroundImage: [
@@ -196,7 +194,7 @@ export function TapeSection() {
               {/* The metal tip that hooks over the edge of what is being measured. */}
               <span
                 aria-hidden="true"
-                className="absolute inset-y-0 -left-3 w-5 rounded-l-md bg-linear-to-r from-[#8f9c97] via-[#e8eeeb] to-[#a7b3ae]"
+                className="absolute inset-y-0 -left-3 w-5 rounded-l-md bg-linear-to-r from-[#9a8f95] via-[#f0eaed] to-[#b0a5ab]"
               />
               <div aria-hidden="true" className="landing-display text-lg">
                 {Array.from({ length: TOTAL_INCHES }, (_, inch) => (
@@ -233,9 +231,9 @@ export function TapeSection() {
           {/* The fixed marker every reading is taken from. */}
           <span
             aria-hidden="true"
-            className="bg-landing-thread-coral pointer-events-none absolute -top-4 -ml-px h-[calc(8.5rem+3.75rem)] w-0.5"
+            className="bg-landing-stitch pointer-events-none absolute -top-4 -ml-px h-[calc(8.5rem+3.75rem)] w-0.5"
           >
-            <span className="bg-landing-thread-coral absolute -top-1.5 -left-[7px] size-4 rounded-full" />
+            <span className="bg-landing-stitch absolute -top-1.5 -left-[7px] size-4 rounded-full" />
           </span>
 
           {/* Silent until the visitor takes over, so scrolling past announces nothing. */}

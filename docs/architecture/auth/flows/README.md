@@ -40,36 +40,31 @@
 
 ## 3. Key Files & Entry Points
 
-| File                                                                                        | Purpose                                                                                                                   | When to Read                                                   |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `apps/frontend/app/(auth)/login/page.tsx`                                                   | Thin login route controller that switches between password sign-in and Client Trust verification views                    | Any login page composition change                              |
-| `apps/frontend/app/components/auth/login/use-login-flow.ts`                                 | Login controller hook — Clerk sign-in orchestration, auth notices, Client Trust, and SSO start handlers                   | Any login behavior or redirect change                          |
-| `apps/frontend/app/components/auth/login/login-form-view.tsx`                               | Presentational login form with browser field semantics, watched-email recovery handoff, and entrance targets              | Login form structure, accessibility, or presentation changes   |
-| `apps/frontend/app/components/auth/register/register-form.tsx`                              | Register form — email/password + Google/Apple SSO handlers                                                                | Any register change                                            |
-| `apps/frontend/app/components/auth/register/register-brand-panel-content.tsx`               | Register-only resume illustration and new-user brand copy                                                                 | Desktop register brand storytelling changes                    |
-| `apps/frontend/app/components/auth/register/use-register-flow.ts`                           | Register controller hook for email/password sign-up, SSO initiation, and OTP verification                                 | Register controller changes                                    |
-| `apps/frontend/app/components/auth/register/register-terms-field.tsx`                       | Controlled, accessible HeroUI terms agreement with independently reachable legal links                                    | Registration terms or Checkbox composition changes             |
-| `apps/frontend/app/components/auth/registration-verification-view.tsx`                      | Render-only email OTP verification view                                                                                   | Email verification UI changes                                  |
-| `apps/frontend/app/components/auth/registration-verification.tsx`                           | Thin registration verification controller                                                                                 | Email verification composition changes                         |
-| `apps/frontend/app/components/auth/use-registration-verification-flow.ts`                   | Email OTP verification flow hook                                                                                          | Verification behavior changes                                  |
-| `apps/frontend/app/(auth)/forgot-password/page.tsx`                                         | Thin forgot-password route controller that selects the active flow step                                                   | Forgot-password page composition changes                       |
-| `apps/frontend/app/components/auth/forgot-password/use-forgot-password-flow.ts`             | Forgot-password page controller hook that owns Clerk reset state, one-shot email prefill cleanup, and the resend cooldown | App-layer forgot-password controller changes                   |
-| `apps/frontend/app/components/auth/forgot-password/forgot-password-email-entry.tsx`         | Local email-step form controller that owns RHF wiring for the forgot-password entry step                                  | Forgot-password form-structure changes                         |
-| `apps/frontend/app/components/auth/forgot-password/forgot-password-reset.tsx`               | Local reset-step form controller that owns RHF wiring for code verification / password reset UI                           | Forgot-password form-structure changes                         |
-| `apps/frontend/app/components/auth/forgot-password/forgot-password-brand-panel-content.tsx` | Forgot-password recovery illustration and desktop reassurance copy                                                        | Desktop recovery brand storytelling changes                    |
-| `apps/frontend/app/components/auth/forgot-password/email-entry-view.tsx`                    | Presentational recovery email form with responsive heading and CSS entrance targets                                       | Forgot-password email-entry presentation changes               |
-| `apps/frontend/app/components/auth/forgot-password/reset-password-view.tsx`                 | Presentational reset-code and new-password card with CSS entrance targets                                                 | Reset-card presentation or OTP composition changes             |
-| `apps/frontend/app/components/auth/auth-logo.tsx`                                           | Shared accessible home-link wordmark with explicit contrast variants and supported auth display sizes                     | Auth logo behavior, variants, sizing, or accessibility changes |
-| `apps/frontend/app/components/auth/auth-brand-panel.tsx`                                    | Shared desktop auth brand panel with fixed branding, decorative grid treatment, and route-content composition             | Desktop auth brand-panel composition or styling changes        |
-| `apps/frontend/app/components/auth/login/login-brand-panel-content.tsx`                     | Login-only resume-tailoring illustration and returning-user copy                                                          | Desktop login brand storytelling changes                       |
-| `apps/frontend/public/images/auth/login-illustration.webp`                                  | Transparent login-panel illustration of a resume being tailored                                                           | Login illustration artwork or delivery changes                 |
-| `apps/frontend/public/images/auth/register-illustration.webp`                               | Transparent register-panel illustration of a new resume taking shape                                                      | Register illustration artwork or delivery changes              |
-| `apps/frontend/public/images/auth/forgot-password-illustration.webp`                        | Transparent recovery-panel illustration of secured resume access                                                          | Forgot-password illustration artwork or delivery changes       |
-| `apps/frontend/app/components/auth/auth-marketing-panel.tsx`                                | Shared desktop registration brand panel and inverse logo treatment                                                        | Register branding or marketing-panel changes                   |
-| `apps/frontend/public/brand/tailorcv-mark-*.svg`                                            | Primary, inverse, and monochrome variants of the shared TailorCV shield/T mark                                            | Auth logo geometry, color, or contrast changes                 |
-| `apps/frontend/lib/config/constants.ts`                                                     | Stable public paths for the shared logo variants                                                                          | Adding or renaming brand assets                                |
-| `apps/frontend/lib/auth/clerk-flow.ts`                                                      | Small Clerk-status decision helpers for login and forgot-password custom flows                                            | Auditing or changing Clerk state handling                      |
-| `apps/frontend/lib/schemas/auth.ts`                                                         | Zod schemas: login, register, forgotPassword, and resetPassword                                                           | Adding/changing form fields                                    |
+| File                                                                                | Purpose                                                                                                                   | When to Read                                                 |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `apps/frontend/app/(auth)/login/page.tsx`                                           | Thin login route controller that switches between password sign-in and Client Trust verification views                    | Any login page composition change                            |
+| `apps/frontend/app/components/auth/login/use-login-flow.ts`                         | Login controller hook — Clerk sign-in orchestration, auth notices, Client Trust, and SSO start handlers                   | Any login behavior or redirect change                        |
+| `apps/frontend/app/components/auth/login/login-form-view.tsx`                       | Presentational login form with browser field semantics and the watched-email recovery handoff                             | Login form structure, accessibility, or presentation changes |
+| `apps/frontend/app/components/auth/register/register-form.tsx`                      | Register controller that shows the sign-up form or the code step inside one `AuthCard`                                    | Any register change                                          |
+| `apps/frontend/app/components/auth/register/use-register-flow.ts`                   | Register controller hook for email/password sign-up, SSO initiation, and OTP verification                                 | Register controller changes                                  |
+| `apps/frontend/app/components/auth/register/register-terms-field.tsx`               | Controlled, accessible HeroUI terms agreement with independently reachable legal links                                    | Registration terms or Checkbox composition changes           |
+| `apps/frontend/app/components/auth/registration-verification-view.tsx`              | Render-only email OTP verification view                                                                                   | Email verification UI changes                                |
+| `apps/frontend/app/(auth)/forgot-password/page.tsx`                                 | Thin forgot-password route controller that selects the active flow step                                                   | Forgot-password page composition changes                     |
+| `apps/frontend/app/components/auth/forgot-password/use-forgot-password-flow.ts`     | Forgot-password page controller hook that owns Clerk reset state, one-shot email prefill cleanup, and the resend cooldown | App-layer forgot-password controller changes                 |
+| `apps/frontend/app/components/auth/forgot-password/forgot-password-email-entry.tsx` | Local email-step form controller that owns RHF wiring for the forgot-password entry step                                  | Forgot-password form-structure changes                       |
+| `apps/frontend/app/components/auth/forgot-password/forgot-password-reset.tsx`       | Local reset-step form controller that owns RHF wiring for code verification / password reset UI                           | Forgot-password form-structure changes                       |
+| `apps/frontend/app/components/auth/forgot-password/email-entry-view.tsx`            | Presentational recovery email form                                                                                        | Forgot-password email-entry presentation changes             |
+| `apps/frontend/app/components/auth/forgot-password/reset-password-view.tsx`         | Presentational reset-code and new-password steps                                                                          | Reset-step presentation changes                              |
+| `apps/frontend/app/components/auth/auth-card.tsx`                                   | Page shell of every auth screen: logo link, title, form slot and artwork                                                  | Auth layout, logo or heading changes                         |
+| `apps/frontend/app/components/auth/auth-code-input.tsx`                             | The 6-digit code boxes used by all three code steps                                                                       | Code input changes                                           |
+| `apps/frontend/app/components/auth/auth-social-actions.tsx`                         | Google and Apple buttons and the "or" line, shared by login and registration                                              | Social button changes                                        |
+| `apps/frontend/app/components/auth/password-input.tsx`                              | Password input with a show/hide button, shared by all three forms                                                         | Password field changes                                       |
+| `apps/frontend/app/(auth)/layout.tsx`                                               | Redirects a signed-in user away and loads the Archivo title font from `lib/fonts/archivo.ts`                              | Auth guard or title font changes                             |
+| `apps/frontend/public/images/auth/auth-artwork.webp`                                | Decorative artwork beside every auth form                                                                                 | Auth artwork changes                                         |
+| `apps/frontend/public/brand/tailorcv-mark-*.svg`                                    | Primary, inverse, and monochrome variants of the TailorCV mark                                                            | Auth logo geometry, color, or contrast changes               |
+| `apps/frontend/lib/config/constants.ts`                                             | Stable public paths for the shared logo variants                                                                          | Adding or renaming brand assets                              |
+| `apps/frontend/lib/auth/clerk-flow.ts`                                              | Small Clerk-status decision helpers for login and forgot-password custom flows                                            | Auditing or changing Clerk state handling                    |
+| `apps/frontend/lib/schemas/auth.ts`                                                 | Zod schemas: login, register, forgotPassword, and resetPassword                                                           | Adding/changing form fields                                  |
 
 ---
 
@@ -81,7 +76,7 @@
 sequenceDiagram
     participant U as User
     participant R as Register Page
-    participant V as RegistrationVerification
+    participant V as Code step (useRegisterFlow)
 
     U->>R: Submit email/password form
     R->>R: signUp.password() → verifications.sendEmailCode()
@@ -121,24 +116,25 @@ sequenceDiagram
 
 ```
 app/components/auth/
+├── auth-card.tsx                      # Shared page shell
+├── auth-code-input.tsx                # Shared 6-digit code boxes
+├── auth-social-actions.tsx            # Shared Google/Apple buttons
+├── password-input.tsx                 # Shared password input
+├── registration-verification-view.tsx # Sign-up code step
 ├── login/
 │   ├── use-login-flow.ts
 │   ├── login-form-view.tsx
-│   ├── login-brand-panel-content.tsx
-│   ├── verification-view.tsx
-│   └── branding-view.tsx
+│   └── verification-view.tsx
 ├── register/
 │   ├── use-register-flow.ts
 │   ├── register-form.tsx
 │   ├── register-form-view.tsx
-│   └── register-brand-panel-content.tsx
-├── registration-verification.tsx
-├── use-registration-verification-flow.ts
+│   ├── register-fields.tsx
+│   └── register-terms-field.tsx
 └── forgot-password/
     ├── use-forgot-password-flow.ts
     ├── forgot-password-email-entry.tsx
     ├── forgot-password-reset.tsx
-    ├── forgot-password-brand-panel-content.tsx
     ├── email-entry-view.tsx
     └── reset-password-view.tsx
 ```
@@ -217,135 +213,48 @@ router.push(buildLoginUrl({ reason: 'second_factor_required' }));
 - `second_factor_required`: Clerk requires MFA / email-code verification after password sign-in
 - `reset_password_required`: Clerk requires a password reset before sign-in can complete
 
-### 6.5 Register Password Confirmation
+### 6.5 Register Password Rules
 
-Email/password registration validates `password` and `confirmPassword` locally in `registerSchema` before Clerk submission. `useRegisterFlow()` still sends only `emailAddress` and `password` to `signUp.password()`, so confirmation remains a local guard and is never sent to Clerk or the backend.
+Registration has one password field of at least 8 characters, checked by
+`registerSchema` before Clerk submission. There is no confirm field: the show
+button lets people check what they typed. Forgot-password still asks for the new
+password twice, and one button there shows or hides both fields.
 
 The verification screen's change-email action calls `signUp.reset()` before
 returning to the form. A returned or thrown reset failure leaves verification
 active and reports the Clerk failure through a HeroUI danger toast so the UI
 never claims that Clerk abandoned the pending attempt when it did not.
 
-### 6.6 Responsive Auth Brand Marks
+### 6.6 Shared Auth Card
 
-Auth surfaces use one shield/T silhouette from `apps/frontend/public/brand/`
-with contrast-specific variants:
+Every auth screen, including the code and new-password steps, renders inside
+`AuthCard`: one centered card with the form on one side and decorative artwork
+on the other. Below the `md` breakpoint the artwork becomes a short strip above
+the form. The card owns the page's only level-one heading at every width.
 
-- `tailorcv-mark-primary.svg` on light backgrounds
-- `tailorcv-mark-inverse.svg` on the dark desktop marketing panels
-- `tailorcv-mark-monochrome.svg` when a neutral one-color treatment is required
+- Each route renders one `AuthCard` for all of its steps and swaps the content,
+  so moving between steps does not replay the entrance animation.
+- The logo tile links home and uses the inverse mark on `bg-landing-action`, not
+  `bg-accent`: the accent is pale pink in dark mode, where the white mark would
+  not show.
+- The `.auth-card` rule in `globals.css` gives fields a visible border, because
+  fields and card share the same white. HeroUI resolves the field width, hover
+  and focus tokens on `:root`, so the rule sets each one again.
+- The card has one CSS entrance animation, turned off for reduced motion.
 
-`AuthLogo` owns the variant-to-asset mapping, the 24/32/40/48/56/64px auth
-display sizes, and the accessible home-link contract. Its default is the
-primary mark and 40px size; authentication marketing panels request the
-inverse variant explicitly for the white-on-accent treatment. Login and
-registration request the 64px size for their centered mobile brand link.
+### 6.7 Shared Auth Controls
 
-The adjacent `TailorCV` text supplies the accessible link name, so decorative
-mark images use empty alternative text and do not repeat the brand name.
+`AuthCodeInput`, `AuthSocialActions` and `PasswordInput` hold the markup the
+routes share. They own no Clerk or form state: flow hooks pass handlers through
+the views, and the field label and error stay in each form.
 
-Login and registration retain a centered mobile brand link. Password recovery
-intentionally omits the mobile/reset-card logo to keep the narrow recovery task
-focused; the desktop email-entry marketing panel still uses the inverse mark.
-
-### 6.7 Split-Layout Form Panel
-
-Login, registration, and the forgot-password email-entry screen use the shared
-`auth-form-panel` utility from `apps/frontend/app/globals.css`. It owns the
-responsive form-column background, flex centering, small-viewport minimum
-height, width, and padding contract used beside the desktop auth marketing
-panel. Their inner containers use the companion `auth-form-content` utility,
-which owns the centered full-width constraint, `27.5rem` maximum width through
-Tailwind's spacing scale, and shared vertical rhythm. Animation, branding, and
-page-specific content remain owned by each view.
-
-Login and registration also use `auth-form-mobile-logo` for their shared
-small-screen logo positioning. Forgot-password email entry deliberately does
-not use that utility because it no longer renders a mobile logo.
-
-Login, registration, and forgot-password entrance motion is implemented with
-CSS keyframes scoped beneath their route-specific form parents and attached to
-shared layout classes plus semantic item targets. Repeated vertical and fade
-treatments reuse shared keyframes while element classes own their individual
-delays. Registration verification and the recovery reset card use dedicated
-targets so their shorter scale and vertical treatments remain unchanged. This
-keeps the static auth views free of JavaScript animation wrappers, prevents
-sequences from leaking into other routes, and disables decorative motion for
-reduced-motion users.
-
-The login email field identifies itself to browser autofill and disables
-spellchecking, while the password field requests the existing account password
-through `current-password`. These hints do not change Clerk validation or
-submission ownership.
-
-All three entry forms use `auth-form-mobile-intro` for their route title and
-description. The introduction remains visible and centered on smaller screens.
-Login and registration remove their form introductions from layout and the
-accessibility tree on desktop because their route-specific brand-panel headings
-own that context there. Forgot-password currently keeps its form introduction
-visually hidden but accessible on desktop while also rendering recovery copy in
-the brand panel.
-
-On desktop, login, registration, and forgot-password email entry render the
-shared `AuthBrandPanel`. The inset panel uses the fixed `w-122` spacing token,
-while `auth-form-panel` fills the remaining row width and keeps its constrained
-form content centered. Mobile hides the brand panel and retains the existing
-single-column form layouts.
-
-#### 6.7.1 Login Resume Reminder Composition
-
-`AuthBrandPanel` owns the invariant inverse logo pinned to its top-left corner,
-canonical HeroUI `accent` surface, white-derived faded grid, and desktop
-visibility. Its optional child region lets an auth route add non-essential
-brand storytelling without coupling the shared shell to a route.
-
-The login route composes `LoginBrandPanelContent` into that region. The content
-uses a transparent WebP illustration of a resume being tailored, followed by a
-short welcome-back message. The artwork gives returning users a recognizable
-reminder of the document they work on without presenting scores, workflow
-states, or speculative product behavior. Its colors remain fixed across
-application themes because it is displayed on the theme-independent accent
-panel. The illustration is decorative, eagerly loaded for the desktop entrance
-sequence, and rendered without Next.js re-encoding to preserve its intended
-quality. The accompanying copy provides the accessible login heading on
-desktop. On smaller screens, the entire brand panel is hidden and the visible
-form introduction provides that heading instead. It has no actions, state, user
-data, or authentication responsibility.
-
-#### 6.7.2 Register Resume Beginning Composition
-
-The registration route composes `RegisterBrandPanelContent` into the shared
-panel. Its transparent WebP presents a new resume taking shape and pairs that
-new-user story with the “Start with your story.” heading. The image is
-decorative, eagerly loaded into the same square presentation slot as login,
-contained without distorting its portrait source, and delivered without Next.js
-re-encoding. The desktop copy owns the page heading while the mobile form
-introduction becomes the visible heading when the panel is hidden.
-
-Registration keeps its original form and verification timings through
-route-scoped CSS classes. The form sequence reuses shared entrance keyframes;
-the verification card and code input retain their shorter scale and vertical
-treatments through dedicated classes. The verification code uses HeroUI's
-`secondary` `InputOTP` treatment so its slots remain distinct from the Card
-surface. These presentation layers have no Clerk, form-state, CAPTCHA,
-navigation, or verification-flow responsibility.
-
-#### 6.7.3 Forgot-Password Recovery Composition
-
-The forgot-password email-entry route composes
-`ForgotPasswordBrandPanelContent` into the shared desktop panel. Its transparent
-WebP presents a secured resume-access metaphor beside concise recovery copy. The
-decorative image is eagerly loaded, delivered without Next.js re-encoding, and
-fades in through the route's reduced-motion-aware CSS sequence.
-
-The email form and staged reset card replace fixed Framer Motion wrappers with
-semantic CSS targets while preserving their original durations, delays,
-translations, and card scale entrance. The reset-code control uses HeroUI's
-`secondary` `InputOTP` treatment, and the new-password fields use the matching
-`secondary` `Input` treatment, because they sit on a Card surface. This keeps
-the controls distinct in both light and dark themes without changing the global
-field tokens. These presentation changes do not alter Clerk reset state, resend
-cooldowns, password validation, or navigation.
+- Each form sets its own `autoComplete` value: `current-password` on login,
+  `new-password` on registration and forgot-password.
+- `PasswordInput` turns spellchecking off, because a password shown as plain
+  text can be sent to the browser's cloud spellchecker.
+- The registration links to `/terms` and `/privacy` open in a new tab, so a
+  half-filled form is not lost. The pages are described in
+  [ui/README.md](../../ui/README.md).
 
 ### 6.8 Password-Recovery Email Privacy
 
@@ -422,12 +331,12 @@ flow hook, while the route only selects the active controller.
 
 ## 7. Integration Points
 
-| Domain                  | Relationship                                                        | Key Interface                                               |
-| ----------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Server layouts          | `(auth)/layout.tsx` redirects a signed-in user away from the auth pages; `proxy.ts` has no matchers | `redirectIfSignedIn`                                        |
-| Dashboard               | After sign-in, user is sent to dashboard                            | `config.auth.afterSignInUrl`                                |
-| Onboarding              | After sign-up, user is sent to onboarding                           | `config.auth.afterSignUpUrl`                                |
-| SSO                     | OAuth flows can redirect back into login with `auth_reason` context | `buildLoginUrl()`                                           |
+| Domain         | Relationship                                                                                        | Key Interface                |
+| -------------- | --------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Server layouts | `(auth)/layout.tsx` redirects a signed-in user away from the auth pages; `proxy.ts` has no matchers | `redirectIfSignedIn`         |
+| Dashboard      | After sign-in, user is sent to dashboard                                                            | `config.auth.afterSignInUrl` |
+| Onboarding     | After sign-up, user is sent to onboarding                                                           | `config.auth.afterSignUpUrl` |
+| SSO            | OAuth flows can redirect back into login with `auth_reason` context                                 | `buildLoginUrl()`            |
 
 ---
 
@@ -435,12 +344,10 @@ flow hook, while the route only selects the active controller.
 
 - [x] Login controller/view split
 - [x] Register controller/view split
-- [x] Registration verification controller/view split
+- [x] Registration code step owned by `useRegisterFlow()` with a render-only view
 - [x] Forgot-password controller/view split
 - [x] Clerk status helper coverage for login and forgot-password
-- [x] Shared primary/inverse shield mark across login and registration, plus the desktop password-recovery marketing panel
-- [x] Login-only desktop resume reminder composed into the shared brand panel
-- [x] Register-only desktop resume beginning composed into the shared brand panel
+- [x] One shared `AuthCard` for login, registration, forgot-password and their code steps (2026-12-25; see the changelog for what was checked)
 - [x] Masked email context in password-recovery verification and password entry
 - [x] In-memory resend timestamp and ticking countdown state
 - [x] Success feedback after Clerk confirms a reset-code resend

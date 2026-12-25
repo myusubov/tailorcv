@@ -106,9 +106,9 @@ export function TailoringSection() {
         onStart: () => {
           gsap.fromTo(
             '[data-flip-id]',
-            { boxShadow: '0 0 0 0 rgb(11 45 35 / 0)' },
+            { boxShadow: '0 0 0 0 rgb(43 16 38 / 0)' },
             {
-              boxShadow: '0 12px 22px -10px rgb(11 45 35 / 0.35)',
+              boxShadow: '0 12px 22px -10px rgb(43 16 38 / 0.35)',
               duration: 0.35,
               yoyo: true,
               repeat: 1,
@@ -151,7 +151,7 @@ export function TailoringSection() {
       ref={rootRef}
       id="tailoring"
       aria-labelledby="tailoring-title"
-      className={`${LANDING_SECTION} landing-mat landing-on-mat text-landing-chalk scroll-mt-16`}
+      className={`${LANDING_SECTION} landing-mat text-landing-ink scroll-mt-16`}
     >
       <div
         className={`${LANDING_CONTAINER} grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]`}
@@ -160,7 +160,7 @@ export function TailoringSection() {
           <h2 id="tailoring-title" className={LANDING_HEADING}>
             One resume per job.
           </h2>
-          <p className="text-landing-chalk-muted mt-6 max-w-[30rem] text-[1.125rem] leading-[1.55]">
+          <p className="text-landing-ink-muted mt-6 max-w-120 text-[1.125rem] leading-[1.55]">
             Paste a job description and TailorCV makes a new copy fitted to it.
             It works from the analysis it already has, so nothing is read from
             GitHub again.
@@ -169,14 +169,14 @@ export function TailoringSection() {
             <InProgressTag />
           </p>
 
-          <div className="mt-12 border-t-2 border-white/18">
+          <div className="border-landing-ink/20 mt-12 border-t-2">
             {TAILORING.jobs.map(({ id, title, posting }) => (
-              <div key={id} className="border-b-2 border-white/18">
+              <div key={id} className="border-landing-ink/20 border-b-2">
                 <button
                   type="button"
                   aria-pressed={id === jobId}
                   onClick={() => pick(id)}
-                  className={`block w-full py-4 text-left transition-colors ${id === jobId ? 'text-landing-tape' : 'text-landing-chalk/55 hover:text-landing-chalk'}`}
+                  className={`block w-full py-4 text-left transition-colors ${id === jobId ? 'text-landing-action' : 'text-landing-ink-muted hover:text-landing-ink'}`}
                 >
                   <FittedTitle>{title}</FittedTitle>
                 </button>
@@ -192,7 +192,7 @@ export function TailoringSection() {
                         ) : (
                           <strong
                             key={part.mark}
-                            className="text-landing-tape font-semibold"
+                            className="text-landing-action font-semibold"
                           >
                             {part.mark}
                           </strong>
@@ -210,7 +210,7 @@ export function TailoringSection() {
           <div className="lg:sticky lg:top-24">
             <div
               ref={sheetRef}
-              className="bg-landing-sheet text-landing-ink px-6 py-8 shadow-[0_40px_60px_-24px_rgb(0_0_0/0.5)] sm:px-10 sm:py-11"
+              className="bg-landing-sheet text-landing-ink px-6 py-8 shadow-[0_40px_60px_-24px_rgb(43_16_38/0.45)] sm:px-10 sm:py-11"
             >
               <p className="landing-display text-4xl leading-none">
                 {TAILORING.name}
@@ -278,7 +278,7 @@ export function TailoringSection() {
               </ul>
             </div>
 
-            <p className="text-landing-chalk-muted mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <p className="text-landing-ink-muted mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
               <span ref={noteRef} tabIndex={-1}>
                 {job
                   ? 'Same work, new order. No skill was added.'
@@ -288,7 +288,7 @@ export function TailoringSection() {
                 <button
                   type="button"
                   onClick={() => pick(null)}
-                  className={`${LANDING_TEXT_LINK} text-landing-chalk`}
+                  className={`${LANDING_TEXT_LINK} text-landing-ink`}
                 >
                   Show the original
                 </button>

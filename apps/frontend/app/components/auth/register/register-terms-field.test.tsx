@@ -64,7 +64,6 @@ vi.mock('@heroui/react', () => ({
 function RegisterTermsFieldHarness(): ReactElement {
   const { control } = useForm<RegisterFormValues>({
     defaultValues: {
-      confirmPassword: '',
       email: '',
       password: '',
       terms: false,
@@ -92,12 +91,17 @@ describe('RegisterTermsField', () => {
     await user.click(checkbox);
 
     expect(screen.getByTestId('terms-value')).toHaveTextContent('true');
-    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute(
-      'href',
-      '#',
-    );
-    expect(
-      screen.getByRole('link', { name: 'Privacy Policy' }),
-    ).toHaveAttribute('href', '#');
+  });
+
+  it.each([
+    { name: 'Terms', href: '/terms' },
+    { name: 'Privacy Policy', href: '/privacy' },
+  ])('opens $href in a new tab from the $name link', ({ name, href }) => {
+    render(<RegisterTermsFieldHarness />);
+
+    const link = screen.getByRole('link', { name });
+
+    expect(link).toHaveAttribute('href', href);
+    expect(link).toHaveAttribute('target', '_blank');
   });
 });

@@ -140,7 +140,7 @@ export function RailSection() {
           Every version on one rail.
         </h2>
         <div className="lg:col-span-5 lg:col-start-8">
-          <p className={`${LANDING_BODY} max-w-[30rem]`}>
+          <p className={`${LANDING_BODY} max-w-120`}>
             Your first resume is a starting point. Edit it, make a tailored copy
             for each job, and keep them all together.
           </p>
@@ -153,7 +153,7 @@ export function RailSection() {
       <div className="relative mt-14 lg:mt-20">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-4 bg-linear-to-b from-[#f7faf8] via-[#aab8b1] to-[#66766e] shadow-[0_10px_14px_-6px_rgb(11_45_35/0.35)]"
+          className="absolute inset-x-0 top-0 h-4 bg-linear-to-b from-[#faf7f8] via-[#b8abb2] to-[#72626b] shadow-[0_10px_14px_-6px_rgb(43_16_38/0.35)]"
         />
         <div
           ref={railRef}
@@ -171,7 +171,7 @@ export function RailSection() {
               >
                 <Hanger />
                 <div
-                  className={`bg-landing-sheet -mt-px rounded-2xl p-3 pb-7 shadow-[0_30px_40px_-24px_rgb(11_45_35/0.4)] ${page.isWide ? 'w-[min(84vw,43rem)]' : 'w-[min(80vw,29rem)]'}`}
+                  className={`bg-landing-sheet -mt-px rounded-2xl p-3 pb-7 shadow-[0_30px_40px_-24px_rgb(43_16_38/0.4)] ${page.isWide ? 'w-[min(84vw,43rem)]' : 'w-[min(80vw,29rem)]'}`}
                 >
                   <AssetSlot
                     assetId={page.assetId}
@@ -180,7 +180,7 @@ export function RailSection() {
                   <h3 className="landing-display mt-6 px-4 text-[1.75rem] leading-none">
                     {page.title}
                   </h3>
-                  <p className="text-landing-ink-muted mt-2.5 max-w-[34rem] px-4 text-[1.0625rem] leading-normal">
+                  <p className="text-landing-ink-muted mt-2.5 max-w-136 px-4 text-[1.0625rem] leading-normal">
                     {page.body}
                   </p>
                 </div>
@@ -201,7 +201,7 @@ function Hanger() {
       viewBox="0 0 320 118"
       className="mx-auto block w-72"
       fill="none"
-      stroke="#51635b"
+      stroke="#5f5059"
       strokeWidth={5}
       strokeLinecap="round"
       strokeLinejoin="round"

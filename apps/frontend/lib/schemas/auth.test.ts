@@ -5,31 +5,30 @@ import { registerSchema } from './auth';
 
 const validRegisterInput = {
   email: 'new-user@example.com',
-  password: 'Password123!',
-  confirmPassword: 'Password123!',
+  password: 'Passw0rd',
   terms: true,
 };
 
 describe('registerSchema', () => {
-  it('accepts matching password confirmation', () => {
+  it('accepts a password of exactly 8 characters', () => {
     const result = registerSchema.safeParse(validRegisterInput);
 
     expect(result.success).toBe(true);
   });
 
-  it('rejects mismatched password confirmation on the confirmPassword field', () => {
+  it('rejects a password of 7 characters with the length message on the password field', () => {
     const result = registerSchema.safeParse({
       ...validRegisterInput,
-      confirmPassword: 'Different123!',
+      password: 'Passw0r',
     });
 
     expect(result.success).toBe(false);
     if (!result.success) {
       const tree = z.treeifyError(result.error);
 
-      expect(tree.properties?.confirmPassword?.errors).toContain(
-        'Passwords do not match',
-      );
+      expect(tree.properties?.password?.errors).toEqual([
+        'Password must be at least 8 characters',
+      ]);
     }
   });
 });

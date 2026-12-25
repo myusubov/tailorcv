@@ -21,11 +21,16 @@ export const ASSETS = {
   },
 } as const;
 
+export const CONTACT_EMAIL = 'me@muradyusubov.dev';
+
 export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
+  FORGOT_PASSWORD: '/forgot-password',
   ONBOARDING: '/onboarding',
   RESUMES: '/resumes',
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
 } as const;
 
 // Export individual constants for easy access

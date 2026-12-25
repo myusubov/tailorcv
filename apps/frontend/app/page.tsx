@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { archivo } from '@/lib/fonts/archivo';
+
 import {
   FinalCta,
   Hero,
@@ -12,7 +14,7 @@ import {
   TailoringSection,
   TapeSection,
 } from './components/landing';
-import { archivo, jetbrainsMono } from './components/landing/landing-fonts';
+import { jetbrainsMono } from './components/landing/landing-fonts';
 
 const TITLE = 'TailorCV: resumes written from your GitHub repositories';
 const DESCRIPTION =

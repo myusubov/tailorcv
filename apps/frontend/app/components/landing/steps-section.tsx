@@ -183,7 +183,7 @@ export function StepsSection() {
           data-seam="stitches"
           mask="url(#seam-mask)"
           fill="none"
-          stroke="var(--landing-thread-coral)"
+          stroke="var(--landing-stitch)"
           strokeWidth={5}
           strokeLinecap="round"
           strokeDasharray="20 15"
@@ -191,9 +191,9 @@ export function StepsSection() {
         <g data-seam="needle" style={{ visibility: 'hidden' }}>
           <path
             d="M-10 0C-10-5-4-6 8-6 44-5 80-2 112 0 80 2 44 5 8 6-4 6-10 5-10 0Z"
-            fill="#c3cfca"
+            fill="#cbbfc6"
           />
-          <path d="M-10 0C-10-5-4-6 8-6 44-5 80-2 112 0Z" fill="#eef3f0" />
+          <path d="M-10 0C-10-5-4-6 8-6 44-5 80-2 112 0Z" fill="#f3edf0" />
           <path
             d="M-3 0H14"
             stroke="var(--landing-ink)"

@@ -54,7 +54,7 @@ const UNIT = 100;
 const CAMERA_DISTANCE = 17;
 const THREAD_SEGMENTS = 90;
 const REPIN_DELAY = 4.5;
-const SHADOW_OPACITY = 0.34;
+const SHADOW_OPACITY = 0.24;
 
 interface LoomOptions {
   canvas: HTMLCanvasElement;
@@ -117,7 +117,7 @@ export function createLoomScene({
     uWeave: { value: 0 },
     uBandEnds: { value: THREAD_BANDS.map((band) => band.end) },
     uBandColors: { value: bandColors },
-    uInk: { value: hexToVector('#0b2d23') },
+    uInk: { value: hexToVector('#2b1026') },
   };
   const clothMaterial = new ShaderMaterial({
     defines: { BANDS: THREAD_BANDS.length },
@@ -137,13 +137,13 @@ export function createLoomScene({
   const headGeometry = new SphereGeometry(0.085, 32, 24);
   const needleGeometry = new CylinderGeometry(0.011, 0.006, 0.5, 10);
   const headMaterial = new MeshPhysicalMaterial({
-    color: '#ff5a38',
+    color: '#d9481f',
     roughness: 0.28,
     clearcoat: 1,
     clearcoatRoughness: 0.12,
   });
   const needleMaterial = new MeshStandardMaterial({
-    color: '#dfe7e3',
+    color: '#e8e0e4',
     metalness: 0.7,
     roughness: 0.25,
   });
@@ -177,7 +177,7 @@ export function createLoomScene({
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.radius = 7;
   key.shadow.bias = -0.002;
-  const fill = new DirectionalLight('#bfe9d6', 1.1);
+  const fill = new DirectionalLight('#f3d3e4', 1.1);
   fill.position.set(6, -2, 8);
   scene.add(key, key.target, fill);
 
@@ -185,7 +185,7 @@ export function createLoomScene({
     new PlaneGeometry(60, 40),
     new ShadowMaterial({
       opacity: 0,
-      color: '#02160f',
+      color: '#2b1026',
       depthWrite: false,
     }),
   );
@@ -214,7 +214,8 @@ export function createLoomScene({
     uPointerForce: { value: 0 },
     uThickness: { value: isSmall ? 0.013 : 0.017 },
     uShadowOffset: { value: new Vector3() },
-    uGround: { value: hexToVector('#0a4c3a') },
+    // Must match --landing-mat in globals.css.
+    uGround: { value: hexToVector('#f5ece9') },
   };
 
   const threadGeometry = new InstancedBufferGeometry();

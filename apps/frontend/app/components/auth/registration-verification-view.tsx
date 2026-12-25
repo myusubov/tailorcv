@@ -1,9 +1,8 @@
 'use client';
 
-import { Button, Card, InputOTP, Spinner, Tooltip } from '@heroui/react';
-import { Icon } from '@iconify/react';
+import { Button, Spinner } from '@heroui/react';
 
-import { AnimatedError } from '@/app/components/ui';
+import { AuthCodeInput } from './auth-code-input';
 
 export interface RegistrationVerificationViewProps {
   code: string;
@@ -16,12 +15,7 @@ export interface RegistrationVerificationViewProps {
   onSubmit: (event: React.FormEvent) => Promise<void>;
 }
 
-/**
- * Renders the email-code verification step for the active registration flow.
- *
- * @param props - Verification state, request flags, and flow callbacks.
- * @returns The OTP card with resend, correction, and submit controls.
- */
+/** Renders the sign-up email-code form that sits inside `AuthCard`. */
 export function RegistrationVerificationView({
   code,
   email,
@@ -33,93 +27,56 @@ export function RegistrationVerificationView({
   onSubmit,
 }: RegistrationVerificationViewProps) {
   return (
-    <div className="flex flex-col items-center justify-center">
-      <div className="auth-register-verification-enter w-full">
-        <Card className="w-full">
-          <Card.Header className="flex flex-col gap-1 text-center">
-            <Card.Title className="text-2xl">Check your email</Card.Title>
-            <Card.Description>
-              We&apos;ve sent a 6-digit code to{' '}
-              <span className="relative inline-flex items-center justify-center">
-                <span className="text-foreground font-medium">{email}</span>
-                <Tooltip delay={500}>
-                  <Button
-                    isIconOnly
-                    className="text-muted hover:text-foreground bg-overlay/90 absolute -top-4 -right-4 size-5"
-                    onClick={onGoBack}
-                  >
-                    <Icon icon="lucide:undo-2" className="size-3" />
-                  </Button>
-                  <Tooltip.Content className="bg-overlay text-overlay-foreground shadow-overlay">
-                    Wrong email address ? Change it back
-                  </Tooltip.Content>
-                </Tooltip>
-              </span>
-            </Card.Description>
-          </Card.Header>
-          <Card.Content>
-            <form onSubmit={onSubmit} className="flex flex-col gap-6">
-              <div className="auth-register-verification-code-enter flex justify-center pt-4">
-                <InputOTP
-                  aria-label="Verification code"
-                  maxLength={6}
-                  value={code}
-                  onChange={onCodeChange}
-                  pattern="^[0-9]*$"
-                  inputMode="numeric"
-                  className="justify-center"
-                  variant="secondary"
-                >
-                  <InputOTP.Group>
-                    <InputOTP.Slot index={0} />
-                    <InputOTP.Slot index={1} />
-                    <InputOTP.Slot index={2} />
-                  </InputOTP.Group>
-                  <InputOTP.Group>
-                    <InputOTP.Slot index={3} />
-                    <InputOTP.Slot index={4} />
-                    <InputOTP.Slot index={5} />
-                  </InputOTP.Group>
-                </InputOTP>
-              </div>
+    <>
+      <p className="text-muted -mt-3.5 text-center text-[0.9375rem] wrap-break-word">
+        We sent a 6-digit code to{' '}
+        <span className="text-foreground font-medium">{email}</span>
+      </p>
 
-              <Button
-                type="submit"
-                isDisabled={code.length !== 6 || isVerifying || isResending}
-                className="group w-full shadow-sm"
-              >
-                {isVerifying ? (
-                  <>
-                    <Spinner color="current" size="sm" />
-                    Verifying...
-                  </>
-                ) : (
-                  <>
-                    Verify Email
-                    <Icon
-                      icon="lucide:arrow-right"
-                      className="size-4 transition-all group-hover:translate-x-1"
-                    />
-                  </>
-                )}
-              </Button>
-            </form>
-          </Card.Content>
-          <Card.Footer className="border-divider flex-col gap-2 border-t pt-4">
-            <p className="text-muted text-center text-sm">
-              Didn&apos;t receive the code?{' '}
-              <button
-                type="button"
-                className="text-accent cursor-pointer font-medium hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                onClick={onResend}
-                disabled={isResending || isVerifying}
-              >
-                {isResending ? 'Resending...' : 'Resend code'}
-              </button>
-            </p>
-          </Card.Footer>
-        </Card>
+      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <AuthCodeInput
+          label="Verification code"
+          value={code}
+          onChange={onCodeChange}
+        />
+
+        <Button
+          type="submit"
+          fullWidth
+          isDisabled={code.length !== 6 || isVerifying || isResending}
+          className="rounded-field h-11.5 text-base font-semibold"
+        >
+          {isVerifying ? (
+            <>
+              <Spinner color="current" size="sm" />
+              Verifying...
+            </>
+          ) : (
+            'Verify Email'
+          )}
+        </Button>
+      </form>
+
+      <div className="text-muted flex flex-col items-center gap-3 text-[0.9375rem]">
+        <p>
+          Didn&apos;t receive the code?{' '}
+          <button
+            type="button"
+            className="text-accent cursor-pointer font-medium underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={onResend}
+            disabled={isResending || isVerifying}
+          >
+            {isResending ? 'Resending...' : 'Resend code'}
+          </button>
+        </p>
+        <button
+          type="button"
+          className="cursor-pointer underline-offset-4 hover:underline"
+          onClick={onGoBack}
+        >
+          Use a different email
+        </button>
       </div>
-    </div>
+    </>
   );
 }

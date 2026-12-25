@@ -1,22 +1,16 @@
 import { z } from 'zod';
 
-export const registerSchema = z
-  .object({
-    email: z.email('Invalid email address'),
-    password: z
-      .string()
-      .trim()
-      .min(1, 'Password is required')
-      .min(8, 'Password must be at least 8 characters'),
-    confirmPassword: z.string().trim().min(1, 'Please confirm your password'),
-    terms: z.boolean().refine((val) => val === true, {
-      message: 'You must agree to the terms',
-    }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  });
+export const registerSchema = z.object({
+  email: z.email('Invalid email address'),
+  password: z
+    .string()
+    .trim()
+    .min(1, 'Password is required')
+    .min(8, 'Password must be at least 8 characters'),
+  terms: z.boolean().refine((val) => val === true, {
+    message: 'You must agree to the terms',
+  }),
+});
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 

@@ -32,8 +32,8 @@ test.describe('Auth smoke flows', () => {
     await expectAuthPage({
       page,
       path: '/login',
-      heading: 'Welcome back',
-      primaryButtonName: 'Sign In',
+      heading: 'Sign in to TailorCV',
+      primaryButtonName: 'Sign in',
     });
 
     await expect(page.getByLabel('Email')).toBeVisible();
@@ -47,15 +47,12 @@ test.describe('Auth smoke flows', () => {
     await expectAuthPage({
       page,
       path: '/register',
-      heading: /^(Start with your story\.|Create account)$/,
-      primaryButtonName: 'Create Account',
+      heading: 'Create account',
+      primaryButtonName: 'Create account',
     });
 
     await expect(page.getByLabel('Email')).toBeVisible();
     await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
-    await expect(
-      page.getByLabel('Confirm password', { exact: true }),
-    ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Continue with Apple' }),
     ).toBeVisible();

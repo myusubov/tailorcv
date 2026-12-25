@@ -8,13 +8,13 @@ import { LOGOS, ROUTES } from '@/lib/config/constants';
 
 import { MOTION_OK } from './gsap';
 import {
-  LANDING_BUTTON_INK,
+  LANDING_BUTTON_PAPER,
   LANDING_CONTAINER,
   LANDING_TEXT_LINK,
 } from './landing-styles';
-import type { JacketScene } from './three/jacket-scene';
+import type { LogoScene } from './three/logo-scene';
 
-/** Renders the closing call to action beside the logo as a sewn jacket that can be spun. */
+/** Renders the closing call to action beside the logo as a sewn patch that can be spun. */
 export function FinalCta() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isFlat, setIsFlat] = useState(false);
@@ -22,33 +22,33 @@ export function FinalCta() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let scene: JacketScene | null = null;
+    let scene: LogoScene | null = null;
     let isCancelled = false;
 
-    // Loads a screen early; the halves come together once most of the jacket is visible.
+    // Loads a screen early; the patch turns to the front once most of the canvas is visible.
     const loader = new IntersectionObserver(
       (entries) => {
         if (!entries.at(-1)?.isIntersecting) return;
         loader.disconnect();
-        void import('./three/jacket-scene')
-          .then(({ createJacketScene }) => {
+        void import('./three/logo-scene')
+          .then(({ createLogoScene }) => {
             if (isCancelled) return;
-            scene = createJacketScene({
+            scene = createLogoScene({
               canvas,
               isStill: !window.matchMedia(MOTION_OK).matches,
             });
-            if (scene) joiner.observe(canvas);
+            if (scene) revealer.observe(canvas);
             else setIsFlat(true);
           })
           .catch(() => setIsFlat(true));
       },
       { rootMargin: '100% 0px' },
     );
-    const joiner = new IntersectionObserver(
+    const revealer = new IntersectionObserver(
       (entries) => {
         if (!entries.at(-1)?.isIntersecting) return;
-        joiner.disconnect();
-        scene?.join();
+        revealer.disconnect();
+        scene?.reveal();
       },
       { threshold: 0.55 },
     );
@@ -57,7 +57,7 @@ export function FinalCta() {
     return () => {
       isCancelled = true;
       loader.disconnect();
-      joiner.disconnect();
+      revealer.disconnect();
       scene?.dispose();
     };
   }, []);
@@ -65,10 +65,10 @@ export function FinalCta() {
   return (
     <section
       aria-labelledby="cta-title"
-      className="bg-landing-tape text-landing-ink overflow-hidden"
+      className="landing-on-dark bg-landing-action overflow-hidden text-white"
     >
       <div
-        className={`${LANDING_CONTAINER} grid lg:min-h-[46rem] lg:grid-cols-12 lg:items-center`}
+        className={`${LANDING_CONTAINER} grid lg:min-h-184 lg:grid-cols-12 lg:items-center`}
       >
         <div className="relative z-10 pt-24 lg:col-span-6 lg:py-32">
           <h2
@@ -77,14 +77,14 @@ export function FinalCta() {
           >
             Your repositories are the first draft.
           </h2>
-          <p className="mt-7 max-w-[28rem] text-[1.1875rem] leading-[1.45]">
+          <p className="mt-7 max-w-md text-[1.1875rem] leading-[1.45]">
             Connect GitHub, pick up to three repositories and get your first
             resume. It’s free, with no plans to choose from.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Link
               href={ROUTES.REGISTER}
-              className={`${LANDING_BUTTON_INK} inline-flex h-13 px-7 text-[1.0625rem]`}
+              className={`${LANDING_BUTTON_PAPER} inline-flex h-13 px-7 text-[1.0625rem]`}
             >
               Create your resume
             </Link>
@@ -94,10 +94,10 @@ export function FinalCta() {
           </div>
         </div>
 
-        <div className="relative h-[26rem] sm:h-[34rem] lg:col-span-6 lg:h-full lg:min-h-[46rem]">
+        <div className="relative h-104 sm:h-136 lg:col-span-6 lg:h-full lg:min-h-184">
           {isFlat ? (
             <Image
-              src={LOGOS.TAILORCV_PRIMARY}
+              src={LOGOS.TAILORCV_INVERSE}
               alt=""
               fill
               unoptimized

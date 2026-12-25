@@ -12,10 +12,6 @@ vi.mock('@/app/components/auth/login', () => ({
   VerificationView: () => <div data-testid="login-verification-view" />,
 }));
 
-vi.mock('@/app/components/auth/login/login-brand-panel-content', () => ({
-  LoginBrandPanelContent: () => <div data-testid="login-branding" />,
-}));
-
 vi.mock('@/lib/config', () => ({
   config: {
     auth: {
@@ -35,7 +31,6 @@ describe('LoginPage', () => {
 
     render(<LoginPage />);
 
-    expect(screen.getByTestId('login-branding')).toBeTruthy();
     expect(screen.getByTestId('login-form-view')).toBeTruthy();
     expect(screen.queryByTestId('login-verification-view')).toBeNull();
   });

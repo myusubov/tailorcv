@@ -106,7 +106,8 @@ export const THREAD_FRAGMENT = /* glsl */ `
     vec3 color = vColor * light + glint * tube * 0.28;
 
     float isOther = 1.0 - step(abs(vBand - uFocus), 0.5);
-    color = mix(color, uGround * (0.7 + light * 0.75), isOther * uFocusAmount * 0.86);
+    // Kept below 1, so a faded thread stays slightly darker than the light mat behind it.
+    color = mix(color, uGround * (0.72 + light * 0.2), isOther * uFocusAmount * 0.86);
 
     float alpha = 1.0 - smoothstep(1.0 - fwidth(vSide) * 1.2, 1.0, abs(vSide));
     gl_FragColor = vec4(color, alpha);
@@ -118,7 +119,7 @@ export const THREAD_SHADOW_FRAGMENT = /* glsl */ `
   ${THREAD_COMMON}
   void main() {
     if (vAlong > uGrow * 1.12 - vSeed.x * 0.12) discard;
-    gl_FragColor = vec4(0.0, 0.07, 0.05, 0.14 * (1.0 - smoothstep(0.9, 1.0, vAlong)) * (1.0 - vSide * vSide));
+    gl_FragColor = vec4(0.17, 0.06, 0.15, 0.1 * (1.0 - smoothstep(0.9, 1.0, vAlong)) * (1.0 - vSide * vSide));
   }
 `;
 
@@ -178,9 +179,9 @@ export const CLOTH_FRAGMENT = /* glsl */ `
     float over = mod(id.x + id.y, 2.0);
     float relief = mix(cos(f.x * 6.283) * 0.5 + 0.5, cos(f.y * 6.283) * 0.5 + 0.5, over);
     float detail = 1.0 - smoothstep(0.22, 0.55, max(fwidth(cell.x), fwidth(cell.y)));
-    float weave = mix(1.0, 0.8 + relief * 0.26, detail);
+    float weave = mix(1.0, 0.88 + relief * 0.2, detail);
 
-    vec3 chalk = vec3(0.975, 0.985, 0.96);
+    vec3 chalk = vec3(1.0, 0.995, 0.99);
     vec3 color = chalk;
 
     // Coloured threads run in from the left edge, each for its own length, then turn to white.
@@ -190,18 +191,18 @@ export const CLOTH_FRAGMENT = /* glsl */ `
     color = mix(color, bandColor, max(dyed, fresh * 0.9));
 
     float isFocused = step(abs(band - uFocus), 0.5) * uFocusAmount;
-    color = mix(color, mix(chalk, bandColor, 0.62), isFocused * (1.0 - dyed));
+    color = mix(color, mix(chalk, bandColor, 0.3), isFocused * (1.0 - dyed));
 
     float ink = (1.0 - texture2D(uPrint, vUv).r) * printed;
     color = mix(color, uInk, ink * (gl_FrontFacing ? 0.95 : 0.14) * (0.9 + 0.1 * relief));
-    color = mix(color, chalk * 0.9, (1.0 - woven));
+    color = mix(color, mix(chalk, uInk, 0.35), (1.0 - woven));
 
     vec3 toLight = normalize(vec3(-0.55, 0.62, 0.72));
     vec3 toEye = normalize(cameraPosition - vWorld);
     float diffuse = dot(normal, toLight);
-    float shade = 0.36 + 0.78 * smoothstep(-0.35, 1.0, diffuse);
+    float shade = 0.42 + 0.76 * smoothstep(-0.35, 1.0, diffuse);
     float sheen = pow(1.0 - max(dot(normal, toEye), 0.0), 3.0) * 0.22;
-    color = color * shade * weave + sheen * vec3(0.8, 1.0, 0.9);
+    color = color * shade * weave + sheen * vec3(1.0, 0.9, 0.96);
 
     gl_FragColor = vec4(color, alpha);
   }

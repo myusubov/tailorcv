@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
-import { Card, InputOTP, Button, Spinner } from '@heroui/react';
+import { Button, Spinner } from '@heroui/react';
+
+import { AuthCodeInput } from '../auth-code-input';
 
 interface VerificationViewProps {
   code: string;
@@ -11,6 +12,7 @@ interface VerificationViewProps {
   onBack: () => void;
 }
 
+/** Renders the login email-code form that sits inside `AuthCard`. */
 export function VerificationView({
   code,
   onCodeChange,
@@ -21,83 +23,51 @@ export function VerificationView({
   onBack,
 }: VerificationViewProps) {
   return (
-    <div className="bg-background flex min-h-screen flex-col items-center justify-center p-4 sm:p-8">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-[400px]"
-      >
-        <Card className="w-full">
-          <Card.Header className="flex flex-col gap-1 text-center">
-            <Card.Title className="text-2xl">Verify your identity</Card.Title>
-            <Card.Description>
-              Enter the 6-digit code we sent to your email
-            </Card.Description>
-          </Card.Header>
-          <Card.Content>
-            <form onSubmit={onSubmit} className="flex flex-col gap-6">
-              <div className="flex justify-center py-4">
-                <InputOTP
-                  maxLength={6}
-                  value={code}
-                  onChange={onCodeChange}
-                  pattern="^[0-9]*$"
-                  inputMode="numeric"
-                  className="justify-center"
-                  variant="secondary"
-                >
-                  <InputOTP.Group>
-                    <InputOTP.Slot index={0} />
-                    <InputOTP.Slot index={1} />
-                    <InputOTP.Slot index={2} />
-                  </InputOTP.Group>
-                  <InputOTP.Group>
-                    <InputOTP.Slot index={3} />
-                    <InputOTP.Slot index={4} />
-                    <InputOTP.Slot index={5} />
-                  </InputOTP.Group>
-                </InputOTP>
-              </div>
+    <>
+      <form onSubmit={onSubmit} className="flex flex-col gap-6">
+        <AuthCodeInput
+          label="Verification code"
+          value={code}
+          onChange={onCodeChange}
+        />
 
-              <Button
-                type="submit"
-                isDisabled={code.length !== 6 || isVerifying}
-                className="w-full shadow-sm"
-              >
-                {isVerifying ? (
-                  <>
-                    <Spinner color="current" size="sm" />
-                    Verifying...
-                  </>
-                ) : (
-                  'Complete Sign In'
-                )}
-              </Button>
-            </form>
-          </Card.Content>
-          <Card.Footer className="border-divider flex-col gap-2 border-t pt-4">
-            <p className="text-muted text-center text-sm">
-              Didn&apos;t receive the code?{' '}
-              <button
-                type="button"
-                className="text-accent cursor-pointer font-medium hover:underline disabled:opacity-50"
-                onClick={onResend}
-                disabled={isResending}
-              >
-                {isResending ? 'Resending...' : 'Resend code'}
-              </button>
-            </p>
-            <button
-              type="button"
-              className="text-muted mt-2 text-sm hover:underline"
-              onClick={onBack}
-            >
-              Back to Sign In
-            </button>
-          </Card.Footer>
-        </Card>
-      </motion.div>
-    </div>
+        <Button
+          type="submit"
+          fullWidth
+          isDisabled={code.length !== 6 || isVerifying}
+          className="rounded-field h-11.5 text-base font-semibold"
+        >
+          {isVerifying ? (
+            <>
+              <Spinner color="current" size="sm" />
+              Verifying...
+            </>
+          ) : (
+            'Complete sign in'
+          )}
+        </Button>
+      </form>
+
+      <div className="text-muted flex flex-col items-center gap-3 text-[0.9375rem]">
+        <p>
+          Didn&apos;t receive the code?{' '}
+          <button
+            type="button"
+            className="text-accent cursor-pointer font-medium underline-offset-4 hover:underline disabled:opacity-50"
+            onClick={onResend}
+            disabled={isResending}
+          >
+            {isResending ? 'Resending...' : 'Resend code'}
+          </button>
+        </p>
+        <button
+          type="button"
+          className="cursor-pointer underline-offset-4 hover:underline"
+          onClick={onBack}
+        >
+          Back to sign in
+        </button>
+      </div>
+    </>
   );
 }
