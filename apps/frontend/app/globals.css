@@ -326,6 +326,73 @@ body {
   }
 }
 
+.brand-backdrop {
+  background: linear-gradient(
+    to bottom,
+    #2b1026,
+    #5c1a50 38%,
+    #a03680 66%,
+    #e57aa6 86%,
+    #ee8a5a
+  );
+}
+
+/* The delay keeps the loader hidden on fast loads. With reduced motion the mark stays still. */
+.logo-loader {
+  animation: logo-loader-appear 200ms ease-out 300ms both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-loader-lines path {
+    stroke-dasharray: 1;
+    animation: logo-loader-draw 2.4s ease-in-out 300ms infinite both;
+  }
+
+  .logo-loader-fill {
+    animation: logo-loader-fill 2.4s ease-in-out 300ms infinite both;
+  }
+}
+
+@keyframes logo-loader-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes logo-loader-draw {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  50%,
+  85% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes logo-loader-fill {
+  0%,
+  45% {
+    opacity: 0;
+  }
+
+  65%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════════
  * LANDING PAGE
  * Light-only "cutting table" page; `.light` on its wrapper keeps HeroUI parts light

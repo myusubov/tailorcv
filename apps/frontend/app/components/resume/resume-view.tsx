@@ -2,9 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { ResumeGenerating } from '@/app/components/resume/generating/resume-generating';
+import { ResumeReady } from '@/app/components/resume/ready/resume-ready';
 import { ResumeFailed } from '@/app/components/resume/resume-failed';
-import { ResumeGenerating } from '@/app/components/resume/resume-generating';
-import { ResumeReady } from '@/app/components/resume/resume-ready';
 import { resumeQueries } from '@/lib/queries/resumes.queries';
 import type { GetResumeOutput } from '@/lib/types/resumes';
 

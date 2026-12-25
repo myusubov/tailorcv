@@ -14,7 +14,7 @@ export default async function ResumePage(props: PageProps<'/resumes/[id]'>) {
   if (!result.ok) {
     if (result.status === 404) notFound();
     // Not thrown: in production error.tsx gets no status or code from a server error.
-    return <ResumeLoadError error={result.error} />;
+    return <ResumeLoadError />;
   }
 
   return <ResumeView resume={result.data} />;

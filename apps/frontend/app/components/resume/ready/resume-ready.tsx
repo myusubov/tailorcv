@@ -1,6 +1,8 @@
 import { ResumePageMain } from '@/app/components/resume/resume-page-main';
 import type { GetResumeOutput } from '@/lib/types/resumes';
 
+import { ResumeSection } from './resume-section';
+
 /** Shows the finished resume, naming any repository that was left out as unreadable. */
 export function ResumeReady({ resume }: { resume: GetResumeOutput }) {
   const { headline, summary, skillGroups, projects, repositories } = resume;
@@ -32,13 +34,13 @@ export function ResumeReady({ resume }: { resume: GetResumeOutput }) {
         </h1>
 
         {summary && (
-          <Section title="Summary">
+          <ResumeSection title="Summary">
             <p className="text-foreground leading-relaxed">{summary}</p>
-          </Section>
+          </ResumeSection>
         )}
 
         {skillGroups.length > 0 && (
-          <Section title="Skills">
+          <ResumeSection title="Skills">
             <dl className="flex flex-col gap-2">
               {skillGroups.map((group) => (
                 <div key={group.id}>
@@ -47,11 +49,11 @@ export function ResumeReady({ resume }: { resume: GetResumeOutput }) {
                 </div>
               ))}
             </dl>
-          </Section>
+          </ResumeSection>
         )}
 
         {projects.length > 0 && (
-          <Section title="Projects">
+          <ResumeSection title="Projects">
             {projects.map((project) => (
               <article key={project.id} className="flex flex-col gap-2">
                 <h3 className="text-foreground font-medium">{project.name}</h3>
@@ -80,23 +82,9 @@ export function ResumeReady({ resume }: { resume: GetResumeOutput }) {
                 </ul>
               </article>
             ))}
-          </Section>
+          </ResumeSection>
         )}
       </div>
     </ResumePageMain>
-  );
-}
-
-type SectionProps = {
-  title: string;
-  children: React.ReactNode;
-};
-
-function Section({ title, children }: SectionProps) {
-  return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-foreground text-lg font-semibold">{title}</h2>
-      {children}
-    </section>
   );
 }
