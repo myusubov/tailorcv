@@ -2,16 +2,16 @@
 
 import { useRef, useState } from 'react';
 
-import { Flip, gsap, MOTION_OK, ScrollTrigger, useGSAP } from './gsap';
-import { InProgressTag } from './in-progress-tag';
-import { CLOTH_PRINT, TAILORING } from './landing-content';
+import { Flip, gsap, MOTION_OK, ScrollTrigger, useGSAP } from '../gsap';
+import { InProgressTag } from '../in-progress-tag';
+import { CLOTH_PRINT, TAILORING } from '../landing-content';
 import {
   LANDING_CONTAINER,
   LANDING_HEADING,
   LANDING_SECTION,
   LANDING_TEXT_LINK,
-} from './landing-styles';
-import { useFittedWidth } from './use-fitted-width';
+} from '../landing-styles';
+import { FittedTitle } from './fitted-title';
 
 const ORIGINAL = {
   headline: 'Full-Stack TypeScript Engineer | Next.js, Express',
@@ -298,20 +298,5 @@ export function TailoringSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** Sets a job title to exactly the column's width by adjusting the letters, not the size. */
-function FittedTitle({ children }: { children: string }) {
-  const ref = useFittedWidth<HTMLSpanElement>();
-  return (
-    <span className="block overflow-hidden pb-[0.14em] text-[clamp(2rem,5vw,3.875rem)] leading-[1.02]">
-      <span
-        ref={ref}
-        className="landing-display inline-block whitespace-nowrap"
-      >
-        {children}
-      </span>
-    </span>
   );
 }

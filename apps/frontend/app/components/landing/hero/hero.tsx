@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ROUTES } from '@/lib/config/constants';
 
-import { gsap, MOTION_OK, useGSAP } from './gsap';
-import { CLOTH_PRINT, getBandStart, THREAD_BANDS } from './landing-content';
-import { LANDING_BUTTON_PLUM, LANDING_CONTAINER } from './landing-styles';
-import type { LoomScene } from './three/loom-scene';
+import { gsap, MOTION_OK, useGSAP } from '../gsap';
+import { getBandStart, THREAD_BANDS } from '../landing-content';
+import { LANDING_BUTTON_PLUM, LANDING_CONTAINER } from '../landing-styles';
+import type { LoomScene } from '../three/loom-scene';
+import { SampleResume } from './sample-resume';
 
 /** `still` is a single finished frame, for people who prefer reduced motion. */
 type SceneStatus = 'loading' | 'ready' | 'still' | 'unavailable';
@@ -36,7 +37,7 @@ export function Hero() {
     let isCancelled = false;
 
     // Three.js loads after the page is readable, so it never delays the headline.
-    void import('./three/loom-scene')
+    void import('../three/loom-scene')
       .then(({ createLoomScene }) => {
         const canvas = canvasRef.current;
         const anchor = anchorRef.current;
@@ -264,42 +265,5 @@ export function Hero() {
         </figure>
       </div>
     </section>
-  );
-}
-
-/** The cloth's text as real markup: read by screen readers, and shown when the 3D scene can't run. */
-function SampleResume({ isVisible }: { isVisible: boolean }) {
-  const { name, contact, headline, summary, skills, project } = CLOTH_PRINT;
-
-  return (
-    <div
-      className={
-        isVisible
-          ? 'bg-landing-sheet text-landing-ink p-7 text-[0.8125rem] leading-normal shadow-2xl'
-          : 'sr-only'
-      }
-    >
-      <p className="text-xl font-bold">{name}</p>
-      <p>{contact}</p>
-      <p className="mt-3 text-base font-semibold">{headline}</p>
-      <p>{summary}</p>
-      <p className="mt-3 font-bold">Skills</p>
-      <ul>
-        {skills.map(({ group, items }) => (
-          <li key={group}>
-            {group}: {items}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 font-bold">Projects</p>
-      <p>
-        {project.name}, {project.tech}
-      </p>
-      <ul className="list-disc pl-4">
-        {project.bullets.map((bullet) => (
-          <li key={bullet}>{bullet}</li>
-        ))}
-      </ul>
-    </div>
   );
 }

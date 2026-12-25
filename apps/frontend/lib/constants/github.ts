@@ -17,5 +17,9 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   CSS: '#563d7c',
 };
 
+/** Where a user changes repository access or unsuspends the TailorCV GitHub app. */
+export const GITHUB_APP_SETTINGS_URL =
+  'https://github.com/settings/installations';
+
 /** Marks which repository or file a resume line comes from, in slot order. */
 export const RESUME_LINE_COLORS = ['#762366', '#d9481f', '#b07310'] as const;

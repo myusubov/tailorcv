@@ -2,15 +2,16 @@
 
 import { useRef } from 'react';
 
-import { AssetSlot } from './asset-slot';
-import { gsap, MOTION_OK, useGSAP } from './gsap';
-import { InProgressTag } from './in-progress-tag';
-import { WORKSPACE_PAGES } from './landing-content';
+import { AssetSlot } from '../asset-slot';
+import { gsap, MOTION_OK, useGSAP } from '../gsap';
+import { InProgressTag } from '../in-progress-tag';
+import { WORKSPACE_PAGES } from '../landing-content';
 import {
   LANDING_BODY,
   LANDING_CONTAINER,
   LANDING_HEADING,
-} from './landing-styles';
+} from '../landing-styles';
+import { Hanger } from './hanger';
 
 /** How strongly a hanging page reacts to the rail moving, and how it settles. */
 const SWING = { push: 0.0085, stiffness: 70, damping: 3.4, maxAngle: 13 };
@@ -190,24 +191,5 @@ export function RailSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** A wire hanger whose hook goes over the rail. */
-function Hanger() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 320 118"
-      className="mx-auto block w-72"
-      fill="none"
-      stroke="#5f5059"
-      strokeWidth={5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M146 20C142 6 152 2 160 2C172 2 178 12 174 22C171 31 160 33 160 46V54" />
-      <path d="M160 54L22 116H298L160 54Z" />
-    </svg>
   );
 }

@@ -1,58 +1,100 @@
-import React from 'react';
-import { AlertCircle, ArrowLeft, RefreshCcw } from 'lucide-react';
-import { Button } from '@heroui/react';
-import { ApiRequestError } from '@/lib/api/result';
+'use client';
+
+import type { ReactNode } from 'react';
+import { Button, Spinner } from '@heroui/react';
+import Image from 'next/image';
+
+import { BrandLockup } from '@/app/components/ui/brand-lockup';
+import type { ApiRequestError } from '@/lib/api/result';
 import { retrieveErrorMessage } from '@/lib/utils/error-toast';
 
 interface ErrorStateProps {
-  error?: { code: string; message: string } | ApiRequestError | null;
+  /** Path of a 376×220 picture made for this error. */
+  image?: string;
   title?: string;
   description?: string;
+  error?: { code: string; message: string } | ApiRequestError | null;
   onRetry?: () => void;
-  onBack?: () => void;
+  isRetrying?: boolean;
   retryLabel?: string;
-  backLabel?: string;
-  className?: string;
+  /** Use `outline` when `action` is the better way forward. */
+  retryVariant?: 'primary' | 'outline';
+  /** Shown between the message and the buttons. */
+  details?: ReactNode;
+  /** An action that is not a click handler, such as a link. */
+  action?: ReactNode;
 }
 
-export const ErrorState = ({
-  error,
+/**
+ * Renders an error as a centered card that covers the whole window.
+ * `description` wins over the message derived from `error`.
+ */
+export function ErrorState({
+  image,
   title = 'Something went wrong',
   description,
+  error,
   onRetry,
-  onBack,
-  retryLabel = 'Try Again',
-  backLabel = 'Go Back',
-  className = '',
-}: ErrorStateProps) => {
-  const errorMessage =
-    description || (error ? retrieveErrorMessage(error) : null);
+  isRetrying = false,
+  retryLabel = 'Try again',
+  retryVariant = 'primary',
+  details,
+  action,
+}: ErrorStateProps) {
+  const message = description ?? retrieveErrorMessage(error);
 
   return (
-    <div
-      className={`animate-in fade-in zoom-in flex h-svh flex-col items-center justify-center px-4 py-12 text-center duration-300 ${className}`}
-    >
-      <div className="bg-danger-soft mb-6 rounded-full p-4">
-        <AlertCircle className="text-danger size-12" />
-      </div>
-      <h3 className="mb-2 text-xl font-semibold">{title}</h3>
-      {errorMessage && (
-        <p className="text-muted mb-8 max-w-md">{errorMessage}</p>
-      )}
-      <div className="flex items-center gap-3">
-        {onBack && (
-          <Button variant="outline" onClick={onBack}>
-            <ArrowLeft className="size-4" />
-            {backLabel}
-          </Button>
-        )}
-        {onRetry && (
-          <Button variant="primary" onClick={onRetry}>
-            <RefreshCcw className="size-4" />
-            {retryLabel}
-          </Button>
-        )}
+    // Fixed, because a parent such as onboarding limits the width of its content.
+    <div className="brand-backdrop fixed inset-0 overflow-y-auto">
+      <div className="flex min-h-full items-center justify-center p-4 md:px-6 md:py-10">
+        <div className="bg-surface flex w-full max-w-md flex-col gap-6 rounded-2xl p-5 sm:p-8">
+          <BrandLockup />
+
+          {image && (
+            <Image
+              src={image}
+              alt=""
+              width={376}
+              height={220}
+              unoptimized
+              loading="eager"
+              className="h-auto w-full rounded-xl"
+            />
+          )}
+
+          <div className="flex flex-col gap-2 text-center">
+            <h1 className="auth-display text-foreground text-3xl">{title}</h1>
+            {message && (
+              <p className="text-muted text-[0.9375rem] leading-relaxed">
+                {message}
+              </p>
+            )}
+          </div>
+
+          {details}
+
+          {(action || onRetry) && (
+            <div className="flex flex-wrap justify-center gap-3">
+              {action}
+              {onRetry && (
+                <Button
+                  size="lg"
+                  variant={retryVariant}
+                  isPending={isRetrying}
+                  onPress={onRetry}
+                >
+                  {({ isPending }) => (
+                    <>
+                      {isPending && <Spinner color="current" size="sm" />}
+                      {retryLabel}
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
-};
+}

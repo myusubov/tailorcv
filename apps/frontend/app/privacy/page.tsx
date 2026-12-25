@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import { CONTACT_EMAIL, ROUTES } from '@/lib/config/constants';
 
 import { LANDING_LINKS } from '../components/landing/landing-content';
+import { LegalLink } from '../components/legal/legal-link';
+import { LegalList } from '../components/legal/legal-list';
 import { LegalPage } from '../components/legal/legal-page';
-import { LegalLink, LegalList } from '../components/legal/legal-text';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | TailorCV',

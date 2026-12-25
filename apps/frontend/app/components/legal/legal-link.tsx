@@ -2,19 +2,12 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-interface LegalListProps {
-  children: ReactNode;
-}
-
-export function LegalList({ children }: LegalListProps) {
-  return <ul className="flex list-['—__'] flex-col gap-2 pl-8">{children}</ul>;
-}
-
 interface LegalLinkProps {
   href: Route;
   children: ReactNode;
 }
 
+/** Renders an underlined link inside the text of the legal pages. */
 export function LegalLink({ href, children }: LegalLinkProps) {
   return (
     <Link

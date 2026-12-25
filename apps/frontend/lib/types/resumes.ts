@@ -53,3 +53,5 @@ export type ResumeProgress = {
   stage: 'reading' | 'writing' | null;
   reusedAnalysis: boolean | null;
 };
+
+export type ProgressStepState = 'waiting' | 'active' | 'done';

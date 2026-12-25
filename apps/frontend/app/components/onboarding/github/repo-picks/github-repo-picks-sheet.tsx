@@ -3,18 +3,13 @@
 import { Button } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import type { GitHubRepo } from 'shared';
 
 import { AuthArtwork } from '@/app/components/auth/auth-artwork';
 import { RESUME_LINE_COLORS } from '@/lib/constants/github';
+import { EASE_OUT } from '@/lib/constants/motion';
+import type { GitHubRepoPicksProps } from '@/lib/types/github';
 
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
-
-interface GitHubRepoPicksProps {
-  picks: GitHubRepo[];
-  maxPicks: number;
-  onRemove: (repoId: number) => void;
-}
+import { PlaceholderLine } from './placeholder-line';
 
 /** Renders the picked repositories filling the slots of a resume sheet, over the auth artwork. */
 export function GitHubRepoPicksSheet({
@@ -98,56 +93,5 @@ export function GitHubRepoPicksSheet({
         </MotionConfig>
       </section>
     </div>
-  );
-}
-
-/** Renders the picked repositories as removable chips, for screens too narrow for the sheet. */
-export function GitHubRepoPickChips({
-  picks,
-  maxPicks,
-  onRemove,
-}: GitHubRepoPicksProps) {
-  if (picks.length === 0) return null;
-
-  return (
-    <section aria-label="Your picks" className="flex flex-col gap-2 md:hidden">
-      <p className="text-muted text-xs tabular-nums">
-        {picks.length} of {maxPicks} picked
-      </p>
-      <ul className="flex flex-wrap gap-2">
-        {picks.map((repo) => (
-          <li key={repo.id} className="max-w-full">
-            <Button
-              size="sm"
-              variant="secondary"
-              onPress={() => onRemove(repo.id)}
-              aria-label={`Remove ${repo.name}`}
-              className="max-w-full"
-            >
-              <span className="truncate">{repo.name}</span>
-              <Icon icon="lucide:x" className="size-3.5 shrink-0" />
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function PlaceholderLine({
-  className,
-  delay,
-}: {
-  className: string;
-  delay: number;
-}) {
-  return (
-    <motion.span
-      aria-hidden="true"
-      initial={{ scaleX: 0 }}
-      animate={{ scaleX: 1 }}
-      transition={{ duration: 0.45, ease: EASE_OUT, delay }}
-      className={`bg-landing-rule h-1.5 origin-left rounded-full ${className}`}
-    />
   );
 }
