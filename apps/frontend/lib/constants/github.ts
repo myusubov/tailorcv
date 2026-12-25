@@ -16,3 +16,6 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   HTML: '#e34c26',
   CSS: '#563d7c',
 };
+
+/** Marks which repository or file a resume line comes from, in slot order. */
+export const RESUME_LINE_COLORS = ['#762366', '#d9481f', '#b07310'] as const;

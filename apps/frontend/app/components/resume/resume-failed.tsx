@@ -82,10 +82,7 @@ export function ResumeFailed({
               </a>
             )}
             {isEveryRepoUnread && (
-              <Link
-                href={`${ROUTES.ONBOARDING}?method=github`}
-                className={buttonVariants()}
-              >
+              <Link href={ROUTES.ONBOARDING} className={buttonVariants()}>
                 Choose other repositories
               </Link>
             )}

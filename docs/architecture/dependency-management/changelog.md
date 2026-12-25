@@ -6,6 +6,13 @@
 
 ## 2026-12-25
 
+### Unused Frontend Packages Removed
+
+- **Problem:** Nothing imported `react-dropzone`, `@internationalized/date` or `@react-pdf/renderer` after the old onboarding screens and the unused PDF template were deleted (see the [onboarding changelog](../onboarding/changelog.md)).
+- **Solution:**
+  1. **Frontend — `apps/frontend/package.json`, `package-lock.json`**: All three are uninstalled.
+- **Outcome:** Other packages still install `@internationalized/date` for themselves. PDF export will need a PDF package again. No install audit was run.
+
 ### Tailwind Lint Plugin
 
 - **Decision:** Declare `eslint-plugin-better-tailwindcss` in the frontend workspace next to `eslint-config-next`, although the root `eslint.config.mjs` imports both.

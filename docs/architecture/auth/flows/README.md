@@ -59,7 +59,7 @@
 | `apps/frontend/app/components/auth/auth-code-input.tsx`                             | The 6-digit code boxes used by all three code steps                                                                       | Code input changes                                           |
 | `apps/frontend/app/components/auth/auth-social-actions.tsx`                         | Google and Apple buttons and the "or" line, shared by login and registration                                              | Social button changes                                        |
 | `apps/frontend/app/components/auth/password-input.tsx`                              | Password input with a show/hide button, shared by all three forms                                                         | Password field changes                                       |
-| `apps/frontend/app/(auth)/layout.tsx`                                               | Redirects a signed-in user away and loads the Archivo title font from `lib/fonts/archivo.ts`                              | Auth guard or title font changes                             |
+| `apps/frontend/app/(auth)/layout.tsx`                                               | Redirects a signed-in user away                                                                                           | Auth guard changes                                           |
 | `apps/frontend/public/images/auth/auth-artwork.webp`                                | Decorative artwork beside every auth form                                                                                 | Auth artwork changes                                         |
 | `apps/frontend/public/brand/tailorcv-mark-*.svg`                                    | Primary, inverse, and monochrome variants of the TailorCV mark                                                            | Auth logo geometry, color, or contrast changes               |
 | `apps/frontend/lib/config/constants.ts`                                             | Stable public paths for the shared logo variants                                                                          | Adding or renaming brand assets                              |
@@ -117,6 +117,7 @@ sequenceDiagram
 ```
 app/components/auth/
 ├── auth-card.tsx                      # Shared page shell
+├── auth-artwork.tsx                   # Artwork, also used by onboarding
 ├── auth-code-input.tsx                # Shared 6-digit code boxes
 ├── auth-social-actions.tsx            # Shared Google/Apple buttons
 ├── password-input.tsx                 # Shared password input

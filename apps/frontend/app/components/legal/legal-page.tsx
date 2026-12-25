@@ -2,7 +2,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ROUTES } from '@/lib/config/constants';
-import { archivo } from '@/lib/fonts/archivo';
 
 import { SiteFooter } from '../landing/site-footer';
 import { LegalWordmark } from './legal-wordmark';
@@ -37,9 +36,7 @@ export function LegalPage({
 }: LegalPageProps) {
   return (
     // `light` keeps this page light under a dark system theme, like the landing page.
-    <div
-      className={`light landing-page ${archivo.variable} min-h-screen antialiased`}
-    >
+    <div className="light landing-page min-h-screen antialiased">
       <div className="bg-landing-mat">
         <header>
           <LegalWordmark />

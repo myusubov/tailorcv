@@ -6,6 +6,14 @@
 
 ## 2026-12-25
 
+### Archivo Loaded in the Root Layout, and One Artwork Component
+
+- **Problem:** Four layouts and pages each switched on the headline font, and the auth artwork image was written out three times.
+- **Solution:**
+  1. **Font — `apps/frontend/app/layout.tsx`**: Declares Archivo next to Inter. `lib/fonts/archivo.ts` and its uses are removed.
+  2. **Artwork — `apps/frontend/app/components/auth/auth-artwork.tsx`**: `AuthArtwork` is used by the auth card, the connect screen and the repository picker.
+- **Outcome:** Every page now downloads Archivo, including the resume pages, which do not use it yet.
+
 ### Plum Theme and New Logo
 
 - **Problem:** The green theme, the green and yellow landing palette and the old mark were replaced by a new brand look, and `ErrorState` used `destructive` color classes that the theme does not define.

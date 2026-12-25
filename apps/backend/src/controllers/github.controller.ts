@@ -86,12 +86,10 @@ export async function handleGithubCallback(
       installationId: installation_id as string,
     });
 
-    res.redirect(
-      `${env.FRONTEND_URL}/onboarding?method=github&status=connected`,
-    );
+    res.redirect(`${env.FRONTEND_URL}/onboarding?status=connected`);
   } catch (error: unknown) {
     logger.error({ err: error }, 'GitHub App callback failed');
-    res.redirect(`${env.FRONTEND_URL}/onboarding?method=github&status=error`);
+    res.redirect(`${env.FRONTEND_URL}/onboarding?status=error`);
   }
 }
 
