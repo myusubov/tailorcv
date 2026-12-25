@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ClerkProvider } from '@clerk/nextjs';
-import { Inter } from 'next/font/google';
+import { Archivo, Inter } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from './providers/theme-provider';
 import { QueryProvider } from './providers/query-provider';
@@ -14,6 +14,14 @@ import { OfflineBanner } from './components/ui/offline-banner';
 const inter = Inter({
   variable: '--font-inter',
   subsets: ['latin'],
+});
+
+const archivo = Archivo({
+  subsets: ['latin'],
+  // Headlines set their own width with font-stretch, which needs this axis.
+  axes: ['wdth'],
+  variable: '--font-archivo',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -29,7 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.variable} antialiased`}
+        className={`${inter.variable} ${archivo.variable} antialiased`}
         suppressHydrationWarning
       >
         {/* ClerkProvider must be inside <body> in Clerk v7 for Next.js cache/PPR support */}

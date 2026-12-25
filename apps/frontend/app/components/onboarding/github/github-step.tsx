@@ -11,13 +11,9 @@ import { GitHubConnectView } from './github-connect-view';
 import { GitHubRepoSelectionView } from './github-repo-selection-view';
 import { useQueryStates, parseAsString } from 'nuqs';
 import { ErrorState } from '@/app/components/ui/error-state';
-import { ErrorCode } from 'shared';
+import { ErrorCode, type GitHubRepo } from 'shared';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/lib/config';
-
-interface GitHubStepProps {
-  onBack: () => void;
-}
 
 /**
  * Coordinates GitHub connection, repository loading, and resume creation for onboarding.
@@ -25,7 +21,7 @@ interface GitHubStepProps {
  * its page. Loading errors and a required reconnect show an error page; other creation
  * errors show a toast, except an expired session, which the query client redirects.
  */
-export function GitHubStep({ onBack }: GitHubStepProps) {
+export function GitHubStep() {
   const router = useRouter();
 
   // A retry of the same selection must reuse the key so the backend can
@@ -116,34 +112,24 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
     );
   };
 
-  const handleAnalyze = (selectedRepoIds: number[]) => {
-    const repos = selectedRepoIds.flatMap((id) => {
-      const repo = githubRepos?.repositories.find((r) => r.id === id);
-      return repo ? [{ id: repo.id, fullName: repo.full_name }] : [];
-    });
-    if (repos.length !== selectedRepoIds.length) {
-      toast.danger(
-        'Some selected repositories could not be found. Reload and try again.',
-      );
-      return;
-    }
-
+  const handleAnalyze = (picks: GitHubRepo[]) => {
+    const repoIds = picks.map((repo) => repo.id);
     const lastAttempt = lastAttemptRef.current;
     const isNewAttempt =
-      selectedRepoIds.length !== lastAttempt.repoIds.length ||
-      selectedRepoIds.some((id) => !lastAttempt.repoIds.includes(id));
+      repoIds.length !== lastAttempt.repoIds.length ||
+      repoIds.some((id) => !lastAttempt.repoIds.includes(id));
 
     if (isNewAttempt) {
-      lastAttemptRef.current = {
-        key: crypto.randomUUID(),
-        repoIds: selectedRepoIds,
-      };
+      lastAttemptRef.current = { key: crypto.randomUUID(), repoIds };
     }
 
     analyzeMutation.mutate(
       {
         idempotencyKey: lastAttemptRef.current.key,
-        repos,
+        repos: picks.map((repo) => ({
+          id: repo.id,
+          fullName: repo.full_name,
+        })),
       },
       {
         onSuccess: ({ id }) => router.push(`${ROUTES.RESUMES}/${id}`),
@@ -161,7 +147,6 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
       title="Reconnect your GitHub account"
       onRetry={handleConnect}
       retryLabel="Reconnect GitHub"
-      onBack={onBack}
     />
   );
 
@@ -179,13 +164,13 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
   // Note: connectionError with 404/502 means no connection found
   if (githubConnection && !connectionError) {
     if (reposError) {
-      // Only the account owner can unsuspend the app, so no retry or reconnect.
+      // Reconnecting can't unsuspend the app, so this only checks again.
       if (reposError.code === ErrorCode.GITHUB_APP_SUSPENDED) {
         return (
           <ErrorState
             error={reposError}
             title="GitHub app is suspended"
-            onBack={onBack}
+            onRetry={() => refetchRepos()}
           />
         );
       }
@@ -199,7 +184,6 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
           error={reposError}
           title="Failed to fetch repositories"
           onRetry={() => refetchRepos()}
-          onBack={onBack}
         />
       );
     }
@@ -211,7 +195,6 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
     return (
       <GitHubRepoSelectionView
         repos={githubRepos ?? { total_count: 0, repositories: [] }}
-        onBack={onBack}
         onAnalyze={handleAnalyze}
         isLoading={analyzeMutation.isPending}
         isReposLoading={isLoadingRepos}
@@ -224,7 +207,6 @@ export function GitHubStep({ onBack }: GitHubStepProps) {
     <GitHubConnectView
       isConnecting={connectMutation.isPending}
       onConnect={handleConnect}
-      onBack={onBack}
     />
   );
 }

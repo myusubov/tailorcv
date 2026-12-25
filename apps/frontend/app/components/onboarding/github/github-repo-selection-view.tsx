@@ -1,36 +1,34 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useMemo, useRef, useState } from 'react';
+import { Button, Label, SearchField, Spinner } from '@heroui/react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useMemo, useState } from 'react';
-import type { GitHubConnectionResponse, GitHubRepo } from 'shared';
-import { GitHubRepoSelectionActions } from './github-repo-selection-actions';
-import { GitHubRepoSelectionHeader } from './github-repo-selection-header';
-import { GitHubRepoSelectionResults } from './github-repo-selection-results';
-import { GitHubRepoSelectionToolbar } from './github-repo-selection-toolbar';
-import { GetGithubReposOutput } from '@/lib/types/github';
+import type { GitHubRepo } from 'shared';
+
+import type { GetGithubReposOutput } from '@/lib/types/github';
+
+import { GitHubRepoList } from './github-repo-list';
+import { GitHubRepoPickChips, GitHubRepoPicksSheet } from './github-repo-picks';
 
 const MAX_REPOS = 3;
 
 interface GitHubRepoSelectionViewProps {
   repos: GetGithubReposOutput;
-  onBack: () => void;
-  onAnalyze: (selectedRepoIds: number[]) => void;
+  onAnalyze: (picks: GitHubRepo[]) => void;
   isLoading?: boolean;
   isReposLoading: boolean;
 }
 
-/**
- * Coordinates GitHub repository search, selection state, and repo analysis handoff.
- */
+/** Coordinates repository search, the picks and the handoff that creates the resume. */
 export function GitHubRepoSelectionView({
   repos,
-  onBack,
   onAnalyze,
   isLoading,
   isReposLoading,
 }: GitHubRepoSelectionViewProps) {
-  const [selectedRepos, setSelectedRepos] = useState<Set<number>>(new Set());
+  const [selectedRepoIds, setSelectedRepoIds] = useState<ReadonlySet<number>>(
+    new Set(),
+  );
   const [searchQuery, setSearchQuery] = useQueryState(
     'q',
     parseAsString.withDefault('').withOptions({
@@ -38,10 +36,11 @@ export function GitHubRepoSelectionView({
       shallow: true,
     }),
   );
+  const listRef = useRef<HTMLDivElement>(null);
 
   const filteredRepos = useMemo(() => {
-    if (!searchQuery.trim()) return repos.repositories;
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return repos.repositories;
     return repos.repositories.filter(
       (repo) =>
         repo.name.toLowerCase().includes(query) ||
@@ -50,9 +49,20 @@ export function GitHubRepoSelectionView({
     );
   }, [repos.repositories, searchQuery]);
 
+  // Built from the ids, so the picks keep the order they were chosen in.
+  const picks = Array.from(selectedRepoIds).flatMap(
+    (id) => repos.repositories.find((repo) => repo.id === id) ?? [],
+  );
+  const isSelectionFull = picks.length >= MAX_REPOS;
+
   const toggleRepo = (repoId: number) => {
-    setSelectedRepos((prev) => {
-      const next = new Set(prev);
+    setSelectedRepoIds((previous) => {
+      // A refetch can drop a picked repository, which must not keep using a slot.
+      const next = new Set(
+        Array.from(previous).filter((id) =>
+          repos.repositories.some((repo) => repo.id === id),
+        ),
+      );
       if (next.has(repoId)) {
         next.delete(repoId);
       } else if (next.size < MAX_REPOS) {
@@ -62,52 +72,78 @@ export function GitHubRepoSelectionView({
     });
   };
 
-  const handleAnalyze = () => {
-    onAnalyze(Array.from(selectedRepos));
-  };
-
-  const clearSelection = () => {
-    setSelectedRepos(new Set());
+  const removePick = (repoId: number) => {
+    toggleRepo(repoId);
+    listRef.current?.focus({ preventScroll: true });
   };
 
   return (
-    <div className="flex max-h-dvh min-h-dvh flex-col justify-center py-8">
-      <motion.div
-        className="mx-auto flex min-h-0 w-full max-w-3xl flex-col overflow-hidden"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="shrink-0 px-4 sm:px-6">
-          <GitHubRepoSelectionHeader
-            repositoryCount={repos.total_count}
-            maxRepos={MAX_REPOS}
-            isRepositoryCountLoading={isReposLoading}
-          />
+    <div className="flex min-h-svh items-center justify-center p-4 md:px-6 md:py-10">
+      <div className="auth-card border-border bg-surface flex h-[calc(100svh-2rem)] min-h-130 w-full max-w-md overflow-hidden rounded-2xl border md:h-[calc(100svh-5rem)] md:max-h-170 md:max-w-230">
+        <div className="flex min-w-0 flex-1 flex-col gap-5 p-5.5 md:w-5/9 md:flex-none md:p-8">
+          <div className="flex flex-col gap-2">
+            <h1 className="auth-display text-foreground text-[1.75rem] leading-[1.05] text-balance">
+              Pick your best work
+            </h1>
+            <p aria-live="polite" className="text-muted text-[0.9375rem]">
+              {isSelectionFull
+                ? `That’s ${MAX_REPOS}, the most you can pick. Remove one to swap it for another.`
+                : `Choose up to ${MAX_REPOS} repositories. TailorCV writes your resume from what’s in them.`}
+            </p>
+          </div>
 
-          <GitHubRepoSelectionToolbar
+          <SearchField
+            fullWidth
+            name="repository-search"
+            value={searchQuery}
+            onChange={setSearchQuery}
+          >
+            <Label className="sr-only">Search repositories</Label>
+            <SearchField.Group className="h-11">
+              <SearchField.SearchIcon />
+              <SearchField.Input placeholder="Search repositories" />
+              <SearchField.ClearButton />
+            </SearchField.Group>
+          </SearchField>
+
+          <GitHubRepoList
+            ref={listRef}
+            repos={filteredRepos}
             searchQuery={searchQuery}
-            selectedCount={selectedRepos.size}
-            maxRepos={MAX_REPOS}
-            onSearchChange={setSearchQuery}
-            onClearSelection={clearSelection}
+            isLoading={isReposLoading}
+            selectedRepoIds={selectedRepoIds}
+            isSelectionFull={isSelectionFull}
+            onToggleRepo={toggleRepo}
           />
-        </div>
-        <GitHubRepoSelectionResults
-          isReposLoading={isReposLoading}
-          repos={filteredRepos as GitHubRepo[]}
-          selectedRepos={selectedRepos}
-          onToggleRepo={toggleRepo}
-          maxRepos={MAX_REPOS}
-        />
 
-        <GitHubRepoSelectionActions
-          selectedCount={selectedRepos.size}
-          isLoading={isLoading}
-          onBack={onBack}
-          onAnalyze={handleAnalyze}
+          <GitHubRepoPickChips
+            picks={picks}
+            maxPicks={MAX_REPOS}
+            onRemove={removePick}
+          />
+
+          <Button
+            fullWidth
+            isDisabled={picks.length === 0}
+            isPending={isLoading}
+            onPress={() => onAnalyze(picks)}
+            className="rounded-field h-11.5 shrink-0 text-base font-semibold"
+          >
+            {({ isPending }) => (
+              <>
+                {isPending && <Spinner color="current" size="sm" />}
+                {isPending ? 'Creating your resume...' : 'Create my resume'}
+              </>
+            )}
+          </Button>
+        </div>
+
+        <GitHubRepoPicksSheet
+          picks={picks}
+          maxPicks={MAX_REPOS}
+          onRemove={removePick}
         />
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import { redirectIfSignedIn } from '@/lib/auth/guards';
-import { archivo } from '@/lib/fonts/archivo';
 
 export default async function AuthLayout({
   children,
@@ -8,5 +7,5 @@ export default async function AuthLayout({
 }>) {
   await redirectIfSignedIn();
 
-  return <div className={archivo.variable}>{children}</div>;
+  return children;
 }

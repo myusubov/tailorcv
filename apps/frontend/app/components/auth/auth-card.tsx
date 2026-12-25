@@ -4,6 +4,8 @@ import Link from 'next/link';
 
 import { LOGOS } from '@/lib/config/constants';
 
+import { AuthArtwork } from './auth-artwork';
+
 interface AuthCardProps {
   title: string;
   description?: string;
@@ -47,13 +49,9 @@ export function AuthCard({ title, description, children }: AuthCardProps) {
         </div>
 
         <div className="relative h-33 md:h-auto md:flex-1">
-          <Image
-            src="/images/auth/auth-artwork.webp"
-            alt=""
-            fill
-            loading="eager"
+          <AuthArtwork
             sizes="(min-width: 768px) 460px, 100vw"
-            className="object-cover object-[50%_38%] md:object-center dark:brightness-80"
+            className="object-[50%_38%] md:object-center"
           />
         </div>
       </div>

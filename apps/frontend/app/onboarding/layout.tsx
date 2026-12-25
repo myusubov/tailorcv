@@ -1,10 +1,12 @@
 import { Suspense } from 'react';
 
 import { GlobalLoading } from '@/app/components/ui/global-loading';
-import { requireNotOnboardedUser } from '@/lib/auth/guards';
+import { requireUser } from '@/lib/auth/guards';
 
+// Temporarily open to users who finished onboarding. Restore requireNotOnboardedUser
+// once /resumes exists.
 async function OnboardingGate({ children }: { children: React.ReactNode }) {
-  await requireNotOnboardedUser();
+  await requireUser();
 
   return children;
 }
@@ -19,4 +21,4 @@ export default function OnboardingLayout({
       <OnboardingGate>{children}</OnboardingGate>
     </Suspense>
   );
-};
+}

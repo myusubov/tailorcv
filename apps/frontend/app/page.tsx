@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 
-import { archivo } from '@/lib/fonts/archivo';
-
 import {
   FinalCta,
   Hero,
@@ -48,7 +46,7 @@ export default function LandingPage() {
   return (
     // `light` re-declares HeroUI's light tokens so this light-only page ignores a dark system theme.
     <div
-      className={`light landing-page ${archivo.variable} ${jetbrainsMono.variable} min-h-screen antialiased`}
+      className={`light landing-page ${jetbrainsMono.variable} min-h-screen antialiased`}
     >
       <a
         href="#content"
