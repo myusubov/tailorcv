@@ -6,6 +6,20 @@ Archived entries: [changelog-archive.md](changelog-archive.md)
 
 ---
 
+## 2026-12-25
+
+### One Shared Card for Every Auth Page
+
+- **Decision:** Drop the desktop side panel and render login, registration, forgot-password and their code steps in one shared card. Remove the confirm-password field from registration, because a show button lets people check what they typed.
+- **Problem:** Each route had its own side panel, illustration and entrance sequence, and headings that changed owner between breakpoints. The code boxes, password field and social buttons were repeated across the forms. A second registration controller, `registration-verification.tsx` with its hook, was not used by any page.
+- **Solution:**
+  1. **Page shell — `apps/frontend/app/components/auth/auth-card.tsx`, `apps/frontend/public/images/auth/auth-artwork.webp`**: Renders the logo link, the title, the active step and one artwork. Replaces `auth-brand-panel.tsx`, `auth-marketing-panel.tsx`, `auth-logo.tsx`, `branding-view.tsx`, the three `*-brand-panel-content.tsx` files and the three illustrations.
+  2. **Shared controls — `auth-code-input.tsx`, `auth-social-actions.tsx`, `password-input.tsx`**: Replace the repeated markup, including `register-social-actions.tsx`.
+  3. **Registration — `apps/frontend/lib/schemas/auth.ts`, `register-fields.tsx`, `register-terms-field.tsx`**: Remove `confirmPassword`, and point the legal links at `/terms` and `/privacy`.
+  4. **Dead code — `registration-verification.tsx`, `use-registration-verification-flow.ts`**: Deleted. Their failure tests moved to `use-register-flow.test.tsx` (see the [testing changelog](../testing/changelog.md)).
+  5. **Styles — `apps/frontend/app/globals.css`, `apps/frontend/app/(auth)/layout.tsx`**: Replace the `auth-form-*` utilities and per-route keyframes with the `.auth-card` field tokens, one entrance animation and the `auth-display` title utility. The layout loads Archivo from `lib/fonts/archivo.ts`.
+- **Outcome:** All auth screens share one layout and one set of controls, and Clerk calls are unchanged. The owner reviewed the login page and its code step in a browser during the work. A real sign-up and a real password reset were not run on the new pages, and neither were the Playwright suites.
+
 ## 2026-09-29
 
 ### Wider Auth Logo Sizing And 64px Mobile Brand Link
@@ -298,75 +312,3 @@ Archived entries: [changelog-archive.md](changelog-archive.md)
   3. **Contrast-aware auth integration — `apps/frontend/app/components/auth/login/branding-view.tsx`, `auth-marketing-panel.tsx`, `apps/frontend/app/(auth)/register/page.tsx`, and forgot-password views**: Applied inverse marks to dark marketing panels and primary marks to light/mobile surfaces through the shared component.
   4. **Asset contract repair — `apps/frontend/lib/config/constants.ts` consumers**: Replaced the stale `LOGOS.TAILORCV` usage with the named primary/inverse variants so all auth branding resolves through the current asset contract.
 - **Outcome:** Login, registration, forgot-password entry, and password reset now share one recognizable TailorCV mark with appropriate contrast, and the frontend asset references typecheck again.
-
-## 2026-04-20
-
-### Register Password Confirmation
-
-- **Decision:** Add local confirm-password validation to email/password registration while keeping Clerk sign-up payloads unchanged.
-- **Problem:** Register users could mistype a password without a local confirmation check, which pushed avoidable mistakes into the Clerk sign-up flow.
-- **Solution:**
-  1. **`apps/frontend/lib/schemas/auth.ts`**: Added `confirmPassword` to `registerSchema` and reused the reset-password `.refine(... path: ['confirmPassword'])` mismatch pattern.
-  2. **`apps/frontend/app/components/auth/register/use-register-flow.ts`**: Added a `confirmPassword` form default while continuing to call `signUp.password()` with only `emailAddress` and `password`.
-  3. **`apps/frontend/app/components/auth/register/register-fields.tsx`**: Rendered a required `Confirm password` field directly after `Password`.
-- **Outcome:** Email/password registration now catches mismatched passwords before Clerk submission without changing OAuth, backend, or stored account data.
-
-## 2026-04-20
-
-### Register-Owned Verification Callbacks
-
-- **Decision:** Keep Clerk's `signUp` resource inside `useRegisterFlow()` for the active register journey and return only render-safe OTP view props from `verificationViewProps`.
-- **Problem:** `verificationViewProps` still included the Clerk `signUp` resource, so the register controller boundary exposed implementation details even though the rendered verification view only needed state and callbacks.
-- **Solution:**
-  1. **`apps/frontend/app/components/auth/register/use-register-flow.ts`**: Added OTP code/error/loading state plus resend and submit callbacks that call Clerk internally and finalize navigation.
-  2. **`apps/frontend/app/components/auth/register/register-form.tsx`**: Renders `RegistrationVerificationView` directly from render-safe `verificationViewProps`.
-  3. **`apps/frontend/app/components/auth/registration-verification-view.tsx` + register boundary tests**: Exported the view prop contract and updated coverage so no Clerk resource is required by the register verification branch.
-- **Outcome:** The register flow now keeps Clerk orchestration inside the flow hook while the verification view receives only primitives and event handlers.
-
-## 2026-04-13
-
-### Registration Verification View Prop Contract
-
-- **Decision:** Make `useRegistrationVerificationFlow()` return the complete `viewProps` object consumed by `RegistrationVerificationView`.
-- **Problem:** `RegistrationVerification` still knew every verification hook field and manually remapped them into the view, which duplicated the controller/view prop-mapping pattern that register had just moved out of the component.
-- **Solution:**
-  1. **`apps/frontend/app/components/auth/use-registration-verification-flow.ts`**: Added `email` and `onGoBack` as hook inputs and returned a grouped `viewProps` object with OTP state, loading state, and handlers.
-  2. **`apps/frontend/app/components/auth/registration-verification.tsx`**: Reduced the component to hook invocation plus one intentional `RegistrationVerificationView` prop spread.
-  3. **`apps/frontend/app/components/auth/registration-verification-boundary.test.tsx`**: Added boundary coverage proving the grouped view props flow through the controller.
-- **Outcome:** Registration verification now follows the same grouped view-props contract as the register form controller, keeping view prop changes localized to the flow hook.
-
-## 2026-04-13
-
-### Register View Prop Contract
-
-- **Decision:** Make `useRegisterFlow()` return explicit `formViewProps` and `verificationViewProps` branches instead of a flat field bag consumed manually by `RegisterForm`.
-- **Problem:** The register controller had to know every internal hook field and remap handlers by hand, which made the route boundary noisier and easier to drift from the auth controller/view pattern.
-- **Solution:**
-  1. **`apps/frontend/app/components/auth/register/use-register-flow.ts`**: Replaced the flat return object with a discriminated `mode` result that exposes only the active view's render-safe props.
-  2. **`apps/frontend/app/components/auth/register/register-form.tsx`**: Reduced the controller to a mode switch that intentionally spreads the matching view-props object.
-  3. **`apps/frontend/app/components/auth/register/register-form.test.tsx`**: Updated boundary coverage to prove the grouped props are forwarded to the correct view.
-- **Outcome:** Register composition now matches the preferred flow-controller shape, so future register view prop changes can stay localized to the hook and target view.
-
-## 2026-04-07
-
-### Forgot-Password View Purification
-
-- **Decision:** Keep `useForgotPasswordFlow()` as the Clerk/state-machine hook, but move the remaining RHF and schema wiring out of the forgot-password view files into local controller components so the views become render-only.
-- **Problem:** The forgot-password route already had the main controller hook, but `email-entry-view.tsx` and `reset-password-view.tsx` still owned `react-hook-form` and Zod setup, which made them inconsistent with the newer auth controller/view pattern used by login, register, and SSO continuation.
-- **Solution:**
-  1. **`apps/frontend/app/components/auth/forgot-password/forgot-password-email-entry.tsx` + `apps/frontend/app/components/auth/forgot-password/forgot-password-reset.tsx`**: Added thin local form controllers that own RHF + schema setup and adapt submitted values back into the existing flow hook callbacks.
-  2. **`apps/frontend/app/components/auth/forgot-password/email-entry-view.tsx` + `apps/frontend/app/components/auth/forgot-password/reset-password-view.tsx`**: Removed RHF ownership so both files now render only from passed control/submit props.
-  3. **`apps/frontend/app/(auth)/forgot-password/page.tsx` + focused Vitest specs**: Switched the route to render the new local controllers and added page-boundary plus controller submission tests.
-- **Outcome:** The forgot-password flow now matches the rest of the auth stack's controller/view split, with Clerk logic in `useForgotPasswordFlow()`, form wiring in small local controllers, and render-only view files.
-
-## 2026-04-07
-
-### Login Controller Hook Extraction
-
-- **Decision:** Move the login page's Clerk orchestration into a dedicated hook so the route component matches the controller/view boundaries already used by register and registration verification.
-- **Problem:** `apps/frontend/app/(auth)/login/page.tsx` still mixed RHF setup, auth-reason URL cleanup, password sign-in state handling, Client Trust verification, SSO initiation, and view switching in one route file, which made the last major auth controller harder to test and reason about.
-- **Solution:**
-  1. **`apps/frontend/app/components/auth/login/use-login-flow.ts`**: Extracted the login controller state, Clerk sign-in handlers, Client Trust resend/verify handlers, auth-notice cleanup, and finalize navigation into a dedicated hook.
-  2. **`apps/frontend/app/(auth)/login/page.tsx`**: Reduced the route component to a thin render boundary that selects between `LoginFormView` and `VerificationView`.
-  3. **`apps/frontend/app/components/auth/login/use-login-flow.test.tsx` + `apps/frontend/app/(auth)/login/page.test.tsx`**: Added focused regression coverage for the extracted login flow and the route-level render switch.
-- **Outcome:** The login route now follows the same controller/view split as the rest of the auth stack, and the most important password-sign-in branches have fast, direct coverage without relying on browser automation.

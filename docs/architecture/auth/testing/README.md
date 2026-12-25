@@ -75,7 +75,7 @@ Real Clerk reset coverage
   - SSO transfer errors and terminal missing-requirements outcomes
 - Playwright auth smoke:
   - signed-out pages render
-  - registration readiness accepts the visible breakpoint-owned level-one heading
+  - each auth page shows its one level-one heading, the same at every width
   - protected routes redirect
   - `/sso-callback` rejects direct navigation and retired `/sso-continue` redirects to registration
 - Playwright real auth:
@@ -202,7 +202,7 @@ npm run test:e2e:frontend:real-auth
 - [x] Login email handoff is exposed once while URL cleanup preserves unrelated query parameters
 - [x] Direct password sign-in, login toast feedback, Client Trust, and `signIn.sso()` invocation contracts
 - [x] Registration password/code initiation, reset lifecycle, entry-toast feedback, and `signUp.sso()` invocation contracts
-- [ ] Registration reset and OTP failure assertions aligned with the toast-only verification contract
+- [x] Registration reset and OTP failure assertions aligned with the toast-only verification contract
 - [x] Returned SSO transfer errors and terminal missing-requirements callback contracts
 - [ ] Forgot-password reset ordering, returned reset-error handling, and different-email cleanup coverage
 

@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-25
+
+### Tests for the Shared Auth Card and Sign-Up Code Step
+
+- **Problem:** Auth tests expected the removed side panel, the confirm-password field and the old headings and button names. The only tests for resending and checking the sign-up code covered a controller that no page used.
+- **Solution:**
+  1. **Sign-up code failures — `apps/frontend/app/components/auth/register/use-register-flow.test.tsx`**: Covers a failed resend, a rejected code, a failed finalize and an accepted code that leaves the sign-up incomplete. Replaces `registration-verification.test.tsx` and `registration-verification-boundary.test.tsx`, deleted with their component.
+  2. **Form rules — `apps/frontend/lib/schemas/auth.test.ts`, `register-terms-field.test.tsx`**: Cover the 8-character password boundary, and legal links that open `/terms` and `/privacy` in a new tab.
+  3. **Page expectations — `apps/frontend/app/(auth)/login/page.test.tsx`, `apps/frontend/e2e/`**: Match the new headings and button names. Password lookups are exact, so they do not also match the show button.
+- **Outcome:** The frontend unit tests passed after these changes. The Playwright smoke and real-auth suites were updated but not run.
+
 ## 2026-08-18
 
 ### Registration Verification Feedback Boundary

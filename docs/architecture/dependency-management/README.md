@@ -111,15 +111,16 @@ tailorcv/
 
 > How this domain connects to other domains. Update this when dependencies change.
 
-| Domain           | Relationship                                                                                                  | Key Interface                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Auth             | Clerk packages are split between frontend and backend workspaces                                              | `@clerk/nextjs`, `@clerk/express`, `@clerk/backend` |
-| Auth brand UI    | Aceternity copy-paste prerequisites are frontend-owned; the current static grid does not import them directly | `clsx`, `motion`, `tailwind-merge`                  |
-| Auth recovery UI | Email masking is owned by the frontend workspace that renders recovery guidance                               | `maskdata` in `apps/frontend/package.json`          |
-| Backend Data     | Prisma packages must stay aligned in the backend workspace                                                    | `prisma`, `@prisma/client`, `@prisma/adapter-pg`    |
-| GitHub analysis  | The Octokit client and error type are imported only by backend source, so the backend workspace declares them  | `@octokit/core`, `@octokit/plugin-*`, `@octokit/request-error` |
-| Frontend UI      | Next.js, React, HeroUI, and Tailwind packages belong to the frontend workspace                                | `next`, `react`, `@heroui/react`, `@heroui/styles`  |
-| Landing page     | GSAP and Three.js are imported only by the landing components, so the frontend workspace declares them        | `gsap`, `@gsap/react`, `three`, `@types/three`      |
+| Domain           | Relationship                                                                                                  | Key Interface                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Auth             | Clerk packages are split between frontend and backend workspaces                                              | `@clerk/nextjs`, `@clerk/express`, `@clerk/backend`            |
+| Auth brand UI    | Aceternity copy-paste prerequisites are frontend-owned; the current static grid does not import them directly | `clsx`, `motion`, `tailwind-merge`                             |
+| Auth recovery UI | Email masking is owned by the frontend workspace that renders recovery guidance                               | `maskdata` in `apps/frontend/package.json`                     |
+| Backend Data     | Prisma packages must stay aligned in the backend workspace                                                    | `prisma`, `@prisma/client`, `@prisma/adapter-pg`               |
+| GitHub analysis  | The Octokit client and error type are imported only by backend source, so the backend workspace declares them | `@octokit/core`, `@octokit/plugin-*`, `@octokit/request-error` |
+| Frontend UI      | Next.js, React, HeroUI, and Tailwind packages belong to the frontend workspace                                | `next`, `react`, `@heroui/react`, `@heroui/styles`             |
+| Landing page     | GSAP and Three.js are imported only by the landing components, so the frontend workspace declares them        | `gsap`, `@gsap/react`, `three`, `@types/three`                 |
+| Frontend linting | The root `eslint.config.mjs` imports these plugins, but the frontend workspace declares them                  | `eslint-config-next`, `eslint-plugin-better-tailwindcss`       |
 
 ---
 
