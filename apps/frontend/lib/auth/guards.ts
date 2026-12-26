@@ -64,6 +64,6 @@ export async function requireNotOnboardedUser() {
 export async function redirectIfSignedIn() {
   const { userId } = await auth();
   if (userId) {
-    redirect(ROUTES.RESUMES);
+    redirect(ROUTES.ONBOARDING);
   }
 }
