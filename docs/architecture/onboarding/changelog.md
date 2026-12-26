@@ -8,6 +8,25 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
 
 ## 2026-12-27
 
+### Resumes Page Lists the User's Resumes
+
+- **Problem:** `/resumes` was empty, and the single resume page had no navigation.
+- **Solution:**
+  1. **Backend — `apps/backend/src/services/resume.service.ts`, `resume.controller.ts`, `resume.router.ts`**: `GET /api/v1/resumes` returns the user's resumes, newest first, with only the fields a card needs.
+  2. **Frontend reads — `lib/data/resumes.ts`, `app/api/resumes/route.ts`, `lib/queries/resumes.queries.ts`**: `resumeQueries.list()` starts from the server's copy and counts as fresh for 10 seconds. Retrying a resume also refetches the list.
+  3. **Page — `apps/frontend/app/components/resume/list/`**: Cards that look like a small page, with an edge that is stitched when ready and torn when failed. The skeleton shares the grid, so nothing moves when the cards arrive.
+  4. **Single resume — `apps/frontend/app/(app)/resumes/[id]/`**: Moved from `(resume)/`, so it has the navigation. Its errors sit in the page instead of covering the window.
+- **Outcome:** Checked with sample data in light and dark mode and at phone width, not with real resumes. The card menu's actions do nothing yet. No test covers the list.
+
+### Onboarding Open to Finished Users Again
+
+- **Decision:** "New resume" reuses onboarding until it has its own flow.
+- **Problem:** A finished user had no way to create another resume.
+- **Solution:**
+  1. **Gate — `apps/frontend/app/components/onboarding/onboarding-gate.tsx`**: Calls `requireUser` instead of `requireNotOnboardedUser`.
+  2. **Links — `new-resume-tile.tsx`, `app-nav/sidebar.tsx`**: "New resume" and "New tailored resume" open `/onboarding`.
+- **Outcome:** Creating a second resume this way was not tried. This replaces the entry below.
+
 ### Onboarding Closed Again to Users Who Finished It
 
 - **Problem:** Onboarding was open to everyone only because `/resumes` had no page.

@@ -6,6 +6,15 @@
 
 ## 2026-12-27
 
+### SSO Login and Callback Tests Removed
+
+- **Decision:** Google and Apple login is checked by hand, not by unit tests with a mocked Clerk.
+- **Problem:** Clerk's `HandleSSOCallback` replaced the state machine that the callback tests described, and login no longer starts with `signIn.sso()`.
+- **Solution:**
+  1. **Callback — `use-sso-callback.test.tsx`**: Deleted.
+  2. **Login — `apps/frontend/app/components/auth/login/use-login-flow.test.tsx`**: The five Google and Apple tests are deleted. The password, Client Trust and notice tests stay.
+- **Outcome:** No automated test covers login through Google or Apple, or the callback. Registration's provider start is still covered.
+
 ### Smoke Test Opens a Protected Page That Exists
 
 - **Problem:** The signed-out redirect test opened `/dashboard`, which has no page. Its helper also expected `redirect_url` to be a bare path, while Clerk's `auth.protect()` puts the full address there.

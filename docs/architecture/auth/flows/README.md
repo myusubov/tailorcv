@@ -219,7 +219,8 @@ router.push(buildLoginUrl({ reason: 'second_factor_required' }));
 Registration has one password field of at least 8 characters, checked by
 `registerSchema` before Clerk submission. There is no confirm field: the show
 button lets people check what they typed. Forgot-password still asks for the new
-password twice, and one button there shows or hides both fields.
+password twice, and one button there shows or hides both fields. No form trims
+passwords, because spaces are part of what the user chose.
 
 The verification screen's change-email action calls `signUp.reset()` before
 returning to the form. A returned or thrown reset failure leaves verification
@@ -303,8 +304,8 @@ the reset before creating its fresh attempt.
 The login, registration, and forgot-password flows report Clerk and flow-level
 failures through HeroUI toasts owned by their controller hooks. Registration
 uses the same feedback surface during email-code verification, so its OTP view
-contract does not carry a separate `globalError` value or render an
-`AnimatedError` surface. React Hook Form and Zod validation errors remain inline
+contract does not carry a separate `globalError` value or an inline error
+surface. React Hook Form and Zod validation errors remain inline
 beside their corresponding fields because they identify input the user can
 correct directly.
 
@@ -335,7 +336,7 @@ flow hook, while the route only selects the active controller.
 | Domain         | Relationship                                                                                        | Key Interface                |
 | -------------- | --------------------------------------------------------------------------------------------------- | ---------------------------- |
 | Server layouts | `(auth)/layout.tsx` redirects a signed-in user away from the auth pages; `proxy.ts` has no matchers | `redirectIfSignedIn`         |
-| Dashboard      | After sign-in, user is sent to dashboard                                                            | `config.auth.afterSignInUrl` |
+| Resumes page   | After sign-in, user is sent to the page they came from, or to `/resumes`                            | `getReturnUrl()`             |
 | Onboarding     | After sign-up, user is sent to onboarding                                                           | `config.auth.afterSignUpUrl` |
 | SSO            | OAuth flows can redirect back into login with `auth_reason` context                                 | `buildLoginUrl()`            |
 

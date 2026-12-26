@@ -6,6 +6,16 @@
 
 ## 2026-12-27
 
+### App Pages Check Access Themselves
+
+- **Decision:** The `(app)` layout no longer checks onboarding; see [ADR 0002](adr/0002-check-onboarding-in-each-page.md).
+- **Problem:** `/resumes/[id]` had no navigation, because the layout's check would have locked out new users.
+- **Solution:**
+  1. **Pages — `apps/frontend/app/(app)/`**: `/resumes`, `/projects` and `/settings` call `requireOnboardedUser`. `/resumes/[id]` moved here from `(resume)/` and still calls `requireUser`.
+  2. **Onboarding gate — `onboarding-gate.tsx`**: Calls `requireUser` for now; see the [onboarding changelog](../onboarding/changelog.md).
+  3. **Passwords — `apps/frontend/lib/schemas/auth.ts`**: No longer trimmed, because spaces are part of the password the user chose.
+- **Outcome:** Signed-out visits to `/onboarding` and `/resumes` end at `/login` (checked in a browser). Redirects for signed-in users were not checked. A password set earlier with spaces at its ends was saved without them, so that user must now type it without them.
+
 ### Finished Users Go to `/resumes`, and Accounts Are Managed in Clerk's Window
 
 - **Decision:** Clerk's account window owns account management; see [ADR 0001](adr/0001-use-clerks-account-window.md).

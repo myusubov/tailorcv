@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-27
+
+### Login OAuth Starts Reliably and Clerk Finishes the Callback
+
+- **Decision:** Login starts OAuth with `signIn.create()` again; see [ADR 0001](adr/0001-start-login-oauth-with-signin-create.md).
+- **Problem:** Clicking Google or Apple on the login page could show the spinner for a moment and do nothing. The callback page also repeated logic that Clerk now ships as a component.
+- **Solution:**
+  1. **Login start — `apps/frontend/app/components/auth/login/use-login-flow.ts`**: Creates a new sign-in and opens the provider's page itself. **Back** on the code step also resets the unfinished sign-in.
+  2. **Callback — `apps/frontend/app/sso-callback/page.tsx`, `use-sso-callback.ts`**: Clerk's `HandleSSOCallback` finalizes and transfers. The hook supplies the navigation handlers and sends a visitor with nothing to finish to `/login`. After 10 seconds the page shows an error with a way back to login, because the component hides a failed last step.
+  3. **Return page — `apps/frontend/lib/auth/return-url.ts`**: Password and OAuth logins open the page the visitor came from, if it is on our site. A cancelled or unfinished OAuth login keeps that page. The check compares protocol and host, because a `blob:` URL reports the origin of the URL inside it.
+  4. **Removed — `lib/auth/reset-clerk-auth-resource.ts`, `use-sso-callback.test.tsx`**: Nothing used the helper, and the tests described the old state machine.
+- **Outcome:** Google and Apple login were checked by hand. Cancelled logins, transfers and registration have no recorded check, and no automated test covers the callback.
+
 ## 2026-08-15
 
 ### Clerk-Native Registration SSO

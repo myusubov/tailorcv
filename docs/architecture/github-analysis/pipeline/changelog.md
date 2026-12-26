@@ -6,6 +6,17 @@
 
 Historical pipeline entries currently live in the parent GitHub Analysis changelog: [../changelog.md](../changelog.md).
 
+## 2026-12-27
+
+### Stored Analyses Listed for the Projects Page
+
+- **Decision:** The endpoint and queries are named `analyses`, although the page says "Projects", because the `Project` table already means a project inside a resume.
+- **Problem:** Nothing let a user see which repositories TailorCV has analyzed.
+- **Solution:**
+  1. **Backend — `apps/backend/src/services/analysis.service.ts`, `analysis.controller.ts`, `analysis.router.ts`**: `GET /api/v1/analyses` returns each stored analysis's name, description, link, language, technologies and last analysis date. Related technologies leave out the primary ones.
+  2. **Frontend reads — `lib/data/analyses.ts`, `app/api/analyses/route.ts`, `lib/queries/analyses.queries.ts`**: `analysisQueries.list()`, fresh for 60 seconds. The page is in the [UI changelog](../../ui/changelog.md).
+- **Outcome:** The endpoint answers 401 without a sign-in. It was not called with a signed-in user, and no test covers it.
+
 ## 2026-12-26
 
 ### Deployed GitHub Callback Received on the Frontend

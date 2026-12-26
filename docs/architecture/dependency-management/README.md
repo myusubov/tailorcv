@@ -135,7 +135,7 @@ tailorcv/
 - [x] High-risk `js-cookie` finding remediated through Clerk patch/update and verified override
 - [x] HeroUI React and Styles pinned together at `3.2.3`
 - [x] Next.js runtime and ESLint configuration aligned at `16.3.0`
-- [x] Clerk Next.js frontend SDK aligned at `7.7.5` independently of the backend Clerk migration
+- [x] Clerk Next.js frontend SDK at `7.15.3`, upgraded independently of the backend Clerk migration
 - [x] Octokit packages declared in the backend workspace (2026-10-23): `@octokit/core` `^7.0.8`, `plugin-paginate-rest` `^14.0.0`, `plugin-rest-endpoint-methods` `^17.0.0`, `plugin-retry` `^8.1.1`, `plugin-throttling` `^11.0.5`, `request-error` `^7.1.2`
 
 ### Phase 2: Deferred Major/Upstream Items

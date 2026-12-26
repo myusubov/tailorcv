@@ -127,6 +127,8 @@ const other = useQuery({ ...entityQueries.detail(id), enabled: isReady });
 
 - Components pass `{entity}Queries` to `useQuery`; they never write a `queryKey` or `queryFn`. ESLint enforces this
 - Everything the `queryFn` uses goes in the `queryKey`
+- Set each query's `staleTime` by how its data can change outside our mutations, and say how in a comment
+- For a first render with data, the server page loads it and the component passes it as `initialData`. Example: `resume/list/resume-list.tsx`
 - Functions in `lib/data/` and `lib/actions/` return an `ApiResult` and never throw; `unwrap` turns it into data or an `ApiRequestError`
 - Routes need no login check of their own: `backendRequest` returns the 401
 - Do not cache user data in Next.js. Its cache key includes the login token, which changes about every minute. Cache in Express with Redis when a page is measured to be slow
@@ -240,7 +242,7 @@ showErrorToast(error);
 - All API responses follow: `{ success: boolean, data?, error?: { message, code, details }, meta: { timestamp, requestId } }`
 - `ErrorCode` enum lives in `packages/shared` -- use it everywhere
 - An `UNAUTHORIZED` error from any query or action is handled once in `lib/query/query-client.ts` (redirect to sign-in, no toast); do not handle it per call
-- A server page that cannot load its data renders the error itself instead of throwing, because in production `error.tsx` gets no status or error code from a server error. Example: `app/(resume)/resumes/[id]/page.tsx` with `ResumeLoadError`
+- A server page that cannot load its data renders the error itself instead of throwing, because in production `error.tsx` gets no status or error code from a server error. Use `PageLoadError` with the page's own picture and text. Example: `app/(app)/resumes/page.tsx`
 - A missing resource calls `notFound()`. `error.tsx` is for unexpected crashes, and a layout gate that cannot decide access still throws
 
 ---

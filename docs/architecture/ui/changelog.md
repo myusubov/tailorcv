@@ -6,6 +6,16 @@
 
 ## 2026-12-27
 
+### Projects Page, Card Skeletons and Errors Inside the Page
+
+- **Problem:** `/projects` was empty, and page errors covered the navigation.
+- **Solution:**
+  1. **Projects — `apps/frontend/app/components/projects/list/`**: One card per analyzed repository. Main technologies are filled and related ones outlined; more than five collapse behind "+N more". The data comes from `GET /api/v1/analyses` (see the [pipeline changelog](../github-analysis/pipeline/changelog.md)).
+  2. **Skeletons — `project-list-loading.tsx`, `resume-list-loading.tsx`**: HeroUI `Skeleton` inside the grid the real cards use.
+  3. **Errors — `error-state.tsx`, `page-load-error.tsx`**: `placement="page"` keeps the card inside the page. `PageLoadError` replaces `ResumeLoadError` and serves the resume, Resumes and Projects pages. New picture: `cat-in-drawer.svg`.
+  4. **Removed — `client-only-components.tsx`, `theme-toggle.tsx`, `dev-logout-button.tsx`, `dev-profile-button.tsx`, `ui/animated-error.tsx`**: The account menu replaces the buttons, and nothing used the last one.
+- **Outcome:** Checked with sample data in light and dark mode and at phone width, not with real data. The Resumes page is in the [onboarding changelog](../onboarding/changelog.md). **Add project** and **Re-analyze** do nothing yet.
+
 ### Main Navigation and Account Menu
 
 - **Decision:** Phones get a glass bar and desktops a solid sidebar. The icons are plain line icons that move, because illustrated characters in the navigation made the app look like a toy.
