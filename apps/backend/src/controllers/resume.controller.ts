@@ -9,6 +9,7 @@ import {
   getResumeForUser,
   getResumeIdForUser,
   getResumeStatusForUser,
+  listResumesForUser,
 } from '../services/resume.service';
 import {
   getResumeGenerationProgress,
@@ -17,6 +18,22 @@ import {
 import { logger } from '../lib/logger';
 import { resumeGenerationQueueEvents } from '../lib/resume-queue-events';
 import { openSseStream, sendSseMessage } from '../utils/sse';
+
+/** Returns all resumes of the signed-in user, or an empty list. */
+export const listResumesController = async (
+  _req: Request,
+  res: Response<unknown, ClerkLocals>,
+  next: NextFunction,
+) => {
+  try {
+    const { clerkUserId } = res.locals;
+    const resumes = await listResumesForUser({ userId: clerkUserId });
+
+    return successResponse(res, resumes, 200);
+  } catch (err) {
+    next(err);
+  }
+};
 
 export const getResumeController = async (
   req: Request,

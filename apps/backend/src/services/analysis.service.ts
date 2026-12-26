@@ -2,7 +2,9 @@ import type { AnalyzedGithubRepository } from 'shared';
 import { prisma } from '../lib';
 import type { Prisma } from '../../prisma/generated/client/client.js';
 import type {
+  AnalysisListItem,
   GetStoredAnalysesInput,
+  ListAnalysesForUserInput,
   StoreAnalysesInput,
 } from '../types/analysis';
 
@@ -72,5 +74,46 @@ export async function getStoredAnalyses({
     const candidateFileContents =
       row.fileContents as unknown as AnalyzedGithubRepository['candidateFileContents'];
     return { ...data, candidateFileContents };
+  });
+}
+
+/** Returns the user's analyzed repositories, last analyzed first, with only the fields a list needs. */
+export async function listAnalysesForUser({
+  userId,
+}: ListAnalysesForUserInput): Promise<AnalysisListItem[]> {
+  const rows = await prisma.analysis.findMany({
+    where: { userId },
+    select: { id: true, data: true, updatedAt: true },
+    orderBy: { updatedAt: 'desc' },
+  });
+
+  return rows.map(({ id, data, updatedAt }) => {
+    // storeAnalyses wrote a plain object of this shape into the JSON column.
+    const { repository, summary, detectedAreas } = data as unknown as Pick<
+      AnalyzedGithubRepository,
+      'repository' | 'summary' | 'detectedAreas'
+    >;
+    const areaTechnologies = detectedAreas.map(
+      (area) => area.inferredTechnologies,
+    );
+    const primary = new Set<string>([
+      ...areaTechnologies.map((technologies) => technologies.primary),
+      ...summary.inferredStack,
+    ]);
+    const related = new Set<string>(
+      areaTechnologies.flatMap((technologies) => technologies.related),
+    );
+
+    return {
+      id,
+      name: repository.name,
+      description: repository.description,
+      htmlUrl: repository.htmlUrl,
+      language: repository.language,
+      primaryTechnologies: [...primary],
+      relatedTechnologies: [...related].filter((name) => !primary.has(name)),
+      // Only storeAnalyses changes the row, so this is when it was last analyzed.
+      analyzedAt: updatedAt,
+    };
   });
 }
