@@ -27,6 +27,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
+  SSO_CALLBACK: '/sso-callback',
   ONBOARDING: '/onboarding',
   RESUMES: '/resumes',
   PROJECTS: '/projects',
