@@ -20,7 +20,7 @@ export function ClientOnlyComponents() {
 
   return (
     <>
-      {config.isDev && isLoaded && isSignedIn ? <DevLogoutButton /> : null}
+      {!config.isProd && isLoaded && isSignedIn ? <DevLogoutButton /> : null}
       <ThemeToggle />
     </>
   );
