@@ -10,6 +10,11 @@ const DevLogoutButton = dynamic(
   { ssr: false },
 );
 
+const DevProfileButton = dynamic(
+  () => import('./dev-profile-button').then((mod) => mod.DevProfileButton),
+  { ssr: false },
+);
+
 const ThemeToggle = dynamic(
   () => import('./theme-toggle').then((mod) => mod.ThemeToggle),
   { ssr: false },
@@ -20,7 +25,12 @@ export function ClientOnlyComponents() {
 
   return (
     <>
-      {!config.isProd && isLoaded && isSignedIn ? <DevLogoutButton /> : null}
+      {!config.isProd && isLoaded && isSignedIn ? (
+        <>
+          <DevProfileButton />
+          <DevLogoutButton />
+        </>
+      ) : null}
       <ThemeToggle />
     </>
   );
