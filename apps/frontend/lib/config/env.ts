@@ -23,13 +23,13 @@ const envSchema = z.object({
   NEXT_PUBLIC_CLERK_SIGN_UP_URL: z.string().default('/register'),
   NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: z
     .string()
-    .default('/onboarding'),
+    .default('/resumes'),
   NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL: z
     .string()
     .default('/onboarding'),
 
   // After auth redirect URLs (app-owned, not auto-consumed by Clerk v7)
-  NEXT_PUBLIC_AFTER_SIGN_IN_URL: z.string().default('/onboarding'),
+  NEXT_PUBLIC_AFTER_SIGN_IN_URL: z.string().default('/resumes'),
   NEXT_PUBLIC_AFTER_SIGN_UP_URL: z.string().default('/onboarding'),
   NEXT_PUBLIC_CLERK_AFTER_SIGN_OUT_URL: z.string().default('/login'),
 

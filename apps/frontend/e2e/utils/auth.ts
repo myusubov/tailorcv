@@ -14,7 +14,13 @@ export async function expectProtectedRouteRedirect({
 
   const currentUrl = new URL(page.url());
   expect(currentUrl.pathname).toBe('/login');
-  expect(currentUrl.searchParams.get('redirect_url')).toBe(protectedPath);
+
+  // Clerk sends a full URL. A missing one resolves to /login and fails the check.
+  const redirectUrl = new URL(
+    currentUrl.searchParams.get('redirect_url') ?? '',
+    currentUrl,
+  );
+  expect(redirectUrl.pathname).toBe(protectedPath);
 }
 
 interface ExpectAuthPageArgs {

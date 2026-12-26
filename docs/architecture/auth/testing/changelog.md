@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-27
+
+### Smoke Test Opens a Protected Page That Exists
+
+- **Problem:** The signed-out redirect test opened `/dashboard`, which has no page. Its helper also expected `redirect_url` to be a bare path, while Clerk's `auth.protect()` puts the full address there.
+- **Solution:**
+  1. **Page — `apps/frontend/e2e/auth-smoke.spec.ts`**: Opens `/resumes`.
+  2. **Helper — `apps/frontend/e2e/utils/auth.ts`**: `expectProtectedRouteRedirect` compares only the path of `redirect_url`. A missing value or another page still fails.
+- **Outcome:** The Playwright suite was not run after the change.
+
 ## 2026-12-25
 
 ### Tests for the Shared Auth Card and Sign-Up Code Step

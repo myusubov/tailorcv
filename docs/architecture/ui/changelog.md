@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-27
+
+### Main Navigation and Account Menu
+
+- **Decision:** Phones get a glass bar and desktops a solid sidebar. The icons are plain line icons that move, because illustrated characters in the navigation made the app look like a toy.
+- **Problem:** The app had no navigation between Resumes, Projects and Settings, and no account menu.
+- **Solution:**
+  1. **Navigation — `apps/frontend/app/components/app-nav/`**: `AppNav` takes the current page from the address and shows a tapped item as current at once with `useOptimistic`. `PhoneBar` and `Sidebar` share the links in `nav-items.ts`.
+  2. **Account menu — `app-nav/account/`**: A HeroUI `Popover` that opens over its button, with the theme choice, **Manage account** (Clerk's window, see the [auth ADR](../auth/adr/0001-use-clerks-account-window.md)) and **Sign out**.
+  3. **Layout — `apps/frontend/app/(app)/layout.tsx`**: Renders the navigation and reserves its space.
+  4. **Corner buttons — `apps/frontend/app/components/client-only-components.tsx`**: The theme button and the development account buttons are hidden on `(app)` pages.
+  5. **Privacy Policy — `apps/frontend/app/privacy/page.tsx`**: Explains how to delete an account from the account menu, with email as the fallback.
+- **Outcome:** Not viewed in the app. "New tailored resume" in the sidebar has no action yet. Whether Clerk's window offers deletion depends on a dashboard setting that was not checked.
+
 ## 2026-12-25
 
 ### One Error Page Component, With Its Own Pictures
