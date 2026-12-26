@@ -8,6 +8,15 @@ Historical pipeline entries currently live in the parent GitHub Analysis changel
 
 ## 2026-12-26
 
+### Deployed GitHub Callback Received on the Frontend
+
+- **Problem:** The Fly backend's callback could not see Clerk's session cookie, so a deployed connect ended on a 404 after the login page forwarded the signed-in user.
+- **Solution:**
+  1. **Forwarding route — `apps/frontend/app/api/github/callback/route.ts`**: Calls the backend callback with the same query and the session token, then redirects to the address it returns. A signed-out user goes to the session-expired login notice; any other failure shows `status=error`.
+  2. **Redirect option — `apps/frontend/lib/api/backend.ts`**: `backendFetch` accepts `redirect`, so the route can read the backend's redirect instead of following it.
+  3. **External state**: `GITHUB_APP_CALLBACK_URL` on Fly points at the frontend route; the `tailorcv-dev` app needs the same Callback URL.
+- **Outcome:** The deployed connect has not been tested.
+
 ### Connecting When the App Is Already Installed, and on the Deployed Backend
 
 - **Problem:** Connect always opened the installation page, which does not return to TailorCV when the app is already installed. The deployed backend shared one GitHub App with local development, so GitHub returned a new install to `localhost`.

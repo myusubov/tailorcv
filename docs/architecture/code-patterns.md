@@ -80,6 +80,8 @@ PAGE    server component        →               lib/data    → Express
 | `lib/queries/{entity}.queries.ts` | Every query and mutation of one entity                      |
 | `lib/query/query-client.ts`       | Rules for all of them: freshness, retry, errors, refetching |
 
+One route handler is not a read: `app/api/github/callback/route.ts` receives GitHub's redirect, which only an API route can do (see the GitHub pipeline [ADR 0004](github-analysis/pipeline/adr/0004-receive-the-github-callback-on-the-frontend.md)).
+
 ---
 
 ### Pattern: Reading Data
