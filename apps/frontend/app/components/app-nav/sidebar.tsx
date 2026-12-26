@@ -1,8 +1,10 @@
 import type { Route } from 'next';
-import { Button } from '@heroui/react';
+import Link from 'next/link';
+import { buttonVariants } from '@heroui/react';
 import { Icon } from '@iconify/react';
 
 import { BrandLockup } from '@/app/components/ui/brand-lockup';
+import { ROUTES } from '@/lib/config/constants';
 
 import { SidebarAccount } from './account/sidebar-account';
 import { NAV_ITEMS } from './nav-items';
@@ -21,13 +23,17 @@ export function Sidebar({ currentIndex, onOpen }: SidebarProps) {
         <BrandLockup />
       </div>
 
-      <Button
-        fullWidth
-        className="mt-5.5 mb-4.5 h-11 shrink-0 gap-2 rounded-[18px] text-[0.9375rem] font-semibold"
+      <Link
+        href={ROUTES.ONBOARDING}
+        className={buttonVariants({
+          fullWidth: true,
+          className:
+            'mt-5.5 mb-4.5 h-11 shrink-0 gap-2 rounded-[18px] text-[0.9375rem] font-semibold',
+        })}
       >
         <Icon icon="lucide:plus" className="size-4.5" />
         New tailored resume
-      </Button>
+      </Link>
 
       <nav aria-label="Main" className="relative flex flex-col gap-1">
         {currentIndex >= 0 && (

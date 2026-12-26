@@ -23,12 +23,16 @@ export const githubQueries = {
             signal,
           }),
         ),
+      // Connecting leaves the app and reloads it, which clears this cache.
+      staleTime: 5 * 60_000,
     }),
   repos: () =>
     queryOptions({
       queryKey: [...githubQueries.all(), 'repos'],
       queryFn: ({ signal }) =>
         unwrap(apiGet<GetGithubReposOutput>('/api/github/repos', { signal })),
+      // Users push code and share repositories on GitHub, outside this app.
+      staleTime: 60_000,
     }),
 };
 

@@ -1,12 +1,13 @@
-import { requireNotOnboardedUser } from '@/lib/auth/guards';
+import { requireUser } from '@/lib/auth/guards';
 
-/** Renders the onboarding pages only for signed-in users who have not completed onboarding. */
+/** Renders the onboarding pages for signed-in users, including those who completed onboarding. */
 export async function OnboardingGate({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireNotOnboardedUser();
+  // Not `requireNotOnboardedUser` for now, because "New resume" reuses this flow.
+  await requireUser();
 
   return children;
 }

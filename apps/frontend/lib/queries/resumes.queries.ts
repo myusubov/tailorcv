@@ -7,12 +7,25 @@ import {
 import { retryResume } from '@/lib/actions/resumes.actions';
 import { apiGet } from '@/lib/api/browser';
 import { unwrap } from '@/lib/api/result';
-import type { GetResumeOutput, ResumeProgress } from '@/lib/types/resumes';
+import type {
+  GetResumeOutput,
+  ListResumesOutput,
+  ResumeProgress,
+} from '@/lib/types/resumes';
 
 const GENERATING_REFETCH_MS = 10_000;
 
 export const resumeQueries = {
   all: () => ['resumes'] as const,
+  list: () =>
+    queryOptions({
+      queryKey: [...resumeQueries.all(), 'list'],
+      queryFn: ({ signal }) =>
+        unwrap(apiGet<ListResumesOutput>('/api/resumes', { signal })),
+      // Short, because generation changes a resume's status without a mutation.
+      // Not 0, which would refetch right after the server's copy arrives.
+      staleTime: 10_000,
+    }),
   detail: (id: string) =>
     queryOptions({
       queryKey: [...resumeQueries.all(), id],
@@ -22,6 +35,8 @@ export const resumeQueries = {
             signal,
           }),
         ),
+      // Once generated, only our own mutations change it, and they invalidate it.
+      staleTime: 5 * 60_000,
       // The stream can miss the end of generation, so check for it here too.
       refetchInterval: ({ state }) =>
         state.data?.status === 'GENERATING' ? GENERATING_REFETCH_MS : false,
@@ -43,6 +58,11 @@ export const resumeMutations = {
       onMutate: (_variables, { client }) => {
         client.removeQueries({ queryKey: resumeQueries.progress(id).queryKey });
       },
-      meta: { invalidates: [resumeQueries.detail(id).queryKey] },
+      meta: {
+        invalidates: [
+          resumeQueries.detail(id).queryKey,
+          resumeQueries.list().queryKey,
+        ],
+      },
     }),
 };
