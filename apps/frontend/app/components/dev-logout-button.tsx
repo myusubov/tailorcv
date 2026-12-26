@@ -36,7 +36,6 @@ export function DevLogoutButton() {
         {isSigningOut ? (
           <>
             <Spinner color="current" size="sm" />
-            Signing Out...
           </>
         ) : (
           <>
