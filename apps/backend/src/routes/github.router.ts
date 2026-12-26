@@ -6,7 +6,10 @@ import {
   fetchGithubConnection,
   analyzeGithubRepos,
 } from '../controllers/github.controller';
-import { requireClerkAuth } from '../middleware/auth';
+import {
+  requireClerkAuth,
+  requireClerkAuthOrRedirect,
+} from '../middleware/auth';
 import { requireGithubConnection } from '../middleware/github-auth';
 import { validateBody } from '../middleware/validate';
 import { analyzeGithubReposRequestBodySchema } from '../schemas/github.schema';
@@ -17,7 +20,7 @@ export const githubRouter = Router();
 githubRouter.post('/', requireClerkAuth, initiateGithubAuth);
 
 // /api/v1/auth/github/callback
-githubRouter.get('/callback', requireClerkAuth, handleGithubCallback);
+githubRouter.get('/callback', requireClerkAuthOrRedirect, handleGithubCallback);
 
 // /api/v1/auth/github/repos
 githubRouter.get(

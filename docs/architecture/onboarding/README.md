@@ -77,14 +77,17 @@ app/onboarding/layout.tsx            # OnboardingGate: sign-in check
 flowchart TD
   Open[User opens /onboarding] --> Check{GitHub connected?}
   Check -->|No| Connect[Connect screen]
-  Connect --> Install[GitHub App installation page]
-  Install --> Callback[Backend callback saves the connection]
+  Connect --> Authorize[GitHub authorization]
+  Authorize --> Callback{Backend callback: app on the personal account?}
+  Callback -->|No| Install[GitHub App installation page]
+  Install --> Callback
   Callback -->|/onboarding?status=connected| Picker[Repository picker]
+  Callback -->|/onboarding?status=app_suspended| Suspended[Suspended app page]
   Callback -->|/onboarding?status=error| Connect
   Check -->|Yes| Picker
 ```
 
-`GitHubStep` shows a toast for the `status` value and removes it from the URL.
+`GitHubStep` shows a toast for `connected` and `error` and removes them from the URL. It keeps `app_suspended` there and shows the suspended page, whose retry runs Connect again.
 
 ### 4.2 Creating the Resume
 

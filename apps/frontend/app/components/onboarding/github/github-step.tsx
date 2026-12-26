@@ -19,8 +19,8 @@ import { GITHUB_APP_SETTINGS_URL } from '@/lib/constants/github';
 /**
  * Coordinates GitHub connection, repository loading, and resume creation for onboarding.
  * Only the initial connection check blocks the viewport; a created resume navigates to
- * its page. Loading errors and a required reconnect show an error page; other creation
- * errors show a toast, except an expired session, which the query client redirects.
+ * its page. A suspended app, loading errors and a required reconnect show an error page;
+ * other creation errors show a toast, except an expired session, which redirects.
  */
 export function GitHubStep() {
   const router = useRouter();
@@ -71,12 +71,11 @@ export function GitHubStep() {
 
       if (oauthParams.status === 'connected') {
         toast.success('GitHub connected successfully');
+        setOauthParams({ status: null });
       } else if (oauthParams.status === 'error') {
         toast.danger('Failed to connect to GitHub');
+        setOauthParams({ status: null });
       }
-
-      // Atomic cleanup using nuqs
-      setOauthParams({ status: null });
     }
   }, [oauthParams, setOauthParams]);
 
@@ -149,7 +148,31 @@ export function GitHubStep() {
       title="Reconnect your GitHub account"
       error={error}
       onRetry={handleConnect}
+      isRetrying={connectMutation.isPending}
       retryLabel="Reconnect GitHub"
+    />
+  );
+
+  const renderSuspendedErrorState = (retry: {
+    onRetry: () => void;
+    isRetrying: boolean;
+  }) => (
+    <ErrorState
+      image="/images/errors/paused-spool.svg"
+      title="GitHub app is suspended"
+      description="The TailorCV GitHub app is suspended on your account. Unsuspend it in your GitHub settings, then try again."
+      action={
+        <a
+          href={GITHUB_APP_SETTINGS_URL}
+          target="_blank"
+          rel="noreferrer"
+          className={buttonVariants({ size: 'lg', variant: 'outline' })}
+        >
+          Open GitHub settings
+        </a>
+      }
+      onRetry={retry.onRetry}
+      isRetrying={retry.isRetrying}
     />
   );
 
@@ -163,31 +186,24 @@ export function GitHubStep() {
     );
   }
 
+  // No connection was saved for a suspended app, so retrying runs Connect again.
+  if (oauthParams.status === 'app_suspended') {
+    return renderSuspendedErrorState({
+      onRetry: handleConnect,
+      isRetrying: connectMutation.isPending,
+    });
+  }
+
   // If connected and we have repos, show the selection view
   // Note: connectionError with 404/502 means no connection found
   if (githubConnection && !connectionError) {
     if (reposError) {
       // Reconnecting can't unsuspend the app, so this only checks again.
       if (reposError.code === ErrorCode.GITHUB_APP_SUSPENDED) {
-        return (
-          <ErrorState
-            image="/images/errors/paused-spool.svg"
-            title="GitHub app is suspended"
-            description="The TailorCV GitHub app is suspended on your account. Unsuspend it in your GitHub settings, then try again."
-            action={
-              <a
-                href={GITHUB_APP_SETTINGS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className={buttonVariants({ size: 'lg', variant: 'outline' })}
-              >
-                Open GitHub settings
-              </a>
-            }
-            onRetry={() => refetchRepos()}
-            isRetrying={isFetchingRepos}
-          />
-        );
+        return renderSuspendedErrorState({
+          onRetry: () => refetchRepos(),
+          isRetrying: isFetchingRepos,
+        });
       }
 
       if (reposError.code === ErrorCode.GITHUB_CONNECTION_REQUIRED) {
