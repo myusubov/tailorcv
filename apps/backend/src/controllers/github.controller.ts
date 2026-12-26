@@ -4,8 +4,10 @@ import {
   exchangeCodeForToken,
   fetchGithubRepos,
   getGithubAuthUrl,
+  getGithubInstallUrl,
   getGithubConnection,
   getGitHubUser,
+  getUserInstallation,
   saveGitHubConnection,
   verifyGithubUserCanAccessInstallation,
   verifyOAuthState,
@@ -22,7 +24,7 @@ import { createResume, markResumeFailed } from '../services/resume.service';
 import { enqueueResumeGeneration } from '../services/resume-generation.service';
 
 /**
- * Returns the GitHub App installation URL for the client to redirect to.
+ * Returns the GitHub authorization URL for the client to redirect to.
  * A JSON response (instead of a server-side redirect) lets the frontend
  * surface connection-precondition failures as a normal error, not a raw page.
  */
@@ -40,14 +42,20 @@ export async function initiateGithubAuth(
   }
 }
 
+function redirectToOnboarding({
+  res,
+  status,
+}: {
+  res: Response;
+  status: 'connected' | 'app_suspended' | 'error';
+}) {
+  res.redirect(`${env.FRONTEND_URL}/onboarding?status=${status}`);
+}
+
 /**
- * Completes the combined GitHub App installation and user-authorization callback.
- *
- * Inputs arrive through GitHub callback query parameters and the authenticated
- * Clerk user in response locals. The handler consumes the single-use state,
- * verifies that the GitHub user can access the supplied installation, creates
- * and persists an installation token, and redirects to onboarding. Failures are
- * logged internally without exposing provider details in the browser redirect.
+ * Completes GitHub's callback: consumes the single-use state, then connects the installation
+ * on the user's personal account or redirects to the installation page.
+ * Failures are only logged and redirected, so provider details never reach the browser.
  */
 export async function handleGithubCallback(
   req: Request,
@@ -58,11 +66,7 @@ export async function handleGithubCallback(
     const { installation_id, state, code } = req.query;
     const { clerkUserId } = res.locals;
 
-    if (
-      typeof code !== 'string' ||
-      typeof state !== 'string' ||
-      typeof installation_id !== 'string'
-    ) {
+    if (typeof code !== 'string' || typeof state !== 'string') {
       throw new AppError('Invalid GitHub callback', ErrorCode.BAD_REQUEST, 400);
     }
     // Verify the OAuth state to prevent CSRF attacks
@@ -70,26 +74,39 @@ export async function handleGithubCallback(
 
     const userAccessToken = await exchangeCodeForToken(code);
 
-    await verifyGithubUserCanAccessInstallation({
-      userAccessToken: userAccessToken.access_token,
-      installationId: installation_id as string,
-    });
+    const user = await getGitHubUser(userAccessToken.access_token);
 
-    const { token, expires_at } = await createInstallationAccessToken(
-      installation_id as string,
-    );
+    const installation = await getUserInstallation(user.login);
 
-    await saveGitHubConnection({
-      userId: clerkUserId,
-      installationAccessToken: token,
-      installationAccessTokenExpiresAt: new Date(expires_at),
-      installationId: installation_id as string,
-    });
+    if (installation) {
+      if (installation.suspended_at) {
+        return redirectToOnboarding({ res, status: 'app_suspended' });
+      }
 
-    res.redirect(`${env.FRONTEND_URL}/onboarding?status=connected`);
+      const installationId = String(installation.id);
+      const { token, expires_at } =
+        await createInstallationAccessToken(installationId);
+
+      await saveGitHubConnection({
+        userId: clerkUserId,
+        installationAccessToken: token,
+        installationAccessTokenExpiresAt: new Date(expires_at),
+        installationId,
+      });
+
+      redirectToOnboarding({ res, status: 'connected' });
+    } else if (typeof installation_id === 'string') {
+      await verifyGithubUserCanAccessInstallation({
+        userAccessToken: userAccessToken.access_token,
+        installationId: installation_id,
+      });
+    } else {
+      const installUrl = await getGithubInstallUrl(clerkUserId);
+      res.redirect(installUrl);
+    }
   } catch (error: unknown) {
     logger.error({ err: error }, 'GitHub App callback failed');
-    res.redirect(`${env.FRONTEND_URL}/onboarding?status=error`);
+    redirectToOnboarding({ res, status: 'error' });
   }
 }
 

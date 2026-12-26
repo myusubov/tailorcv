@@ -28,16 +28,36 @@ import { redisClient } from '../lib/redis';
 import jwt from 'jsonwebtoken';
 import { RequestError } from '@octokit/request-error';
 
-/**
- * Generates the GitHub OAuth authorization URL
- * Scopes:
- * - repo: For deep extraction (commits, PRs, package.json)
- * - read:user: For profile mapping
- */
-export async function getGithubAuthUrl(userId: string): Promise<string> {
+async function createOAuthState(userId: string): Promise<string> {
   const state = randomBytes(32).toString('base64url');
 
-  await redisClient.set(`github_oauth_state:${state}`, userId, 'EX', 900); // Expires in 15 minutes
+  await redisClient.set(`github_oauth_state:${state}`, userId, 'EX', 900);
+
+  return state;
+}
+
+/**
+ * Returns the GitHub user authorization URL for the TailorCV app.
+ * Stores a new `state` for the user in Redis for 15 minutes.
+ */
+export async function getGithubAuthUrl(userId: string): Promise<string> {
+  const state = await createOAuthState(userId);
+
+  const url = new URL('https://github.com/login/oauth/authorize');
+
+  url.searchParams.set('client_id', env.GITHUB_APP_CLIENT_ID);
+  url.searchParams.set('state', state);
+  url.searchParams.set('redirect_uri', env.GITHUB_REDIRECT_URI);
+
+  return url.toString();
+}
+
+/**
+ * Returns the GitHub App installation URL.
+ * Stores a new `state` for the user in Redis for 15 minutes.
+ */
+export async function getGithubInstallUrl(userId: string): Promise<string> {
+  const state = await createOAuthState(userId);
 
   const url = new URL(
     `https://github.com/apps/${env.GITHUB_APP_SLUG}/installations/new`,
@@ -228,6 +248,22 @@ export async function isInstallationSuspended(installationId: string) {
   });
 
   return Boolean(data.suspended_at);
+}
+
+/** Returns this app's installation on the user's own account, or `null` on a 404. */
+export async function getUserInstallation(username: string) {
+  try {
+    const { data } = await createOctokit(
+      signGithubAppJwt(),
+    ).rest.apps.getUserInstallation({ username });
+
+    return data;
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /**
