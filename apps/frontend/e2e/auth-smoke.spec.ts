@@ -8,7 +8,7 @@ test.describe('Auth smoke flows', () => {
   }) => {
     await expectProtectedRouteRedirect({
       page,
-      protectedPath: '/dashboard',
+      protectedPath: '/resumes',
     });
   });
 
