@@ -8,7 +8,6 @@ import { QueryProvider } from './providers/query-provider';
 import { Toaster } from 'sonner';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Toast } from '@heroui/react';
-import { ClientOnlyComponents } from './components/client-only-components';
 import { OfflineBanner } from './components/ui/offline-banner';
 
 const inter = Inter({
@@ -60,7 +59,6 @@ export default function RootLayout({
                 >
                   {children}
                 </Suspense>
-                <ClientOnlyComponents />
                 <Toaster richColors closeButton position="bottom-right" />
               </QueryProvider>
             </ThemeProvider>
