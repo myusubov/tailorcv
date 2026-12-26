@@ -6,6 +6,15 @@
 
 Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (from July 2026), [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-27
+
+### Onboarding Closed Again to Users Who Finished It
+
+- **Problem:** Onboarding was open to everyone only because `/resumes` had no page.
+- **Solution:**
+  1. **Gate — `apps/frontend/app/components/onboarding/onboarding-gate.tsx`**: Calls `requireNotOnboardedUser` again, which sends a user with a finished resume to `/resumes`.
+- **Outcome:** Not exercised in a browser. Until "New tailored resume" is built, a finished user cannot create another resume, and **Choose other repositories** on a failed resume sends them to the empty `/resumes`. A user whose first resume failed still reaches the picker.
+
 ## 2026-12-25
 
 ### Resume Loading, Progress and Error Screens Redesigned

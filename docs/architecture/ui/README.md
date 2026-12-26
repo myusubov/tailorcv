@@ -48,6 +48,8 @@ apps/frontend/app/globals.css TailorCV tokens
 | `apps/frontend/app/components/landing/three/`                                                                   | Three.js scenes for the landing page: `loom-scene.ts` (hero threads and cloth), `cloth.ts` (cloth physics), `loom-shaders.ts`, `resume-print.ts`, `logo-scene.ts` (closing logo) and `stage.ts` (shared render loop). | Any change to the landing page's 3D parts.                                                      |
 | `apps/frontend/app/privacy/page.tsx`, `apps/frontend/app/terms/page.tsx`, `apps/frontend/app/components/legal/` | Public Privacy Policy and Terms of Use. The text lives in the two pages; `LegalPage` owns the shared layout.                                                                                                          | Legal text or layout changes, and any change to what the app stores or sends to other services. |
 | `apps/frontend/app/components/auth/auth-artwork.tsx`                                                            | The decorative artwork shared by the auth card, the GitHub connect screen and the repository picker.                                                                                                                  | Card artwork changes.                                                                           |
+| `apps/frontend/app/components/app-nav/`                                                                         | The main navigation of the `(app)` pages: `app-nav.tsx` finds the current page, `phone-bar.tsx` and `sidebar.tsx` draw it, and `nav-items.ts` lists the links.                                                        | Navigation changes, or a new main page.                                                         |
+| `apps/frontend/app/components/app-nav/account/`                                                                 | The account menu: theme choice, **Manage account** (Clerk's window) and **Sign out**. `clerk-profile-appearance.ts` gives the window the app's colors.                                                                | Account menu or Clerk window changes.                                                           |
 | `eslint.config.mjs`                                                                                             | Turns on `better-tailwindcss/enforce-canonical-classes` for the frontend.                                                                                                                                             | Tailwind lint changes.                                                                          |
 
 ---
@@ -99,6 +101,10 @@ apps/frontend/
 - The hero's `THREAD_BANDS` heights in `landing-content.ts` must match the line positions in `three/resume-print.ts`: each thread colour meets the cloth at the lines its file supports. Change them together.
 - Use HeroUI's `secondary` field variants when OTP slots or password inputs sit directly on a `surface` Card so their `default` background remains distinguishable in light and dark themes without changing global field tokens. The auth card instead gives its fields a visible border through the `.auth-card` tokens.
 - Use `ErrorState` for every full-page error and pass what differs. Draw its picture as a 376×220 SVG in the brand colors, with the animation inside the file under `prefers-reduced-motion: no-preference`.
+- `AppNav` is a glass bar at the bottom below 1024px and a solid sidebar from 1024px. Both are fixed to the window, so `(app)/layout.tsx` reserves their space. Add a page by adding it to `nav-items.ts` with its own icon.
+- Navigation icons are plain line icons that move on hover and when their page is current. Keep the illustrated characters for errors and rare moments.
+- The phone bar's bent glass edge works only in Chromium. Other browsers show plain frosted glass, so nothing may depend on it.
+- `ClientOnlyComponents` hides the corner theme button and the development account buttons on `(app)` pages, because the account menu replaces them.
 - Put one component in each file, as described in [code patterns](../code-patterns.md#naming-conventions).
 - Keep HeroUI Toast and Sonner as separate existing feedback systems until a dedicated consolidation decision is made.
 
@@ -106,12 +112,13 @@ apps/frontend/
 
 ## 7. Integration Points
 
-| Domain                  | Relationship                                                                | Key Interface                                     |
-| ----------------------- | --------------------------------------------------------------------------- | ------------------------------------------------- |
-| Dependency management   | Owns workspace placement, exact package resolution, and peer-tree review.   | `apps/frontend/package.json`, `package-lock.json` |
-| Development environment | Supplies the Node 22 runtime required by the supported HeroUI toolchain.    | `.nvmrc`, CI, Docker, root `engines`              |
-| Auth flows              | Uses Checkbox, InputOTP, Form, and Toast for custom authentication screens. | `apps/frontend/app/components/auth/`              |
-| Onboarding              | Uses Button, Checkbox, SearchField and ScrollShadow.                        | `apps/frontend/app/components/onboarding/`        |
+| Domain                  | Relationship                                                                | Key Interface                                                  |
+| ----------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Dependency management   | Owns workspace placement, exact package resolution, and peer-tree review.   | `apps/frontend/package.json`, `package-lock.json`              |
+| Development environment | Supplies the Node 22 runtime required by the supported HeroUI toolchain.    | `.nvmrc`, CI, Docker, root `engines`                           |
+| Auth flows              | Uses Checkbox, InputOTP, Form, and Toast for custom authentication screens. | `apps/frontend/app/components/auth/`                           |
+| Onboarding              | Uses Button, Checkbox, SearchField and ScrollShadow.                        | `apps/frontend/app/components/onboarding/`                     |
+| Clerk account window    | The account menu opens it and passes it the theme's CSS variables.          | [auth ADR 0001](../auth/adr/0001-use-clerks-account-window.md) |
 
 ---
 
@@ -128,6 +135,9 @@ apps/frontend/
 - [x] Landing page redesigned as a cutting table with Three.js scenes (2026-12-23; frame rate not measured on a real GPU, checks recorded in the changelog)
 - [x] Plum theme and logo across the app, and public Privacy and Terms pages (2026-12-25; checks recorded in the changelog)
 - [x] `ErrorState` redesigned as the shared error page, with pictures for the three resume errors (2026-12-25; the onboarding and app-wide errors have no picture and were not viewed)
+- [x] Main navigation with an account menu: glass phone bar and desktop sidebar (2026-12-27; not viewed in the app)
+- [ ] "New tailored resume" in the sidebar: the button is shown but does nothing yet
+- [ ] Navigation on `/resumes/[id]`, which is outside the `(app)` layout
 - [ ] Landing screenshots: every slot in `LANDING_ASSETS` still renders a placeholder
 - [ ] Complete authorized type, test, build, dependency-tree, and browser verification
 

@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-27
+
+### Finished Users Go to `/resumes`, and Accounts Are Managed in Clerk's Window
+
+- **Decision:** Clerk's account window owns account management; see [ADR 0001](adr/0001-use-clerks-account-window.md).
+- **Problem:** While `/resumes` had no page, every signed-in user was sent to `/onboarding`. Users also had no way to manage their account or sign out in production.
+- **Solution:**
+  1. **Redirects — `apps/frontend/lib/auth/guards.ts`, `apps/frontend/proxy.ts`, `apps/frontend/lib/config/env.ts`**: A signed-in user on an auth page or `/` goes to `/resumes`, and so does the default after sign-in. After sign-up it is still `/onboarding`.
+  2. **Onboarding gate — `apps/frontend/app/components/onboarding/onboarding-gate.tsx`**: Runs `requireNotOnboardedUser` again; see the [onboarding changelog](../onboarding/changelog.md).
+  3. **App pages — `apps/frontend/app/(app)/`**: `/resumes`, `/projects` and `/settings` exist, still empty, behind the layout's `requireOnboardedUser`.
+  4. **Account menu — `apps/frontend/app/components/app-nav/account/`**: Opens Clerk's window in the app's colors and signs the user out; see the [UI changelog](../ui/changelog.md).
+- **Outcome:** Not exercised in a browser. An environment that still sets `NEXT_PUBLIC_AFTER_SIGN_IN_URL` or `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` overrides the new default.
+
 ## 2026-12-24
 
 ### Resume Page Checks Sign-In Itself

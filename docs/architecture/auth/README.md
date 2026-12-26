@@ -10,7 +10,7 @@
 
 | Pillar                       | Description                                                                                                                 |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **No prebuilt Clerk UI**     | All auth flows are custom — no `<SignIn />` or `<SignUp />` components. Full control over UX.                               |
+| **Custom auth flows**        | Sign-in and sign-up are custom, without `<SignIn />` or `<SignUp />`. Only account management uses Clerk's own window.      |
 | **Controller/View split**    | Route files stay thin, flow hooks own Clerk orchestration, and view files are render-only.                                  |
 | **v7 Future Resource API**   | Uses `SignInFutureResource` / `SignUpFutureResource` from `useSignIn()` / `useSignUp()` — not the legacy v6 resource types. |
 | **`decorateUrl` everywhere** | All `finalize()` and `setActive()` calls use the `navigate` callback with `decorateUrl` for Safari ITP cookie refresh.      |
@@ -21,7 +21,8 @@
 - **`signUp.finalize()` not `setActive()`**: Post-completion navigation uses `finalize()`. `setActive()` is only for the `existingSession` edge case.
 - **`hasRun` ref**: Prevents double-execution in React StrictMode on the SSO callback hook.
 - **`auth_reason` login redirects**: When OAuth cannot finish sign-in because Clerk requires the primary factor, a second factor, or a password reset, redirect to `/login` with a reason code so the login page can explain the next step inline. The `session_expired` reason is used by the global 401 handler.
-- **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn`, `onboarding/layout.tsx` runs `requireUser` for now (`requireNotOnboardedUser` returns once `/resumes` exists) and `(app)/layout.tsx` runs `requireOnboardedUser`. `resumes/[id]/page.tsx` calls `requireUser` itself.
+- **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn`, `onboarding/layout.tsx` runs `requireNotOnboardedUser` through `OnboardingGate`, and `(app)/layout.tsx` runs `requireOnboardedUser`. `resumes/[id]/page.tsx` calls `requireUser` itself.
+- **Account management is Clerk's window**: the account menu in the main navigation opens it with `openUserProfile()`. See [ADR 0001](adr/0001-use-clerks-account-window.md).
 - **One place handles an expired session**: `makeQueryClient` (`lib/query/query-client.ts`) gives the `QueryCache` and `MutationCache` an `onError` that sends any `UNAUTHORIZED` error to `/login?auth_reason=session_expired` with a full page load, once per load. Individual calls do not handle it.
 - **The backend answers a missing session with a 401, never a redirect**: `requireClerkAuth` uses `getAuth` and forwards an `UNAUTHORIZED` `AppError`. Do not switch it back to Clerk's `requireAuth()`, which redirects and would hide the code from the handler above. The one exception is the GitHub callback, which the browser opens directly in local development: `requireClerkAuthOrRedirect` sends it to the session-expired login page. Deployed, it arrives through the frontend route `/api/github/callback` (see the GitHub pipeline [ADR 0004](../github-analysis/pipeline/adr/0004-receive-the-github-callback-on-the-frontend.md)).
 - **No account profile names**: TailorCV auth flows do not collect or submit account first/last name. If Clerk reports `missing_requirements` for names, treat it as dashboard configuration drift.
@@ -115,9 +116,10 @@ docs/architecture/
 | Domain                  | Relationship                                                           | Key Interface                                              |
 | ----------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Middleware (`proxy.ts`) | Only sends a signed-in user on `/` to `/resumes`; it protects no route | `ROUTES.RESUMES`                                           |
-| Server layouts          | Decide who may see the auth pages and onboarding                       | `redirectIfSignedIn`, `requireUser`                        |
+| Server layouts          | Decide who may see the auth pages, onboarding and the app pages        | `apps/frontend/lib/auth/guards.ts`                         |
 | Onboarding              | After sign-up, user is sent to onboarding                              | `config.auth.afterSignUpUrl`                               |
-| Dashboard               | After sign-in, user is sent to dashboard                               | `config.auth.afterSignInUrl`                               |
+| Resumes page            | After sign-in, user is sent to `/resumes`, unless the env overrides it | `config.auth.afterSignInUrl`                               |
+| Main navigation         | Its account menu opens Clerk's account window and signs the user out   | `apps/frontend/app/components/app-nav/account/`            |
 | Frontend E2E            | Playwright exercises auth pages and route guards in a real browser     | `apps/frontend/playwright.config.ts`, `apps/frontend/e2e/` |
 
 ---
@@ -139,9 +141,11 @@ docs/architecture/
 - [x] Route access moved from `proxy.ts` matchers to server layout guards (2026-11-06)
 - [x] Global expired-session redirect with a login notice (2026-11-06; the redirect and the notice were not exercised together, and a signed-in user is bounced away from `/login`)
 - [x] Backend login check answers 401 `UNAUTHORIZED` instead of redirecting (2026-11-09; checked with a bad bearer token and a forced 401, not with a naturally rejected session)
+- [x] Finished users are sent to `/resumes`, and the account menu opens Clerk's account window (2026-12-27; not exercised in a browser)
 
 ### Phase 2: Hardening (Pending)
 
+- [ ] Report a failed account deletion to Clerk: `apps/backend/src/utils/clerk.ts` only logs a failed delete, so Clerk does not send the webhook again and the user's data stays
 - [ ] Guard the other routes: `app/test/page.tsx` has no guard since the matchers were removed
 
 - [ ] Terms of Service acceptance enforced for SSO sign-up (currently bypassed — handle via Clerk dashboard "Legal acceptance" or onboarding)
