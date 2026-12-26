@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 export const registerSchema = z.object({
   email: z.email('Invalid email address'),
+  // Passwords are never trimmed: spaces at the ends are part of what the user chose.
   password: z
     .string()
-    .trim()
     .min(1, 'Password is required')
     .min(8, 'Password must be at least 8 characters'),
   terms: z.boolean().refine((val) => val === true, {
@@ -16,7 +16,7 @@ export type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
   email: z.email('Invalid email address'),
-  password: z.string().trim().min(1, 'Password is required'),
+  password: z.string().min(1, 'Password is required'),
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
@@ -31,10 +31,9 @@ export const resetPasswordSchema = z
   .object({
     password: z
       .string()
-      .trim()
       .min(1, 'Password is required')
       .min(8, 'Password must be at least 8 characters'),
-    confirmPassword: z.string().trim().min(1, 'Please confirm your password'),
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match',

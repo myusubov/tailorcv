@@ -9,6 +9,7 @@ export default function ResumeNotFound() {
   return (
     <main>
       <ErrorState
+        placement="page"
         image="/images/errors/empty-hanger.svg"
         title="We couldn’t find this resume"
         description="It may have been deleted, or the link may be wrong. If you made it with another account, sign in with that one."

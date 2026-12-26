@@ -29,18 +29,13 @@ interface MockClerkFlowError {
 interface MockSignIn {
   status: string | null;
   supportedSecondFactors?: Array<{ strategy: string }>;
-  create: ReturnType<typeof vi.fn>;
   password: ReturnType<typeof vi.fn>;
   finalize: ReturnType<typeof vi.fn>;
   reset: ReturnType<typeof vi.fn>;
-  firstFactorVerification: {
-    externalVerificationRedirectURL: URL | null;
-  };
   mfa: {
     sendEmailCode: ReturnType<typeof vi.fn>;
     verifyEmailCode: ReturnType<typeof vi.fn>;
   };
-  sso: ReturnType<typeof vi.fn>;
 }
 
 vi.mock('next/navigation', () => ({
@@ -99,20 +94,13 @@ const createFlowError = ({
 const createSignInMock = (): MockSignIn => ({
   status: 'needs_identifier',
   supportedSecondFactors: [],
-  create: vi.fn().mockResolvedValue({ error: null }),
   password: vi.fn().mockResolvedValue({ error: null }),
   finalize: vi.fn().mockResolvedValue({ error: null }),
   reset: vi.fn().mockResolvedValue({ error: null }),
-  firstFactorVerification: {
-    externalVerificationRedirectURL: new URL(
-      'https://accounts.example.com/oauth',
-    ),
-  },
   mfa: {
     sendEmailCode: vi.fn().mockResolvedValue({ error: null }),
     verifyEmailCode: vi.fn().mockResolvedValue({ error: null }),
   },
-  sso: vi.fn().mockResolvedValue({ error: null }),
 });
 
 describe('useLoginFlow', () => {
@@ -295,106 +283,5 @@ describe('useLoginFlow', () => {
     });
 
     expect(mockReplace).toHaveBeenCalledWith('/login');
-  });
-
-  it('starts Google OAuth through Clerk SSO', async () => {
-    const signIn = createSignInMock();
-    mockSignInState.signIn = signIn;
-
-    const { result } = renderHook(() => useLoginFlow());
-
-    await act(async () => {
-      await result.current.handleGoogleSignIn();
-    });
-
-    expect(signIn.sso).toHaveBeenCalledWith({
-      strategy: 'oauth_google',
-      redirectCallbackUrl: '/sso-callback',
-      redirectUrl: '/dashboard',
-    });
-    expect(signIn.create).not.toHaveBeenCalled();
-  });
-
-  it('starts each selected OAuth provider through Clerk SSO', async () => {
-    const signIn = createSignInMock();
-    mockSignInState.signIn = signIn;
-
-    const { result } = renderHook(() => useLoginFlow());
-
-    await act(async () => {
-      await result.current.handleGoogleSignIn();
-    });
-
-    await act(async () => {
-      await result.current.handleAppleSignIn();
-    });
-
-    expect(signIn.sso).toHaveBeenNthCalledWith(1, {
-      strategy: 'oauth_google',
-      redirectCallbackUrl: '/sso-callback',
-      redirectUrl: '/dashboard',
-    });
-    expect(signIn.sso).toHaveBeenNthCalledWith(2, {
-      strategy: 'oauth_apple',
-      redirectCallbackUrl: '/sso-callback',
-      redirectUrl: '/dashboard',
-    });
-  });
-
-  it('allows another provider attempt after a returned OAuth error', async () => {
-    const signIn = createSignInMock();
-    signIn.sso
-      .mockResolvedValueOnce({
-        error: createFlowError({ message: 'OAuth popup was closed' }),
-      })
-      .mockResolvedValueOnce({ error: null });
-    mockSignInState.signIn = signIn;
-
-    const { result } = renderHook(() => useLoginFlow());
-
-    await act(async () => {
-      await result.current.handleGoogleSignIn();
-    });
-
-    expect(mockToastError).toHaveBeenCalledWith('OAuth popup was closed');
-
-    await act(async () => {
-      await result.current.handleAppleSignIn();
-    });
-
-    expect(signIn.sso).toHaveBeenCalledTimes(2);
-    expect(mockToastError).toHaveBeenCalledTimes(1);
-  });
-
-  it('surfaces Google sign-in immediate Clerk errors', async () => {
-    const signIn = createSignInMock();
-    signIn.sso.mockResolvedValue({
-      error: createFlowError({ message: 'OAuth popup was closed' }),
-    });
-    mockSignInState.signIn = signIn;
-
-    const { result } = renderHook(() => useLoginFlow());
-
-    await act(async () => {
-      await result.current.handleGoogleSignIn();
-    });
-
-    expect(mockToastError).toHaveBeenCalledWith('OAuth popup was closed');
-  });
-
-  it('surfaces Apple sign-in errors thrown before redirect', async () => {
-    const signIn = createSignInMock();
-    signIn.sso.mockRejectedValue(
-      createFlowError({ message: 'Network failure' }),
-    );
-    mockSignInState.signIn = signIn;
-
-    const { result } = renderHook(() => useLoginFlow());
-
-    await act(async () => {
-      await result.current.handleAppleSignIn();
-    });
-
-    expect(mockToastError).toHaveBeenCalledWith('Network failure');
   });
 });

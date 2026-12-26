@@ -88,6 +88,10 @@ export type GetResumeForUserInput = {
   userId: string;
 };
 
+export type ListResumesForUserInput = {
+  userId: string;
+};
+
 export type SaveResumeContentInput = {
   resumeId: string;
   userId: string;

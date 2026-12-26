@@ -3,12 +3,15 @@ import { requireClerkAuth } from '../middleware/auth';
 import { validateParams } from '../middleware/validate';
 import {
   getResumeController,
+  listResumesController,
   retryResumeController,
   streamResumeController,
 } from '../controllers/resume.controller';
 import { resumeIdParamsSchema } from '../schemas/resume.schema';
 
 export const resumeRouter = Router();
+
+resumeRouter.get('/', requireClerkAuth, listResumesController);
 
 resumeRouter.get(
   '/:id',

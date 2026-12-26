@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-27
+
+### Clerk Next.js SDK Upgraded to 7.15.3
+
+- **Problem:** The installed version had no `HandleSSOCallback`, which the SSO callback now uses (see the [SSO changelog](../auth/sso/changelog.md)).
+- **Solution:**
+  1. **Frontend — `apps/frontend/package.json`, `package-lock.json`**: `@clerk/nextjs` goes from `^7.7.5` to `^7.15.3`.
+- **Outcome:** Google and Apple login were checked by hand on the new version. The backend Clerk packages did not change. No install audit was run.
+
 ## 2026-12-25
 
 ### Unused Frontend Packages Removed

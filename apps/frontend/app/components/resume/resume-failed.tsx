@@ -54,6 +54,7 @@ export function ResumeFailed({
   return (
     <main>
       <ErrorState
+        placement="page"
         image="/images/errors/snapped-thread.svg"
         title="We couldn’t make your resume"
         description={message}

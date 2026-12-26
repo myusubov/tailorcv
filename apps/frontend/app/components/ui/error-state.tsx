@@ -23,10 +23,12 @@ interface ErrorStateProps {
   details?: ReactNode;
   /** An action that is not a click handler, such as a link. */
   action?: ReactNode;
+  /** Use `page` on pages with navigation, which `window` would cover or sit under. */
+  placement?: 'window' | 'page';
 }
 
 /**
- * Renders an error as a centered card that covers the whole window.
+ * Renders an error as a centered card, over the whole window by default.
  * `description` wins over the message derived from `error`.
  */
 export function ErrorState({
@@ -40,14 +42,24 @@ export function ErrorState({
   retryVariant = 'primary',
   details,
   action,
+  placement = 'window',
 }: ErrorStateProps) {
   const message = description ?? retrieveErrorMessage(error);
+  const isWindow = placement === 'window';
 
   return (
     // Fixed, because a parent such as onboarding limits the width of its content.
-    <div className="brand-backdrop fixed inset-0 overflow-y-auto">
-      <div className="flex min-h-full items-center justify-center p-4 md:px-6 md:py-10">
-        <div className="bg-surface flex w-full max-w-md flex-col gap-6 rounded-2xl p-5 sm:p-8">
+    <div
+      className={
+        isWindow ? 'brand-backdrop fixed inset-0 overflow-y-auto' : undefined
+      }
+    >
+      <div
+        className={`flex items-center justify-center p-4 md:px-6 md:py-10 ${isWindow ? 'min-h-full' : 'min-h-[80svh]'}`}
+      >
+        <div
+          className={`bg-surface flex w-full max-w-md flex-col gap-6 rounded-2xl p-5 sm:p-8 ${isWindow ? '' : 'border-border border'}`}
+        >
           <BrandLockup />
 
           {image && (

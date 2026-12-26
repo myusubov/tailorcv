@@ -7,6 +7,7 @@ import {
   CreateResumeOutput,
   GetResumeByIdForWorkerInput,
   GetResumeForUserInput,
+  ListResumesForUserInput,
   MarkResumeFailedInput,
   ResetFailedResumeInput,
   SaveResumeContentInput,
@@ -231,6 +232,21 @@ export async function getResumeForUser({
       projects: { orderBy: { position: 'asc' } },
       repositories: { orderBy: { repoFullName: 'asc' } },
     },
+  });
+}
+
+/** Returns the user's resumes, newest first, with only the fields a list needs. */
+export async function listResumesForUser({ userId }: ListResumesForUserInput) {
+  return prisma.resume.findMany({
+    where: { userId },
+    select: {
+      id: true,
+      name: true,
+      headline: true,
+      status: true,
+      updatedAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
   });
 }
 

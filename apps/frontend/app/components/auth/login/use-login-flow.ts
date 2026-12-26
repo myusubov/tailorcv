@@ -13,7 +13,7 @@ import {
   LOGIN_AUTH_REASON_QUERY_PARAM,
 } from '@/lib/auth/login-auth-reason';
 import { resolveLoginAttemptOutcome } from '@/lib/auth/clerk-flow';
-import { config } from '@/lib/config';
+import { buildSSOCallbackUrl, getReturnUrl } from '@/lib/auth/return-url';
 import { loginSchema, type LoginFormValues } from '@/lib/schemas/auth';
 import { getClerkErrorMessage } from '@/lib/utils/utils';
 
@@ -95,7 +95,7 @@ export function useLoginFlow(): UseLoginFlowResult {
       navigate: async ({ session, decorateUrl }) => {
         if (session?.currentTask) return;
 
-        const url = decorateUrl(config.auth.afterSignInUrl);
+        const url = decorateUrl(getReturnUrl());
         if (url.startsWith('http')) {
           window.location.href = url;
         } else {
@@ -194,10 +194,15 @@ export function useLoginFlow(): UseLoginFlowResult {
 
     try {
       setLoading(true);
-      const { error } = await signIn.sso({
+      // Not `signIn.sso()`: when an unfinished sign-in is left in the browser, it
+      // can do nothing and return no error. `create()` always starts a new one.
+      const { error } = await signIn.create({
         strategy,
-        redirectCallbackUrl: '/sso-callback',
-        redirectUrl: config.auth.afterSignInUrl,
+        redirectUrl: buildSSOCallbackUrl(),
+        actionCompleteRedirectUrl: new URL(
+          getReturnUrl(),
+          window.location.origin,
+        ).href,
       });
 
       if (error) {
@@ -205,6 +210,15 @@ export function useLoginFlow(): UseLoginFlowResult {
         toast.danger(clerkError || 'OAuth failed');
         return;
       }
+
+      const providerUrl =
+        signIn.firstFactorVerification.externalVerificationRedirectURL;
+      if (!providerUrl) {
+        toast.danger('OAuth failed');
+        return;
+      }
+
+      window.location.href = providerUrl.href;
     } catch (err: unknown) {
       console.error(JSON.stringify(err, null, 2));
       const clerkError = getClerkErrorMessage(err);
@@ -282,6 +296,8 @@ export function useLoginFlow(): UseLoginFlowResult {
   };
 
   const handleBackToLogin = () => {
+    void signIn?.reset();
+    setCode('');
     setVerifying(false);
   };
 

@@ -44,6 +44,16 @@ export type GetResumeOutput = {
   }[];
 };
 
+export type ResumeListItem = Pick<
+  GetResumeOutput,
+  'id' | 'headline' | 'status'
+> & {
+  name: string;
+  updatedAt: string;
+};
+
+export type ListResumesOutput = ResumeListItem[];
+
 export type RetryResumeOutput = {
   id: string;
 };

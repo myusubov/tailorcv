@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 376 220" fill="none">
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .left { transform-origin: 100px 150px; animation: lean 2.8s ease-in-out infinite alternate; }
+  .right { transform-origin: 276px 150px; animation: lean 2.8s ease-in-out infinite alternate-reverse; }
+  .eyes { transform-origin: 188px 77px; animation: blink 7s linear infinite; }
+  .pupils { animation: glance 7s ease-in-out infinite; }
+}
+@keyframes lean { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes blink { 0%, 44%, 47%, 88%, 91%, 100% { transform: scaleY(1); } 45.5%, 89.5% { transform: scaleY(.06); } }
+@keyframes glance { 0%, 44%, 91%, 100% { transform: translateX(-3px); } 47%, 88% { transform: translateX(3px); } }
+</style>
+<path d="M0 0H376V220H0Z" fill="#fbeaf3"/>
+
+<g class="left"><g transform="rotate(-7 100 100)">
+<rect x="62" y="40" width="80" height="110" rx="3" fill="#fff"/>
+<circle cx="79" cy="61" r="9" fill="#f5b1da"/>
+<circle cx="79" cy="58" r="3.200" fill="#762366"/>
+<path d="M73 67C74.500 62 83.500 62 85 67C81.500 70.500 76.500 70.500 73 67Z" fill="#762366"/>
+<rect x="94" y="54" width="36" height="6" rx="3" fill="#762366"/><rect x="94" y="64" width="26" height="5" rx="2.5" fill="#e3cbd9"/>
+<rect x="72" y="82" width="24" height="5" rx="2.5" fill="#d888b8"/><rect x="72" y="92" width="58" height="5" rx="2.5" fill="#e3cbd9"/><rect x="72" y="101" width="50" height="5" rx="2.5" fill="#e3cbd9"/><rect x="72" y="110" width="58" height="5" rx="2.5" fill="#e3cbd9"/>
+</g></g>
+
+<g class="right"><g transform="rotate(7 276 100)">
+<rect x="234" y="40" width="80" height="110" rx="3" fill="#fff"/>
+<rect x="262" y="54" width="40" height="6" rx="3" fill="#762366"/><rect x="262" y="64" width="28" height="5" rx="2.5" fill="#e3cbd9"/>
+<rect x="250" y="82" width="24" height="5" rx="2.5" fill="#d888b8"/><rect x="250" y="92" width="52" height="5" rx="2.5" fill="#e3cbd9"/><rect x="250" y="101" width="42" height="5" rx="2.5" fill="#e3cbd9"/><rect x="250" y="110" width="52" height="5" rx="2.5" fill="#e3cbd9"/>
+</g></g>
+
+<path d="M150 104H226L238 150H138Z" fill="#2b1026"/>
+<g transform="translate(-43 12)">
+<path d="M181 62C178 44 176 28 178 16C179 11 184 10 188 13L208 29C222 24 240 24 254 29L274 13C278 10 283 11 284 16C286 28 284 44 281 62C284 92 262 110 231 110S178 92 181 62Z" fill="#2b1026"/>
+<path d="M186 38L186.500 22L200 33ZM276 38L275.500 22L262 33Z" fill="#f5b1da"/>
+</g>
+<g class="eyes">
+<ellipse cx="168" cy="77" rx="15" ry="16" fill="#fff"/><ellipse cx="208" cy="77" rx="15" ry="16" fill="#fff"/>
+<g class="pupils">
+<circle cx="168" cy="78" r="9" fill="#762366"/><circle cx="208" cy="78" r="9" fill="#762366"/>
+<circle cx="168" cy="78" r="5" fill="#2b1026"/><circle cx="208" cy="78" r="5" fill="#2b1026"/>
+<circle cx="171" cy="74" r="2.800" fill="#fff"/><circle cx="211" cy="74" r="2.800" fill="#fff"/>
+</g>
+</g>
+<path d="M183 96H193Q194.500 96 193.500 97.500L189.300 102Q188 103.300 186.700 102L182.500 97.500Q181.500 96 183 96Z" fill="#f5b1da"/>
+<path d="M179 109Q183.500 104 188 108Q192.500 104 197 109" stroke="#f5b1da" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M151 98L124 93M152 104L126 107M225 98L252 93M224 104L250 107" stroke="#d888b8" stroke-width="2" stroke-linecap="round"/>
+
+<path d="M62 176H314V220H62Z" fill="#5a2f52"/>
+<rect x="74" y="190" width="228" height="40" rx="4" fill="#762366"/>
+<rect x="178" y="203" width="20" height="8" rx="4" fill="#f5b1da"/>
+<path d="M62 176H314V184H62Z" fill="#2b1026" opacity=".45"/>
+<rect x="46" y="126" width="284" height="52" rx="6" fill="#762366"/>
+<path d="M52 126H324Q330 126 330 132V134H46V132Q46 126 52 126Z" fill="#a03680"/>
+<rect x="154" y="146" width="68" height="22" rx="3" fill="#fff"/>
+<rect x="163" y="152" width="34" height="4" rx="2" fill="#762366"/><rect x="163" y="159" width="50" height="4" rx="2" fill="#e3cbd9"/>
+<circle cx="100" cy="157" r="7" fill="#f5b1da"/><circle cx="276" cy="157" r="7" fill="#f5b1da"/>
+
+<path d="M300 126H316V200L308 206L300 200Z" fill="#d9481f"/>
+<path d="M300 138H307M300 148H310M300 158H307M300 168H310M300 178H307M300 188H310" stroke="#2b1026" stroke-width="1.500" opacity=".45"/>
+
+<path d="M145 130C145 121 152 117 160 117S175 121 175 130C175 136 170 138 160 138S145 136 145 130Z" fill="#f5b1da"/>
+<path d="M201 130C201 121 208 117 216 117S231 121 231 130C231 136 226 138 216 138S201 136 201 130Z" fill="#f5b1da"/>
+<path d="M155.500 130V136.500M164.500 130V136.500M211.500 130V136.500M220.500 130V136.500" stroke="#d888b8" stroke-width="2" stroke-linecap="round"/>
+</svg>
