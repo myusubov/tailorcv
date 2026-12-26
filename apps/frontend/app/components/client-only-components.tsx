@@ -2,6 +2,7 @@
 
 import { useAuth } from '@clerk/nextjs';
 import dynamic from 'next/dynamic';
+import { useSelectedLayoutSegment } from 'next/navigation';
 
 import { config } from '@/lib/config';
 
@@ -20,8 +21,13 @@ const ThemeToggle = dynamic(
   { ssr: false },
 );
 
+/** Adds the floating theme button and, outside production, the dev account buttons. */
 export function ClientOnlyComponents() {
   const { isLoaded, isSignedIn } = useAuth();
+  const isInApp = useSelectedLayoutSegment() === '(app)';
+
+  // The account menu offers the same actions there, and these buttons would cover it.
+  if (isInApp) return null;
 
   return (
     <>

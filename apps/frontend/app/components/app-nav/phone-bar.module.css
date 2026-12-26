@@ -1,0 +1,138 @@
+/* ---------- 1. The bar ---------- */
+.bar {
+  --spring: linear(
+    0,
+    0.094,
+    0.28,
+    0.494,
+    0.685,
+    0.83,
+    0.935,
+    0.998,
+    1.031,
+    1.044,
+    1.036,
+    1.017,
+    1.005,
+    0.999,
+    1
+  );
+
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 1rem;
+  max-width: 400px;
+  margin-inline: auto;
+  padding: 5px;
+  border-radius: 40px;
+  color: var(--foreground);
+}
+
+/* The sidebar takes over from here. */
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}
+
+/* ---------- 2. The drop of light behind the current item ---------- */
+.items {
+  position: relative;
+  display: flex;
+}
+
+.drop {
+  position: absolute;
+  inset: 0 auto 0 0;
+  /* Three links and the account button. */
+  width: calc(100% / 4);
+  translate: calc(var(--current) * 100%) 0;
+  transition: translate 600ms var(--spring);
+}
+
+.dropShape {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  animation: squash 520ms ease-out;
+}
+
+/* ---------- 3. Items ---------- */
+.item {
+  /* Keeps the items above the drop. */
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 66px;
+  border-radius: 34px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item[aria-current] {
+  color: var(--accent);
+}
+
+.item:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  transition: scale 500ms var(--spring);
+}
+
+.item:active .icon {
+  scale: 0.88;
+  transition: scale 100ms ease-out;
+}
+
+/* The account item is a HeroUI button, so this removes the button look. */
+.account {
+  height: auto;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.account:focus-visible {
+  box-shadow: none;
+}
+
+/* The open panel covers the button and starts at the same size. */
+.account[aria-expanded='true'] {
+  opacity: 0;
+}
+
+/* ---------- 4. Motion ---------- */
+@keyframes squash {
+  30% {
+    scale: 1.2 0.86;
+  }
+
+  65% {
+    scale: 0.97 1.04;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .icon,
+  .item:active .icon {
+    transition: none;
+  }
+
+  .dropShape {
+    animation: none;
+  }
+}

@@ -29,6 +29,8 @@ export const ROUTES = {
   FORGOT_PASSWORD: '/forgot-password',
   ONBOARDING: '/onboarding',
   RESUMES: '/resumes',
+  PROJECTS: '/projects',
+  SETTINGS: '/settings',
   PRIVACY: '/privacy',
   TERMS: '/terms',
 } as const;

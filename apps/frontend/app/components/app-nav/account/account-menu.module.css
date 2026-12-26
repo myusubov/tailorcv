@@ -1,0 +1,47 @@
+/* The panel starts clipped to the size of its trigger, so the trigger seems to grow into it.
+   React Aria sets --trigger-width, and the component sets --trigger-height. */
+.panel {
+  width: 17.5rem;
+  border-radius: 1.5rem;
+}
+
+.fromLeft {
+  --closed: inset(
+    calc(100% - var(--trigger-height)) calc(100% - var(--trigger-width)) 0 0
+      round 1.25rem
+  );
+}
+
+.fromRight {
+  --closed: inset(
+    calc(100% - var(--trigger-height)) 0 0 calc(100% - var(--trigger-width))
+      round 1.25rem
+  );
+}
+
+.panel[data-entering] {
+  animation: grow 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel[data-exiting] {
+  /* Reversing also flips the easing, so this closes with an ease-in. */
+  animation: grow 180ms ease-out reverse both;
+}
+
+/* The negative inset leaves room for the shadow outside the panel. */
+@keyframes grow {
+  from {
+    clip-path: var(--closed);
+  }
+
+  to {
+    clip-path: inset(-3rem -3rem -3rem -3rem round 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-entering],
+  .panel[data-exiting] {
+    animation: none;
+  }
+}

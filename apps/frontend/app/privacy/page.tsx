@@ -19,7 +19,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       path={ROUTES.PRIVACY}
-      lastUpdated="25 December 2026"
+      lastUpdated="27 December 2026"
       intro={
         <>
           <p>
@@ -186,7 +186,9 @@ export default function PrivacyPage() {
                 Copies in logs and backups can last a little longer.
               </p>
               <p>
-                There’s no delete button in the app yet, so{' '}
+                To delete your account, open the account menu in the app, choose
+                Manage account, then Security. If you don’t see the option
+                there,{' '}
                 <LegalLink href={`mailto:${CONTACT_EMAIL}`}>email me</LegalLink>{' '}
                 and I’ll do it. You can also ask for a copy of your data, or for
                 a mistake in it to be fixed.
