@@ -22,6 +22,7 @@ type BackendFetchOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  redirect?: RequestRedirect;
 };
 
 function buildBackendUrl(path: string) {
@@ -35,7 +36,7 @@ function buildBackendUrl(path: string) {
  */
 export async function backendFetch(
   path: string,
-  { method = 'GET', body, signal }: BackendFetchOptions = {},
+  { method = 'GET', body, signal, redirect }: BackendFetchOptions = {},
 ): Promise<Response> {
   const token = await (await auth()).getToken().catch(() => null);
   if (!token) throw new AuthRequiredError();
@@ -51,6 +52,7 @@ export async function backendFetch(
     headers,
     body: JSON.stringify(body),
     signal,
+    redirect,
     cache: 'no-store',
   });
 }
