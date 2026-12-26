@@ -23,7 +23,7 @@
 - **`auth_reason` login redirects**: When OAuth cannot finish sign-in because Clerk requires the primary factor, a second factor, or a password reset, redirect to `/login` with a reason code so the login page can explain the next step inline. The `session_expired` reason is used by the global 401 handler.
 - **Route access lives in server layouts, not `proxy.ts`**: `proxy.ts` has no route matchers. Layouts call the guards in `lib/auth/guards.ts`: `(auth)/layout.tsx` runs `redirectIfSignedIn`, `onboarding/layout.tsx` runs `requireUser` for now (`requireNotOnboardedUser` returns once `/resumes` exists) and `(app)/layout.tsx` runs `requireOnboardedUser`. `resumes/[id]/page.tsx` calls `requireUser` itself.
 - **One place handles an expired session**: `makeQueryClient` (`lib/query/query-client.ts`) gives the `QueryCache` and `MutationCache` an `onError` that sends any `UNAUTHORIZED` error to `/login?auth_reason=session_expired` with a full page load, once per load. Individual calls do not handle it.
-- **The backend answers a missing session with a 401, never a redirect**: `requireClerkAuth` uses `getAuth` and forwards an `UNAUTHORIZED` `AppError`. Do not switch it back to Clerk's `requireAuth()`, which redirects and would hide the code from the handler above.
+- **The backend answers a missing session with a 401, never a redirect**: `requireClerkAuth` uses `getAuth` and forwards an `UNAUTHORIZED` `AppError`. Do not switch it back to Clerk's `requireAuth()`, which redirects and would hide the code from the handler above. The one exception is the GitHub callback, which the browser opens directly: `requireClerkAuthOrRedirect` sends it to the session-expired login page.
 - **No account profile names**: TailorCV auth flows do not collect or submit account first/last name. If Clerk reports `missing_requirements` for names, treat it as dashboard configuration drift.
 - **Factor-specific social entry**: Login uses `signIn.sso()` and registration uses `signUp.sso()` directly; `/sso-callback` owns transfers between the two resources. `signUp.reset()` is reserved for an explicit registration restart, such as changing the email during verification.
 
@@ -52,15 +52,15 @@ Auth smoke / real auth testing  -> testing/README.md
 
 ## 3. Key Files & Entry Points
 
-| File                                             | Purpose                                                                                               | When to Read                                |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `docs/architecture/auth/flows/README.md`         | Main doc for login, register, forgot-password, and shared auth-controller patterns                    | Any non-SSO auth UI or flow change          |
-| `docs/architecture/auth/sso/README.md`           | Main doc for OAuth start/callback/continuation behavior                                               | Any Google/Apple auth or SSO routing change |
-| `docs/architecture/auth/testing/README.md`       | Main doc for auth browser automation, Gmail polling, and test env setup                               | Any auth test or E2E change                 |
-| `apps/frontend/lib/auth/guards.ts`               | Server guards: `requireUser`, `requireNotOnboardedUser`, `requireOnboardedUser`, `redirectIfSignedIn` | Route access or redirect changes            |
-| `apps/frontend/lib/query/query-client.ts`        | Global `UNAUTHORIZED` handler that redirects to sign-in with the `session_expired` notice             | Expired-session behavior changes            |
-| `apps/frontend/app/providers/query-provider.tsx` | Provides the query client and clears its cache when the signed-in user changes                        | Sign-out or account-switch changes          |
-| `apps/backend/src/middleware/auth.ts`            | `requireClerkAuth`: reads the Clerk session and answers a missing one with a 401 `UNAUTHORIZED` error | Backend login check changes                 |
+| File                                             | Purpose                                                                                                                                                                        | When to Read                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `docs/architecture/auth/flows/README.md`         | Main doc for login, register, forgot-password, and shared auth-controller patterns                                                                                             | Any non-SSO auth UI or flow change          |
+| `docs/architecture/auth/sso/README.md`           | Main doc for OAuth start/callback/continuation behavior                                                                                                                        | Any Google/Apple auth or SSO routing change |
+| `docs/architecture/auth/testing/README.md`       | Main doc for auth browser automation, Gmail polling, and test env setup                                                                                                        | Any auth test or E2E change                 |
+| `apps/frontend/lib/auth/guards.ts`               | Server guards: `requireUser`, `requireNotOnboardedUser`, `requireOnboardedUser`, `redirectIfSignedIn`                                                                          | Route access or redirect changes            |
+| `apps/frontend/lib/query/query-client.ts`        | Global `UNAUTHORIZED` handler that redirects to sign-in with the `session_expired` notice                                                                                      | Expired-session behavior changes            |
+| `apps/frontend/app/providers/query-provider.tsx` | Provides the query client and clears its cache when the signed-in user changes                                                                                                 | Sign-out or account-switch changes          |
+| `apps/backend/src/middleware/auth.ts`            | `requireClerkAuth`: reads the Clerk session and answers a missing one with a 401 `UNAUTHORIZED` error. `requireClerkAuthOrRedirect` redirects instead, for the GitHub callback | Backend login check changes                 |
 
 ---
 

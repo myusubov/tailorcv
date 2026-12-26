@@ -1,6 +1,6 @@
 # ADR 0001: Use GitHub App Installations for Repository Access
 
-- **Status:** Accepted
+- **Status:** Accepted; how the flow starts is replaced by [ADR 0003](0003-start-github-connect-with-user-authorization.md)
 - **Date:** 2026-08-19
 - **Domain:** `docs/architecture/github-analysis/pipeline/`
 - **Related changelog entry:** [../changelog.md](../changelog.md)

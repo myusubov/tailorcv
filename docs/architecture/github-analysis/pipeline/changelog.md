@@ -6,6 +6,19 @@
 
 Historical pipeline entries currently live in the parent GitHub Analysis changelog: [../changelog.md](../changelog.md).
 
+## 2026-12-26
+
+### Connecting When the App Is Already Installed, and on the Deployed Backend
+
+- **Problem:** Connect always opened the installation page, which does not return to TailorCV when the app is already installed. The deployed backend shared one GitHub App with local development, so GitHub returned a new install to `localhost`.
+- **Solution:**
+  1. **Authorize first — `apps/backend/src/services/github.service.ts`**: Connect returns GitHub's authorization URL with `redirect_uri`. `getUserInstallation` looks up the app on the user's personal account; the installation URL is used only when there is none.
+  2. **Callback — `apps/backend/src/controllers/github.controller.ts`**: A suspended installation redirects to `status=app_suspended` without saving a connection.
+  3. **Signed out — `apps/backend/src/middleware/auth.ts`, `routes/github.router.ts`**: `requireClerkAuthOrRedirect` sends the callback to the login page's session-expired notice instead of returning JSON.
+  4. **Screen — `apps/frontend/app/components/onboarding/github/github-step.tsx`**: Shows the suspended page for `app_suspended` and a loading state on **Reconnect GitHub**.
+  5. **Two GitHub Apps (external state)**: The existing app was renamed `tailorcv-local`. A new `tailorcv-dev` app points at the Fly backend; its keys and `FRONTEND_URL` (the Vercel `dev` branch domain) were set as Fly secrets.
+- **Outcome:** New install, already installed, suspended, expired state and signed-out redirect were checked by hand locally, before a later cleanup of the same code. The deployed connect was not tested and is expected to fail (see 7.1 in the README). Organization installs no longer work. Both typechecks and the backend and frontend tests passed, as did lint on `github-step.tsx`; no test covers the new connect flow.
+
 ## 2026-12-25
 
 ### Repositories Listed Most Recently Pushed First
