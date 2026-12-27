@@ -16,7 +16,7 @@ import { jetbrainsMono } from './components/landing/landing-fonts';
 
 const TITLE = 'TailorCV: resumes written from your GitHub repositories';
 const DESCRIPTION =
-  'TailorCV reads up to three of your GitHub repositories, writes a resume from what is in them, and fits a new copy to each job you apply for. Free.';
+  'TailorCV writes your resume from your GitHub repositories and fits a new copy to each job you apply for. Free.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,11 +29,14 @@ export const metadata: Metadata = {
     'job description resume',
     'ATS friendly resume',
   ],
+  alternates: { canonical: '/' },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
     type: 'website',
-    url: 'https://tailorcv.xyz',
+    url: '/',
+    siteName: 'TailorCV',
+    locale: 'en_US',
   },
   twitter: {
     card: 'summary_large_image',

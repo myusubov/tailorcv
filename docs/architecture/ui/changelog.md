@@ -6,6 +6,16 @@
 
 ## 2026-12-27
 
+### Search and Share Metadata, Icons and Page Titles
+
+- **Problem:** Shared links had no picture, there was no canonical address, `robots.txt` or sitemap, and most tabs were titled only "TailorCV".
+- **Solution:**
+  1. **Defaults — `app/layout.tsx`, `lib/config/constants.ts`, `lib/config/env.ts`**: A `%s | TailorCV` title template and `metadataBase` on `SITE_URL`, always the production address. Preview deployments are `noindex`.
+  2. **Crawlers — `app/robots.ts`, `app/sitemap.ts`, `proxy.ts`**: The sitemap lists the home page, Privacy and Terms. `.txt` and `.xml` skip Clerk.
+  3. **Pictures — `app/opengraph-image.jpg`, `app/favicon.ico`, `app/apple-icon.png`**: The pleats design. The 16 and 32px favicon sizes drop the pleats, which turned muddy.
+  4. **Titles — the pages in `(app)` and `onboarding`, and new `layout.tsx` files for the auth pages and `sso-callback`**: One `title` each.
+- **Outcome:** Robots, sitemap and tags were checked on the dev site. Link preview bots that ask for `text/html` are redirected by the Clerk development instance. The production site does not have these changes yet.
+
 ### Projects Page, Card Skeletons and Errors Inside the Page
 
 - **Problem:** `/projects` was empty, and page errors covered the navigation.

@@ -1,7 +1,11 @@
+import type { Metadata } from 'next';
+
 import { ResumeList } from '@/app/components/resume/list/resume-list';
 import { PageLoadError } from '@/app/components/ui/page-load-error';
 import { requireOnboardedUser } from '@/lib/auth/guards';
 import { listResumes } from '@/lib/data/resumes';
+
+export const metadata: Metadata = { title: 'Resumes' };
 
 export default async function ResumesPage() {
   await requireOnboardedUser();

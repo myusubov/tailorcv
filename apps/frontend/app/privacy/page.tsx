@@ -8,9 +8,10 @@ import { LegalList } from '../components/legal/legal-list';
 import { LegalPage } from '../components/legal/legal-page';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | TailorCV',
+  title: 'Privacy Policy',
   description:
     'What TailorCV stores about you, what the AI sees, and how to have it deleted.',
+  alternates: { canonical: ROUTES.PRIVACY },
 };
 
 // Google reviews this page against the app, so change it whenever stored data or outside services change.

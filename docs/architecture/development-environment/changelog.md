@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-27
+
+### Node 24 and a Frontend-Only Vercel Install
+
+- **Decision:** The repository moves to Node 24, and Vercel installs only the frontend workspaces ([ADR 0001](adr/0001-install-only-frontend-workspaces-on-vercel.md)).
+- **Problem:** Vercel's project setting said 24.x while `engines` said 22.x, Node 22 reaches end of life in April 2027, and a cached Vercel build spent 69 seconds installing packages.
+- **Solution:**
+  1. **Node major — `package.json`, `.nvmrc`, `.github/workflows/ci.yml`, `Dockerfile`, `apps/frontend/Dockerfile`, the three `@types/node` declarations**: All move to 24.
+  2. **Install — `vercel.json`**: `npm install` is limited to `frontend`, `shared` and the root, without audit and funding output.
+  3. **Undeclared package — `apps/frontend/lib/utils/utils.ts`**: `isClerkAPIResponseError` comes from `@clerk/nextjs/errors`. The old `@clerk/shared` import resolved to the backend's copy and failed the first uncached build.
+- **Outcome:** CI passed on Node 24 with lint, tests and build, and Vercel built. The Docker images were not built and the backend was not run on Node 24.
+
 ## 2026-11-20
 
 ### Local Worker, Redis and Bull Board for Resume Generation

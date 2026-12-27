@@ -9,6 +9,7 @@ import { Toaster } from 'sonner';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Toast } from '@heroui/react';
 import { OfflineBanner } from './components/ui/offline-banner';
+import { config, SITE_URL } from '@/lib/config';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -24,8 +25,11 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: 'TailorCV | Smart Resume Builder',
-  description: 'AI-powered resume tailoring for developers.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'TailorCV', template: '%s | TailorCV' },
+  description: 'TailorCV writes your resume from your GitHub repositories.',
+  // Previews are on public addresses, so they have to ask to stay out of search.
+  robots: config.isPreview ? { index: false, follow: false } : undefined,
 };
 
 export default function RootLayout({

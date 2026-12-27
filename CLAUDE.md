@@ -30,7 +30,7 @@ when editing files.
 
 | Layer         | Technology                                                                                                         | Version                     |
 | ------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| Runtime       | Node.js                                                                                                            | 22.x                        |
+| Runtime       | Node.js                                                                                                            | 24.x                        |
 | Frontend      | Next.js (App Router)                                                                                               | 16.x                        |
 | Backend       | Express.js                                                                                                         | 4.x                         |
 | Database      | PostgreSQL + Prisma                                                                                                | Prisma 7.x                  |

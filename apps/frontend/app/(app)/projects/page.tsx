@@ -1,7 +1,11 @@
+import type { Metadata } from 'next';
+
 import { ProjectList } from '@/app/components/projects/list/project-list';
 import { PageLoadError } from '@/app/components/ui/page-load-error';
 import { requireOnboardedUser } from '@/lib/auth/guards';
 import { listAnalyses } from '@/lib/data/analyses';
+
+export const metadata: Metadata = { title: 'Projects' };
 
 export default async function ProjectsPage() {
   await requireOnboardedUser();

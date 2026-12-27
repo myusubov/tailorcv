@@ -96,6 +96,7 @@ export const isServer = typeof window === 'undefined';
 export const config = {
   // Environment
   isProd: env.NEXT_PUBLIC_VERCEL_ENV === 'production',
+  isPreview: env.NEXT_PUBLIC_VERCEL_ENV === 'preview',
 
   // URLs
   apiUrl: env.API_URL ?? env.NEXT_PUBLIC_API_URL,

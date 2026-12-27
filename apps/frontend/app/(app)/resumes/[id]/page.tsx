@@ -1,9 +1,12 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { ResumeView } from '@/app/components/resume/resume-view';
 import { PageLoadError } from '@/app/components/ui/page-load-error';
 import { requireUser } from '@/lib/auth/guards';
 import { getResume } from '@/lib/data/resumes';
+
+export const metadata: Metadata = { title: 'Resume' };
 
 export default async function ResumePage(props: PageProps<'/resumes/[id]'>) {
   await requireUser();

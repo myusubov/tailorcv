@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
+
 import { GitHubStep } from '../components/onboarding/github/github-step';
+
+export const metadata: Metadata = { title: 'Get started' };
 
 export default function OnboardingPage() {
   return (

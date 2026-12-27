@@ -7,8 +7,9 @@ import { LegalList } from '../components/legal/legal-list';
 import { LegalPage } from '../components/legal/legal-page';
 
 export const metadata: Metadata = {
-  title: 'Terms of Use | TailorCV',
+  title: 'Terms of Use',
   description: 'The short, plain rules for using TailorCV.',
+  alternates: { canonical: ROUTES.TERMS },
 };
 
 export default function TermsPage() {

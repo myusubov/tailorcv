@@ -13,7 +13,7 @@
 | **Exact origin allowlist** | Next.js development origins are explicit and narrow instead of allowing arbitrary remote hosts.                           |
 | **Environment awareness**  | A private LAN address is not stable across networks and must be re-discovered before the allowlist is treated as current. |
 
-No durable ADR currently constrains this domain.
+Durable decision: [ADR 0001](adr/0001-install-only-frontend-workspaces-on-vercel.md), Vercel installs only the frontend workspaces.
 
 ---
 
@@ -21,7 +21,7 @@ No durable ADR currently constrains this domain.
 
 ```text
 Developer / CI / Docker / Vercel
-  -> Node 22 runtime contract
+  -> Node 24 runtime contract
   -> npm workspace commands
 
 Backend production build
@@ -41,19 +41,20 @@ LAN browser
 
 ## 3. Key Files & Entry Points
 
-| File                                           | Purpose                                                                          | When to Read                                               |
-| ---------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `package.json` and `.nvmrc`                    | Declare the repository Node major for package managers, local shells, and Vercel | Changing or diagnosing the supported Node runtime          |
-| `.github/workflows/ci.yml`                     | Selects the Node version used by repository CI                                   | Changing CI runtime behavior                               |
-| `Dockerfile`                                   | Selects the backend production/build Node image                                  | Changing backend container runtime                         |
-| `apps/backend/package.json`                    | Builds a self-contained backend runtime, including the generated Prisma client   | Changing backend production build or start behavior        |
-| `apps/backend/scripts/copy-prisma-runtime.mjs` | Copies Prisma runtime files into the compiled backend artifact                   | Changing the backend output structure                      |
-| `apps/backend/prisma.config.ts`                | Points the Prisma CLI at `DATABASE_URL_UNPOOLED` and sets no shadow database URL | Changing or diagnosing migration connectivity              |
+| File                                           | Purpose                                                                            | When to Read                                               |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `package.json` and `.nvmrc`                    | Declare the repository Node major for package managers, local shells, and Vercel   | Changing or diagnosing the supported Node runtime          |
+| `.github/workflows/ci.yml`                     | Selects the Node version used by repository CI                                     | Changing CI runtime behavior                               |
+| `vercel.json`                                  | Sets the frontend's Vercel install and build commands                              | Changing the deployment, or adding a frontend dependency   |
+| `Dockerfile`                                   | Selects the backend production/build Node image                                    | Changing backend container runtime                         |
+| `apps/backend/package.json`                    | Builds a self-contained backend runtime, including the generated Prisma client     | Changing backend production build or start behavior        |
+| `apps/backend/scripts/copy-prisma-runtime.mjs` | Copies Prisma runtime files into the compiled backend artifact                     | Changing the backend output structure                      |
+| `apps/backend/prisma.config.ts`                | Points the Prisma CLI at `DATABASE_URL_UNPOOLED` and sets no shadow database URL   | Changing or diagnosing migration connectivity              |
 | `apps/backend/src/worker-runner.ts`            | Entry point of the resume generation worker, run by `dev:worker` and `dev:backend` | Changing how the worker starts locally                     |
-| `apps/frontend/Dockerfile`                     | Selects the frontend production/build Node image                                 | Changing frontend container runtime                        |
-| `apps/frontend/next.config.ts`                 | Owns the Next.js development-origin allowlist and frontend runtime configuration | Changing the host address used to open the development app |
-| `apps/frontend/package.json`                   | Owns the Next.js development-server and compiler release                         | Changing or diagnosing framework development behavior      |
-| `.wslconfig` on the Windows host               | Owns WSL2 networking behavior outside this repository                            | Diagnosing Windows-to-WSL or LAN-to-WSL reachability       |
+| `apps/frontend/Dockerfile`                     | Selects the frontend production/build Node image                                   | Changing frontend container runtime                        |
+| `apps/frontend/next.config.ts`                 | Owns the Next.js development-origin allowlist and frontend runtime configuration   | Changing the host address used to open the development app |
+| `apps/frontend/package.json`                   | Owns the Next.js development-server and compiler release                           | Changing or diagnosing framework development behavior      |
+| `.wslconfig` on the Windows host               | Owns WSL2 networking behavior outside this repository                              | Diagnosing Windows-to-WSL or LAN-to-WSL reachability       |
 
 ---
 
@@ -75,7 +76,8 @@ separate boundaries and should be checked independently.
 
 ```text
 Repository runtime
-├── package.json / .nvmrc       # Node 22 contract
+├── package.json / .nvmrc       # Node 24 contract
+├── vercel.json                 # Frontend deployment install and build
 ├── .github/workflows/ci.yml    # CI runtime
 ├── Dockerfile                  # Backend container runtime
 └── apps/frontend/Dockerfile    # Frontend container runtime
@@ -98,6 +100,7 @@ Windows host (outside repository)
 - Keep external host commands and machine-specific firewall state out of repository source files.
 - Keep the root engine, `.nvmrc`, CI setup, Docker images, workspace Node types, and documented runtime on the same Node major.
 - Change the repository Node major as one coordinated migration rather than allowing environments to drift independently.
+- Declare every package the frontend imports in `frontend` or `shared`. Vercel does not install the backend's packages, and CI does, so only Vercel fails on a missing one.
 - Keep `apps/backend/dist` self-contained: the backend build generates Prisma before compilation and copies the Prisma runtime into the relative path consumed by compiled imports.
 - Keep local production-like builds and Docker builds on the same backend build command rather than repairing container output separately.
 - Keep the Prisma CLI on `DATABASE_URL_UNPOOLED`, Neon's direct connection, while the running app uses the pooled `DATABASE_URL`. A migrate run through the pooler left a session-level advisory lock that made later runs fail with P1002.
@@ -115,15 +118,15 @@ Windows host (outside repository)
 | Domain           | Relationship                                                        | Key Interface                                           |
 | ---------------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
 | Frontend         | Next.js decides whether development-origin requests are accepted    | `allowedDevOrigins` in `apps/frontend/next.config.ts`   |
-| UI system        | HeroUI 3.2.3 requires the repository's supported Node 22 toolchain  | Root engine, CI, Docker, and workspace Node types       |
+| UI system        | HeroUI 3.2.3 requires the repository's supported Node 24 toolchain  | Root engine, CI, Docker, and workspace Node types       |
 | Windows/WSL host | Host networking and firewall decide whether traffic reaches Next.js | WSL2 networking mode and private-profile firewall rules |
 
 ---
 
 ## 8. Implementation Status
 
-- [x] Node 22 declared for local version selection, package-manager engines, CI, and Docker
-- [x] Workspace Node type packages aligned with Node 22
+- [x] Node 24 declared for local version selection, package-manager engines, CI, and Docker (2026-12-27; Docker images not built)
+- [x] Workspace Node type packages aligned with Node 24
 - [x] Current Windows LAN address is represented in `allowedDevOrigins`
 - [x] Backend production builds include the generated Prisma runtime in `apps/backend/dist`
 - [x] Next.js 16.3 development tooling is current, with cross-session Turbopack filesystem persistence disabled after recurring stale CSS and HMR restores
@@ -136,14 +139,14 @@ Windows host (outside repository)
 
 ## 9. Risks & Mitigations
 
-| Risk                                                                  | Mitigation                                                                                                 |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| The committed private address becomes stale                           | Re-discover the Windows LAN address after network changes and update the allowlist intentionally           |
-| The allowlist is mistaken for firewall configuration                  | Diagnose the Next.js, WSL2, Windows firewall, and LAN-client boundaries separately                         |
-| A broad development origin weakens local safeguards                   | Keep the allowlist restricted to exact required origins                                                    |
-| Local, CI, Docker, and deployment use different Node majors           | Keep all repository runtime declarations synchronized and confirm the deployment build log                 |
-| Turbopack restores stale compiler output between development sessions | Disable `turbopackFileSystemCacheForDev`; accept slower warm starts while retaining in-memory Fast Refresh |
-| A Prisma CLI run through the pooled URL leaves an advisory lock held   | Use `DATABASE_URL_UNPOOLED`. If P1002 appears, find the idle session that holds Prisma's advisory lock in `pg_locks` and terminate only that session |
+| Risk                                                                  | Mitigation                                                                                                                                           |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The committed private address becomes stale                           | Re-discover the Windows LAN address after network changes and update the allowlist intentionally                                                     |
+| The allowlist is mistaken for firewall configuration                  | Diagnose the Next.js, WSL2, Windows firewall, and LAN-client boundaries separately                                                                   |
+| A broad development origin weakens local safeguards                   | Keep the allowlist restricted to exact required origins                                                                                              |
+| Local, CI, Docker, and deployment use different Node majors           | Keep all repository runtime declarations synchronized and confirm the deployment build log                                                           |
+| Turbopack restores stale compiler output between development sessions | Disable `turbopackFileSystemCacheForDev`; accept slower warm starts while retaining in-memory Fast Refresh                                           |
+| A Prisma CLI run through the pooled URL leaves an advisory lock held  | Use `DATABASE_URL_UNPOOLED`. If P1002 appears, find the idle session that holds Prisma's advisory lock in `pg_locks` and terminate only that session |
 
 ---
 

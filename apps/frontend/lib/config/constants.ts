@@ -23,6 +23,9 @@ export const ASSETS = {
 
 export const CONTACT_EMAIL = 'me@muradyusubov.dev';
 
+// Always the production address, so every deployment points search engines at it.
+export const SITE_URL = 'https://tailorcv.muradyusubov.dev';
+
 export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
