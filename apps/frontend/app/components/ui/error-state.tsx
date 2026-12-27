@@ -86,7 +86,8 @@ export function ErrorState({
           {details}
 
           {(action || onRetry) && (
-            <div className="flex flex-wrap justify-center gap-3">
+            // On phones every button takes the width of the longest one.
+            <div className="flex flex-wrap justify-center gap-3 max-sm:grid max-sm:*:w-full">
               {action}
               {onRetry && (
                 <Button
