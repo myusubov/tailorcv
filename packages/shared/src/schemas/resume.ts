@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import type { UpdateResumeRequestBody } from '../types/resume';
+
 /**
  * SHARED CONSTANTS & HELPERS
  */
@@ -411,3 +413,12 @@ export type BaseResumeData = z.infer<typeof baseResumeDataSchema>;
  */
 // Exported type for the pure schema
 export type OpenAiResumeData = z.infer<typeof openAiResumeSchema>;
+
+// The rename form shows these messages; the backend returns them in its error details.
+export const updateResumeRequestBodySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter a name')
+    .max(100, 'Use 100 characters or fewer'),
+}) satisfies z.ZodType<UpdateResumeRequestBody>;

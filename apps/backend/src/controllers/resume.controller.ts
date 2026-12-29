@@ -1,15 +1,22 @@
 import type { QueueEventsListener } from 'bullmq';
 import type { NextFunction, Request, Response } from 'express';
-import { ErrorCode } from 'shared';
+import {
+  ErrorCode,
+  type DuplicateResumeRequestBody,
+  type UpdateResumeRequestBody,
+} from 'shared';
 import { successResponse } from '../utils/response';
 import { AppError } from '../utils/AppError';
 import type { ClerkLocals } from '../types/locals';
 import type { ResumeStreamMessage } from '../types/resume';
 import {
+  deleteResume,
+  duplicateResume,
   getResumeForUser,
   getResumeIdForUser,
   getResumeStatusForUser,
   listResumesForUser,
+  updateResume,
 } from '../services/resume.service';
 import {
   getResumeGenerationProgress,
@@ -50,6 +57,71 @@ export const getResumeController = async (
       throw new AppError('Resume not found', ErrorCode.NOT_FOUND, 404);
     }
     return successResponse(res, resume, 200);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Renames the user's resume and returns it. Answers 404 for a resume that is not theirs. */
+export const updateResumeController = async (
+  req: Request<Request['params'], unknown, UpdateResumeRequestBody>,
+  res: Response<unknown, ClerkLocals>,
+  next: NextFunction,
+) => {
+  try {
+    const { clerkUserId } = res.locals;
+    const resumes = await updateResume({
+      ...req.body,
+      resumeId: req.params.id,
+      userId: clerkUserId,
+    });
+    if (resumes.length === 0) {
+      throw new AppError('Resume not found', ErrorCode.NOT_FOUND, 404);
+    }
+    return successResponse(res, resumes[0], 200);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Deletes the user's resume and answers 204. Answers 404 for a resume that is not theirs. */
+export const deleteResumeController = async (
+  req: Request,
+  res: Response<unknown, ClerkLocals>,
+  next: NextFunction,
+) => {
+  try {
+    const { clerkUserId } = res.locals;
+    const isDeleted = await deleteResume({
+      resumeId: req.params.id,
+      userId: clerkUserId,
+    });
+    if (!isDeleted) {
+      throw new AppError('Resume not found', ErrorCode.NOT_FOUND, 404);
+    }
+    return res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Copies the user's `READY` resume and answers 201 with the copy, or 404 if there is none. */
+export const duplicateResumeController = async (
+  req: Request<Request['params'], unknown, DuplicateResumeRequestBody>,
+  res: Response<unknown, ClerkLocals>,
+  next: NextFunction,
+) => {
+  try {
+    const { clerkUserId } = res.locals;
+    const resume = await duplicateResume({
+      resumeId: req.params.id,
+      userId: clerkUserId,
+      idempotencyKey: req.body.idempotencyKey,
+    });
+    if (!resume) {
+      throw new AppError('Resume not found', ErrorCode.NOT_FOUND, 404);
+    }
+    return successResponse(res, resume, 201);
   } catch (err) {
     next(err);
   }
