@@ -93,15 +93,31 @@
   transform-origin: 162px 130px;
 }
 
+/* A ready page stays unsewn until its link is hovered or focused. */
+.edgeReveal {
+  /* Slightly past the path's length, or a speck shows at its start. */
+  stroke-dasharray: 1 1.02;
+  stroke-dashoffset: 1.01;
+  stroke-linecap: butt;
+}
+
+.link:is(:hover, :focus-visible) .edgeReveal {
+  stroke-dashoffset: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* Every line repeats at the same pace, so the page keeps filling from top to bottom. */
   .writing .line {
     animation: write 6s calc(var(--order) * 260ms) infinite backwards;
   }
 
+  /* This one times the way out, and the next the way in. */
+  .edgeReveal {
+    transition: stroke-dashoffset 500ms ease-in-out;
+  }
+
   .link:is(:hover, :focus-visible) .edgeReveal {
-    stroke-dasharray: 1;
-    animation: sew-edge 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: stroke-dashoffset 1.1s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .link:is(:hover, :focus-visible) .looseThread {
@@ -131,16 +147,6 @@
   100% {
     clip-path: inset(0);
     opacity: 0;
-  }
-}
-
-@keyframes sew-edge {
-  from {
-    stroke-dashoffset: 1;
-  }
-
-  to {
-    stroke-dashoffset: 0;
   }
 }
 

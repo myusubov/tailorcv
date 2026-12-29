@@ -1,7 +1,7 @@
 import { toast } from '@heroui/react';
 import {
-  hashKey,
   MutationCache,
+  partialMatchKey,
   QueryCache,
   QueryClient,
   type Mutation,
@@ -28,7 +28,7 @@ declare module '@tanstack/react-query' {
   }
 }
 
-type RunningMutations = Set<Mutation<unknown, unknown, unknown>>;
+type RunningMutations = Set<Pick<Mutation, 'meta'>>;
 
 const STALE_TIME_MS = 60_000;
 
@@ -43,7 +43,10 @@ function redirectToLogin() {
   window.location.href = buildLoginUrl({ reason: 'session_expired' });
 }
 
-/** Refetching while another change to the same data runs would undo it on screen. */
+/**
+ * Refetching while another change to the same data runs would undo it on screen.
+ * Keys are matched in both directions, since a shorter key covers longer ones.
+ */
 function isStillChanging({
   queryKey,
   running,
@@ -51,9 +54,10 @@ function isStillChanging({
   queryKey: QueryKey;
   running: RunningMutations;
 }) {
-  const hash = hashKey(queryKey);
   return [...running].some((mutation) =>
-    mutation.meta?.invalidates?.some((key) => hashKey(key) === hash),
+    mutation.meta?.invalidates?.some(
+      (key) => partialMatchKey(key, queryKey) || partialMatchKey(queryKey, key),
+    ),
   );
 }
 

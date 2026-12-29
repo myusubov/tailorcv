@@ -1,4 +1,8 @@
-import type { BaseResumeData } from 'shared';
+import type {
+  BaseResumeData,
+  DuplicateResumeRequestBody,
+  UpdateResumeRequestBody,
+} from 'shared';
 
 export type BaseResume = {
   id: string;
@@ -9,16 +13,20 @@ export type BaseResume = {
   updatedAt: string;
 };
 
-export interface UpdateResumeInput {
+export type UpdateResumeInput = UpdateResumeRequestBody & {
   id: string;
-  name?: string;
-  data: BaseResumeData;
-}
+};
+
+export type DuplicateResumeInput = DuplicateResumeRequestBody & {
+  id: string;
+};
 
 export type GetResumeOutput = {
   id: string;
+  name: string;
   status: 'GENERATING' | 'READY' | 'FAILED';
   failureReason: string | null;
+  updatedAt: string;
   repositories: {
     id: string;
     githubRepoId: string;
@@ -46,11 +54,8 @@ export type GetResumeOutput = {
 
 export type ResumeListItem = Pick<
   GetResumeOutput,
-  'id' | 'headline' | 'status'
-> & {
-  name: string;
-  updatedAt: string;
-};
+  'id' | 'name' | 'headline' | 'status' | 'updatedAt'
+>;
 
 export type ListResumesOutput = ResumeListItem[];
 

@@ -466,3 +466,13 @@ body {
   line-height: 1.6;
   color: var(--landing-ink-muted);
 }
+
+/*
+ * HeroUI centers the toast's text but leaves its icon at the top. On phones the
+ * action sits under the text, so the icon stays at the top there.
+ */
+@media (min-width: 769px) {
+  .toast__indicator {
+    align-self: center;
+  }
+}
