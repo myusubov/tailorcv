@@ -1,13 +1,20 @@
 import { Router } from 'express';
+import { updateResumeRequestBodySchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
-import { validateParams } from '../middleware/validate';
+import { validateBody, validateParams } from '../middleware/validate';
 import {
+  deleteResumeController,
+  duplicateResumeController,
   getResumeController,
   listResumesController,
   retryResumeController,
   streamResumeController,
+  updateResumeController,
 } from '../controllers/resume.controller';
-import { resumeIdParamsSchema } from '../schemas/resume.schema';
+import {
+  duplicateResumeRequestBodySchema,
+  resumeIdParamsSchema,
+} from '../schemas/resume.schema';
 
 export const resumeRouter = Router();
 
@@ -20,11 +27,34 @@ resumeRouter.get(
   getResumeController,
 );
 
+resumeRouter.patch(
+  '/:id',
+  requireClerkAuth,
+  validateParams(resumeIdParamsSchema),
+  validateBody(updateResumeRequestBodySchema),
+  updateResumeController,
+);
+
+resumeRouter.delete(
+  '/:id',
+  requireClerkAuth,
+  validateParams(resumeIdParamsSchema),
+  deleteResumeController,
+);
+
 resumeRouter.get(
   '/:id/stream',
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
   streamResumeController,
+);
+
+resumeRouter.post(
+  '/:id/duplicate',
+  requireClerkAuth,
+  validateParams(resumeIdParamsSchema),
+  validateBody(duplicateResumeRequestBodySchema),
+  duplicateResumeController,
 );
 
 resumeRouter.post(

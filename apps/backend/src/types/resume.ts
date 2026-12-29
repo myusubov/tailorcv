@@ -1,4 +1,9 @@
-import type { CreateResumeResponse, ErrorCode } from 'shared';
+import type {
+  CreateResumeResponse,
+  DuplicateResumeRequestBody,
+  ErrorCode,
+  UpdateResumeRequestBody,
+} from 'shared';
 
 import type {
   ResumeRepositoryStatus,
@@ -89,6 +94,21 @@ export type GetResumeForUserInput = {
 };
 
 export type ListResumesForUserInput = {
+  userId: string;
+};
+
+export type UpdateResumeInput = UpdateResumeRequestBody & {
+  resumeId: string;
+  userId: string;
+};
+
+export type DeleteResumeInput = {
+  resumeId: string;
+  userId: string;
+};
+
+export type DuplicateResumeInput = DuplicateResumeRequestBody & {
+  resumeId: string;
   userId: string;
 };
 

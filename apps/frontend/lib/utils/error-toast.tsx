@@ -74,6 +74,7 @@ export function showErrorToast(
           onPress: () => options.onRetry?.(options.data),
         }
       : undefined,
-    timeout: options?.duration,
+    // Longer with Retry, to give time to reach the button.
+    timeout: options?.duration ?? (needsRetryAction ? 10_000 : undefined),
   });
 }

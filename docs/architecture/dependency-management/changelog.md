@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-29
+
+### `react-timeago` Added to the Frontend
+
+- **Problem:** A time such as "Edited 1 minute ago" did not move while the page was open (see the [UI changelog](../ui/changelog.md)).
+- **Solution:**
+  1. **Frontend ownership — `apps/frontend/package.json`, `package-lock.json`**: Adds `react-timeago` `^8.3.0`.
+- **Outcome:** No install audit was run.
+
 ## 2026-12-27
 
 ### Clerk Next.js SDK Upgraded to 7.15.3

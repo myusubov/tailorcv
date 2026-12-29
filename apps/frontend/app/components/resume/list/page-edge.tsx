@@ -11,7 +11,10 @@ type PageEdgeProps = {
   status: ResumeListItem['status'];
 };
 
-/** Draws the page's stitched edge: sewn when ready, torn when failed, none while generating. */
+/**
+ * Draws the page's stitched edge: torn when failed, none while generating, and
+ * sewn when ready only while the card's link is hovered or focused.
+ */
 export function PageEdge({ status }: PageEdgeProps) {
   const maskId = useId();
 

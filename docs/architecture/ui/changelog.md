@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-29
+
+### Longer Retry Toasts, Centred Toast Icons and Live Edit Times
+
+- **Problem:** A toast with **Retry** closed after 4 seconds, its icon sat above the middle of the text, and "Edited … ago" stayed as first shown while the page was open.
+- **Solution:**
+  1. **Retry toasts — `apps/frontend/lib/utils/error-toast.tsx`**: A toast that offers **Retry** stays 10 seconds.
+  2. **Icons — `apps/frontend/app/globals.css`**: `.toast__indicator` is centred from 769px; on phones the action sits under the text, so the icon stays at the top.
+  3. **Times — `apps/frontend/app/components/ui/relative-time.tsx`**: `RelativeTime` updates every minute, using `react-timeago` (see the [dependency changelog](../dependency-management/changelog.md)).
+- **Outcome:** No lint, typecheck or tests were run. The Projects page and the repository picker still format their own times.
+
 ## 2026-12-27
 
 ### Search and Share Metadata, Icons and Page Titles

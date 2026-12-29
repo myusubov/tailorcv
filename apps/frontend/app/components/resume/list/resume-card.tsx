@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { cn } from '@heroui/react';
-import { formatDistanceToNow } from 'date-fns';
 
+import { RelativeTime } from '@/app/components/ui/relative-time';
 import { ROUTES } from '@/lib/config/constants';
 import type { ResumeListItem } from '@/lib/types/resumes';
 
@@ -15,8 +15,14 @@ const STATUS_LABELS: Record<ResumeListItem['status'], string> = {
   FAILED: 'Failed',
 };
 
+type ResumeCardProps = {
+  resume: ResumeListItem;
+  onRename: () => void;
+  onDelete: () => void;
+};
+
 /** Links to a resume through a small drawn page, with its name, status and actions below. */
-export function ResumeCard({ resume }: { resume: ResumeListItem }) {
+export function ResumeCard({ resume, onRename, onDelete }: ResumeCardProps) {
   const { id, name, headline, status, updatedAt } = resume;
 
   return (
@@ -55,18 +61,18 @@ export function ResumeCard({ resume }: { resume: ResumeListItem }) {
             {STATUS_LABELS[status]}
           </p>
           {status === 'READY' && (
-            // The server and the browser can round the time differently.
-            <time
-              suppressHydrationWarning
-              dateTime={updatedAt}
-              className="text-muted block truncate text-[0.8125rem]"
-            >
-              Edited{' '}
-              {formatDistanceToNow(new Date(updatedAt), { addSuffix: true })}
-            </time>
+            <p className="text-muted truncate text-[0.8125rem]">
+              Edited <RelativeTime date={updatedAt} />
+            </p>
           )}
         </div>
-        <ResumeCardMenu resumeName={headline ?? name} />
+        <ResumeCardMenu
+          resumeId={id}
+          resumeName={headline ?? name}
+          status={status}
+          onRename={onRename}
+          onDelete={onDelete}
+        />
       </div>
     </article>
   );
