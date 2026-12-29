@@ -6,6 +6,19 @@
 
 Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (from July 2026), [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-29
+
+### Rename, Delete and Duplicate From a Resume Card
+
+- **Problem:** The card menu showed actions that did nothing.
+- **Solution:**
+  1. **Routes — `apps/backend/src/routes/resume.router.ts`, `resume.controller.ts`, `resume.service.ts`**: `PATCH /api/v1/resumes/:id` changes the name, `DELETE` removes the resume for good and `POST /api/v1/resumes/:id/duplicate` copies it. All three filter by the user's id and answer 404 for any other resume.
+  2. **Copying — `resume.service.ts`**: Only a `READY` resume can be copied, from its own rows and not from the profile. The copy's name ends in "(copy)". `createOnce` now handles a repeated idempotency key for both creating and copying ([ADR 0002](adr/0002-store-idempotency-key-on-the-created-row.md)).
+  3. **One name rule — `packages/shared/src/schemas/resume.ts`**: The rename form and the route check the name with the same schema.
+  4. **Writes — `lib/actions/resumes.actions.ts`, `lib/queries/resumes.queries.ts`**: Rename and delete change the list before the server answers and roll back on an error. Duplicate waits for the server and shows a progress toast.
+  5. **Screens — `apps/frontend/app/components/resume/list/`**: A rename dialog and a delete confirmation, each showing which resume it is about. Duplicate has no dialog.
+- **Outcome:** No lint, typecheck or tests were run. An earlier version of rename and delete was tried by hand and deployed to dev; the later changes were not built, and Duplicate's menu item is not recorded as tried. **Download PDF** still does nothing.
+
 ## 2026-12-27
 
 ### Resumes Page Lists the User's Resumes

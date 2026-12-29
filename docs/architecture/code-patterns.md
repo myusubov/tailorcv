@@ -19,7 +19,7 @@ router.use('/entity', entityRouter);
 
 - Always apply `requireClerkAuth` middleware (except health/webhooks)
 - No route applies a rate limiter. This is deliberate as of 2026-10-27, and the unused limiters in `middleware/rateLimiter.ts` were deleted on 2026-11-20. Do not add one without the owner's decision.
-- The Redis `idempotency()` middleware was deleted on 2026-11-20. A POST that creates a row stores the client's idempotency key on that row, as resume creation does (onboarding ADR 0002).
+- The Redis `idempotency()` middleware was deleted on 2026-11-20. A POST that creates a row stores the client's idempotency key on that row, as resume creation and copying do (onboarding ADR 0002).
 - Controller functions follow naming: `{verb}{Entity}Controller`
 
 ---
@@ -178,6 +178,7 @@ rename.mutate({ id, name }, { onSuccess: () => closeDialog() });
 - Mutations are NEVER allowed in API routes -- Server Actions only
 - Cache work goes in the queries file. Navigation, closing dialogs and other UI reactions go in `mutate(input, { ... })`, which does not run them if the component is gone
 - Never spread `{entity}Mutations` with your own `onError`: it would replace the rollback of an optimistic update
+- A progress toast is the exception to the rule above: put it in the mutation's own `onMutate` and `onSettled`, so it closes even when the component is gone and shows again on Retry. Example: `duplicate` in `resumes.queries.ts`
 
 ---
 
@@ -324,6 +325,7 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 | `AppError`                        | `apps/backend/src/utils/AppError.ts`                 | Typed error class with ErrorCode                              |
 | `openSseStream`, `sendSseMessage` | `apps/backend/src/utils/sse.ts`                      | Opens a server-sent event stream and writes one `data:` event |
 | `showErrorToast`                  | `apps/frontend/lib/utils/error-toast.tsx`            | HeroUI toast for API errors                                   |
+| `RelativeTime`                    | `apps/frontend/app/components/ui/relative-time.tsx`  | "3 minutes ago" that updates every minute                     |
 | `deepMerge`                       | `packages/shared/src/utils/deepMerge.ts`             | Deep object merge                                             |
 | `makeRepo`                        | `apps/backend/src/test-utils/analyzed-repository.ts` | Builds an analyzed repository for backend tests               |
 
@@ -336,7 +338,7 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 3. **Backend:** Create service in `src/services/{entity}.service.ts`
 4. **Backend:** Create controller in `src/controllers/{entity}.controller.ts`
 5. **Backend:** Create router in `src/routes/{entity}.router.ts`, mount in `routes/index.ts`
-6. **Backend:** Add Zod validation schema in `src/schemas/` if needed
+6. **Backend:** Add Zod validation schema in `src/schemas/` if needed. When a form checks the same body, put the schema in `packages/shared/src/schemas/` and use it in both
 7. **Frontend:** Add frontend types in `lib/types/{entity}.ts`
 8. **Frontend:** Add the reads to `lib/data/{entity}.ts` and the writes to `lib/actions/{entity}.actions.ts`
 9. **Frontend:** Add `app/api/{entity}/route.ts` for each read the browser needs (GET only)

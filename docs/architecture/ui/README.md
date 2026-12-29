@@ -147,7 +147,7 @@ apps/frontend/
 - [x] Resumes and Projects pages with cards and skeletons (2026-12-27; rendered with sample data in light and dark mode and at phone width)
 - [x] Search and share metadata, share image, new icons and page titles (2026-12-27; tags checked on the dev site, tab titles not viewed)
 - [ ] "New tailored resume" has its own flow: it opens `/onboarding` for now
-- [ ] **Add project**, **Re-analyze** and the resume card menu: shown but do nothing yet
+- [ ] **Add project**, **Re-analyze** and a resume card's **Download PDF**: shown but do nothing yet
 - [ ] Landing screenshots: every slot in `LANDING_ASSETS` still renders a placeholder
 - [ ] Complete authorized type, test, build, dependency-tree, and browser verification
 
