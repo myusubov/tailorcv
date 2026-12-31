@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import type { UpdateResumeRequestBody } from '../types/resume';
+import type {
+  CreateSkillGroupRequestBody,
+  PatchResumeRequestBody,
+  RenameResumeRequestBody,
+  ReorderSkillGroupsRequestBody,
+  UpdateSkillsRequestBody,
+} from '../types/resume';
 
 /**
  * SHARED CONSTANTS & HELPERS
@@ -415,10 +421,79 @@ export type BaseResumeData = z.infer<typeof baseResumeDataSchema>;
 export type OpenAiResumeData = z.infer<typeof openAiResumeSchema>;
 
 // The rename form shows these messages; the backend returns them in its error details.
-export const updateResumeRequestBodySchema = z.object({
+export const renameResumeSchema = z.object({
   name: z
     .string()
     .trim()
     .min(1, 'Enter a name')
     .max(100, 'Use 100 characters or fewer'),
-}) satisfies z.ZodType<UpdateResumeRequestBody>;
+}) satisfies z.ZodType<RenameResumeRequestBody>;
+
+// An empty value becomes `null`, so a cleared field is not stored as ''.
+const clearableTextSchema = (maxLength: number) =>
+  z
+    .string()
+    .trim()
+    .max(maxLength, `Use ${maxLength} characters or fewer`)
+    .transform((value) => value || null)
+    .nullable();
+
+// A browser also breaks a line at `\r`, U+2028 and U+2029, not only at `\n`.
+const LINE_BREAK = /[\r\n\u2028\u2029]/;
+
+const skillSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter a skill')
+  .max(50, 'Use 50 characters or fewer');
+
+const skillGroupTitleSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter a title')
+  .max(50, 'Use 50 characters or fewer')
+  .refine((title) => !LINE_BREAK.test(title), 'Use a single line');
+
+const skillListSchema = z
+  .array(skillSchema)
+  .min(1, 'Add at least one skill')
+  .max(50, 'Use 50 skills or fewer')
+  .refine(
+    (skills) =>
+      new Set(skills.map((skill) => skill.toLowerCase())).size ===
+      skills.length,
+    'Add each skill only once',
+  );
+
+/** Validates a new skill group; skills that differ only in case are duplicates. */
+export const createSkillGroupSchema = z.object({
+  title: skillGroupTitleSchema,
+  skills: skillListSchema,
+}) satisfies z.ZodType<CreateSkillGroupRequestBody>;
+
+/** Validates a new skill group order; the service checks the ids themselves. */
+export const reorderSkillGroupsSchema = z.object({
+  ids: z.array(idSchema),
+}) satisfies z.ZodType<ReorderSkillGroupsRequestBody>;
+
+/** Validates a change to one skill group; at least one field must be sent. */
+export const updateSkillGroupSchema = createSkillGroupSchema
+  .partial()
+  .refine(
+    (body) => Object.values(body).some((value) => value !== undefined),
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateSkillsRequestBody>;
+
+/** Validates a change to the resume's own fields; an emptied field becomes `null`. */
+export const patchResumeRequestBodySchema = z
+  .object({
+    name: renameResumeSchema.shape.name.optional(),
+    headline: clearableTextSchema(200)
+      .refine((value) => !LINE_BREAK.test(value ?? ''), 'Use a single line')
+      .optional(),
+    summary: clearableTextSchema(1000).optional(),
+  })
+  .refine(
+    (body) => Object.values(body).some((value) => value !== undefined),
+    'Nothing to change',
+  ) satisfies z.ZodType<PatchResumeRequestBody>;

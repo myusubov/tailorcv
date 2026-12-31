@@ -243,7 +243,7 @@ export async function getResumeByIdForWorker({
 }
 
 /**
- * Returns the resume with its skill groups and projects in order and its
+ * Returns the resume with its contact, every section list in order and its
  * repositories by name, or `null` when it does not exist or belongs to another
  * user.
  */
@@ -255,8 +255,13 @@ export async function getResumeForUser({
     where: { id: resumeId, userId },
     omit: { idempotencyKey: true, userId: true },
     include: {
+      contact: true,
       skillGroups: { orderBy: { position: 'asc' } },
       projects: { orderBy: { position: 'asc' } },
+      experiences: { orderBy: { position: 'asc' } },
+      educations: { orderBy: { position: 'asc' } },
+      certifications: { orderBy: { position: 'asc' } },
+      languages: { orderBy: { position: 'asc' } },
       repositories: { orderBy: { repoFullName: 'asc' } },
     },
   });
@@ -300,17 +305,27 @@ export async function getResumeStatusForUser({
 }
 
 /**
- * Renames the user's resume and returns it in a list with only the fields a card
- * needs. The list is empty when it does not exist or belongs to another user.
+ * Updates the user's resume and returns it in a list with only the card fields.
+ * The list is empty when it does not exist or belongs to another user, or when
+ * `headline` or `summary` is sent for a resume that is not `READY`.
  */
 export async function updateResume({
   resumeId,
   userId,
   name,
+  headline,
+  summary,
 }: UpdateResumeInput) {
+  // Generation writes these two, so only the name may change before `READY`.
+  const editsContent = headline !== undefined || summary !== undefined;
+
   return prisma.resume.updateManyAndReturn({
-    where: { id: resumeId, userId },
-    data: { name },
+    where: {
+      id: resumeId,
+      userId,
+      status: editsContent ? 'READY' : undefined,
+    },
+    data: { name, headline, summary },
     select: CARD_FIELDS,
   });
 }

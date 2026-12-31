@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { updateResumeRequestBodySchema } from 'shared';
+import { patchResumeRequestBodySchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
 import { validateBody, validateParams } from '../middleware/validate';
 import {
@@ -15,6 +15,7 @@ import {
   duplicateResumeRequestBodySchema,
   resumeIdParamsSchema,
 } from '../schemas/resume.schema';
+import { resumeSkillsRouter } from './resume-skills.router';
 
 export const resumeRouter = Router();
 
@@ -31,9 +32,11 @@ resumeRouter.patch(
   '/:id',
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
-  validateBody(updateResumeRequestBodySchema),
+  validateBody(patchResumeRequestBodySchema),
   updateResumeController,
 );
+
+resumeRouter.use('/:id/skills', resumeSkillsRouter);
 
 resumeRouter.delete(
   '/:id',

@@ -6,6 +6,11 @@ export const resumeIdParamsSchema = z.object({
   id: z.string(),
 });
 
+/** Validates the path of one skill group in a resume. */
+export const skillGroupParamsSchema = resumeIdParamsSchema.extend({
+  skillGroupId: z.string(),
+});
+
 export const duplicateResumeRequestBodySchema = z.object({
   idempotencyKey: z.uuid(),
 }) satisfies z.ZodType<DuplicateResumeRequestBody>;

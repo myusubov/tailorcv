@@ -1,6 +1,6 @@
 import { Modal } from '@heroui/react';
 import { useMutation } from '@tanstack/react-query';
-import type { UpdateResumeRequestBody } from 'shared';
+import type { RenameResumeRequestBody } from 'shared';
 
 import { resumeMutations } from '@/lib/queries/resumes.queries';
 import type { ResumeListItem } from '@/lib/types/resumes';
@@ -25,7 +25,7 @@ export function RenameResumeDialog({
 }: RenameResumeDialogProps) {
   const rename = useMutation(resumeMutations.rename());
 
-  function handleSubmit(body: UpdateResumeRequestBody) {
+  function handleSubmit(body: RenameResumeRequestBody) {
     // An unchanged name is not sent, so the resume is not marked as edited.
     if (id && body.name !== resume?.name) rename.mutate({ id, ...body });
     onClose();

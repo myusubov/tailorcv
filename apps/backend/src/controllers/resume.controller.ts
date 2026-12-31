@@ -3,7 +3,7 @@ import type { NextFunction, Request, Response } from 'express';
 import {
   ErrorCode,
   type DuplicateResumeRequestBody,
-  type UpdateResumeRequestBody,
+  type PatchResumeRequestBody,
 } from 'shared';
 import { successResponse } from '../utils/response';
 import { AppError } from '../utils/AppError';
@@ -62,9 +62,12 @@ export const getResumeController = async (
   }
 };
 
-/** Renames the user's resume and returns it. Answers 404 for a resume that is not theirs. */
+/**
+ * Updates the user's resume and returns it. Answers 404 for a resume that is not
+ * theirs, or for a content change to one that is not `READY`.
+ */
 export const updateResumeController = async (
-  req: Request<Request['params'], unknown, UpdateResumeRequestBody>,
+  req: Request<Request['params'], unknown, PatchResumeRequestBody>,
   res: Response<unknown, ClerkLocals>,
   next: NextFunction,
 ) => {
@@ -76,7 +79,16 @@ export const updateResumeController = async (
       userId: clerkUserId,
     });
     if (resumes.length === 0) {
-      throw new AppError('Resume not found', ErrorCode.NOT_FOUND, 404);
+      // The update cannot say why it matched nothing, so look the resume up.
+      const resume = await getResumeStatusForUser({
+        resumeId: req.params.id,
+        userId: clerkUserId,
+      });
+      throw new AppError(
+        resume ? 'Resume is not ready' : 'Resume not found',
+        ErrorCode.NOT_FOUND,
+        404,
+      );
     }
     return successResponse(res, resumes[0], 200);
   } catch (err) {
