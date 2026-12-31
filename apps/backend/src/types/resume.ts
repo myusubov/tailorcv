@@ -1,8 +1,11 @@
 import type {
   CreateResumeResponse,
+  CreateSkillGroupRequestBody,
   DuplicateResumeRequestBody,
   ErrorCode,
-  UpdateResumeRequestBody,
+  PatchResumeRequestBody,
+  ReorderSkillGroupsRequestBody,
+  UpdateSkillsRequestBody,
 } from 'shared';
 
 import type {
@@ -97,20 +100,30 @@ export type ListResumesForUserInput = {
   userId: string;
 };
 
-export type UpdateResumeInput = UpdateResumeRequestBody & {
+type ResumeOwnerInput = {
   resumeId: string;
   userId: string;
 };
 
-export type DeleteResumeInput = {
-  resumeId: string;
-  userId: string;
+export type UpdateResumeInput = PatchResumeRequestBody & ResumeOwnerInput;
+
+export type CreateSkillGroupInput = CreateSkillGroupRequestBody &
+  ResumeOwnerInput;
+
+export type UpdateSkillsInput = UpdateSkillsRequestBody &
+  ResumeOwnerInput & { skillGroupId: string };
+
+export type ReorderSkillGroupsInput = ReorderSkillGroupsRequestBody &
+  ResumeOwnerInput;
+
+export type DeleteResumeInput = ResumeOwnerInput;
+
+export type DeleteSkillGroupInput = ResumeOwnerInput & {
+  skillGroupId: string;
 };
 
-export type DuplicateResumeInput = DuplicateResumeRequestBody & {
-  resumeId: string;
-  userId: string;
-};
+export type DuplicateResumeInput = DuplicateResumeRequestBody &
+  ResumeOwnerInput;
 
 export type SaveResumeContentInput = {
   resumeId: string;

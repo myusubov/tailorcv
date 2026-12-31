@@ -6,6 +6,19 @@
 
 Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (from July 2026), [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2026-12-31
+
+### Edit Headline, Summary and Skill Groups (Backend)
+
+- **Problem:** A generated resume could be read but not changed, and the resume page needs to save edits.
+- **Solution:**
+  1. **Resume fields — `apps/backend/src/routes/resume.router.ts`, `resume.service.ts`, `packages/shared/src/schemas/resume.ts`**: `PATCH /api/v1/resumes/:id` also takes `headline` and `summary`, which need a `READY` resume. The name can still change in any status. An empty value is stored as `null`.
+  2. **Skill groups — `resume-skills.router.ts`, `resume-skills.controller.ts`, `resume-skills.service.ts`**: A nested router adds `POST /api/v1/resumes/:id/skills`, `PATCH` and `DELETE` on `/skills/:skillGroupId`, and `PUT /skills/order`.
+  3. **Locking — `resume-skills.service.ts`**: Every skill group write first updates the resume row, which checks the owner and status and holds back other writes to that resume ([ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md)).
+  4. **Order — `resume-skills.service.ts`**: Reordering takes every group id and answers 409 when the list does not match the resume's groups ([ADR 0009](adr/0009-reorder-a-section-by-sending-every-id.md)).
+  5. **Read — `resume.service.ts`**: `GET /api/v1/resumes/:id` also returns the contact, experiences, educations, certifications and languages.
+- **Outcome:** Unit tests with mocked Prisma cover the skill group services. No test covers the headline and summary edit, no new endpoint was called against a real database and no screen uses them yet.
+
 ## 2026-12-29
 
 ### Rename, Delete and Duplicate From a Resume Card

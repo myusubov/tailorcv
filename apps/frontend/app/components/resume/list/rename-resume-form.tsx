@@ -9,15 +9,12 @@ import {
   TextField,
 } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  updateResumeRequestBodySchema,
-  type UpdateResumeRequestBody,
-} from 'shared';
+import { renameResumeSchema, type RenameResumeRequestBody } from 'shared';
 import { Controller, useForm } from 'react-hook-form';
 
 type RenameResumeFormProps = {
   name: string;
-  onSubmit: (body: UpdateResumeRequestBody) => void;
+  onSubmit: (body: RenameResumeRequestBody) => void;
 };
 
 /**
@@ -27,8 +24,8 @@ type RenameResumeFormProps = {
 export function RenameResumeForm({ name, onSubmit }: RenameResumeFormProps) {
   // The submit button sits in the footer, outside the form element.
   const formId = useId();
-  const { control, handleSubmit } = useForm<UpdateResumeRequestBody>({
-    resolver: zodResolver(updateResumeRequestBodySchema),
+  const { control, handleSubmit } = useForm<RenameResumeRequestBody>({
+    resolver: zodResolver(renameResumeSchema),
     defaultValues: { name },
     mode: 'onChange',
   });

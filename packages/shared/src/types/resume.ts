@@ -4,8 +4,32 @@ export interface CreateResumeResponse {
   id: string;
 }
 
-export interface UpdateResumeRequestBody {
+export interface RenameResumeRequestBody {
   name: string;
+}
+
+/** A change to the resume's own fields; an omitted field stays as it is. */
+export interface PatchResumeRequestBody {
+  name?: string;
+  headline?: string | null;
+  summary?: string | null;
+}
+
+/** A new skill group; the server places it last. */
+export interface CreateSkillGroupRequestBody {
+  title: string;
+  skills: string[];
+}
+
+/** A change to one skill group; an omitted field stays as it is. */
+export interface UpdateSkillsRequestBody {
+  title?: string;
+  skills?: string[];
+}
+
+/** The ids of the resume's skill groups, in their new order. */
+export interface ReorderSkillGroupsRequestBody {
+  ids: string[];
 }
 
 export interface DuplicateResumeRequestBody {
