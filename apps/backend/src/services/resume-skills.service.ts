@@ -3,6 +3,7 @@ import { ErrorCode } from 'shared';
 import { prisma } from '../lib';
 import { AppError } from '../utils/AppError';
 import { lockReadyResume } from './resume-lock.service';
+import { checkOrder } from './resume-order.service';
 
 import {
   CreateSkillGroupInput,
@@ -108,21 +109,13 @@ export async function reorderSkillGroups({
       select: { id: true },
     });
 
-    const uniqueIds = new Set(ids);
+    const orderedIds = checkOrder({
+      ids,
+      rows: skillGroups,
+      message: 'Your skill groups changed. Try again.',
+    });
 
-    // Equal sizes with every group listed means `ids` holds no unknown id either.
-    if (
-      uniqueIds.size !== skillGroups.length ||
-      !skillGroups.every(({ id }) => uniqueIds.has(id))
-    ) {
-      throw new AppError(
-        'Your skill groups changed. Try again.',
-        ErrorCode.BAD_REQUEST,
-        409,
-      );
-    }
-
-    for (const [position, skillGroupId] of [...uniqueIds].entries()) {
+    for (const [position, skillGroupId] of orderedIds.entries()) {
       await tx.skillGroup.update({
         where: { id: skillGroupId },
         data: { position },

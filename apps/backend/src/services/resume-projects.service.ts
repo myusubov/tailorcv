@@ -9,7 +9,16 @@ import type {
   UpdateProjectInput,
 } from '../types/resume';
 import { lockReadyResume } from './resume-lock.service';
+import { checkOrder } from './resume-order.service';
 
+// A month begins first at UTC+14, so nobody's current month counts as future.
+const isFutureMonth = (month: string) =>
+  month > new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 7);
+
+/**
+ * Adds a project after the resume's existing ones and returns its id. Throws a
+ * 404 when the resume is not the user's or is not `READY`.
+ */
 export async function createProject({
   resumeId,
   userId,
@@ -31,6 +40,11 @@ export async function createProject({
   });
 }
 
+/**
+ * Changes the fields that were sent and clears those sent as `null`. Throws a
+ * 404 when the resume is not the user's or not `READY`, or the project is not
+ * in it, and a 400 when the dates break a date rule.
+ */
 export async function updateProject({
   resumeId,
   projectId,
@@ -52,7 +66,7 @@ export async function updateProject({
     }
 
     if (startDate !== undefined && endDate !== undefined) {
-      if (startDate && new Date(startDate) > new Date()) {
+      if (startDate && isFutureMonth(startDate)) {
         throw new AppError(
           'The start date cannot be in the future',
           ErrorCode.BAD_REQUEST,
@@ -60,7 +74,7 @@ export async function updateProject({
         );
       }
 
-      if (endDate && new Date(endDate) > new Date()) {
+      if (endDate && isFutureMonth(endDate)) {
         throw new AppError(
           'The end date cannot be in the future',
           ErrorCode.BAD_REQUEST,
@@ -89,7 +103,7 @@ export async function updateProject({
       if (typeof startDate === 'string') {
         const start = new Date(startDate);
 
-        if (start > new Date()) {
+        if (isFutureMonth(startDate)) {
           throw new AppError(
             'The start date cannot be in the future',
             ErrorCode.BAD_REQUEST,
@@ -119,7 +133,7 @@ export async function updateProject({
       if (typeof endDate === 'string') {
         const end = new Date(endDate);
 
-        if (end > new Date()) {
+        if (isFutureMonth(endDate)) {
           throw new AppError(
             'The end date cannot be in the future',
             ErrorCode.BAD_REQUEST,
@@ -157,6 +171,11 @@ export async function updateProject({
   });
 }
 
+/**
+ * Deletes a project and leaves the others' positions as they are. Throws a 404
+ * when the resume is not the user's or is not `READY`, or the project is not
+ * in it.
+ */
 export async function deleteProject({
   resumeId,
   projectId,
@@ -193,21 +212,13 @@ export async function reorderProjects({
       select: { id: true },
     });
 
-    const uniqueIds = new Set(ids);
+    const orderedIds = checkOrder({
+      ids,
+      rows: projects,
+      message: 'Your projects changed. Try again.',
+    });
 
-    // Equal sizes with every project listed means `ids` holds no unknown id either.
-    if (
-      uniqueIds.size !== projects.length ||
-      !projects.every(({ id }) => uniqueIds.has(id))
-    ) {
-      throw new AppError(
-        'Your projects changed. Try again.',
-        ErrorCode.BAD_REQUEST,
-        409,
-      );
-    }
-
-    for (const [position, projectId] of [...uniqueIds].entries()) {
+    for (const [position, projectId] of orderedIds.entries()) {
       await tx.project.update({
         where: { id: projectId },
         data: { position },
