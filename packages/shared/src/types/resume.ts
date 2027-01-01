@@ -15,6 +15,30 @@ export interface PatchResumeRequestBody {
   summary?: string | null;
 }
 
+/** A new project; its other fields are filled in later by updates. */
+export interface CreateProjectRequestBody {
+  name: string;
+}
+
+/** A change to one project; an omitted field stays and a `null` one is cleared. */
+export interface UpdateProjectRequestBody {
+  name?: string;
+  description?: string | null;
+  role?: string | null;
+  organization?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  bullets?: string[];
+  tools?: string[];
+  repoUrl?: string | null;
+  liveUrl?: string | null;
+}
+
+/** The ids of the resume's projects, in their new order. */
+export interface ReorderProjectsRequestBody {
+  ids: string[];
+}
+
 /** A new skill group; the server places it last. */
 export interface CreateSkillGroupRequestBody {
   title: string;

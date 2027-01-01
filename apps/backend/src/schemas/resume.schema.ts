@@ -11,6 +11,11 @@ export const skillGroupParamsSchema = resumeIdParamsSchema.extend({
   skillGroupId: z.string(),
 });
 
+/** Validates the path of one project in a resume. */
+export const projectParamsSchema = resumeIdParamsSchema.extend({
+  projectId: z.string(),
+});
+
 export const duplicateResumeRequestBodySchema = z.object({
   idempotencyKey: z.uuid(),
 }) satisfies z.ZodType<DuplicateResumeRequestBody>;
