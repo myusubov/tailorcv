@@ -1,10 +1,13 @@
 import { z } from 'zod';
 
 import type {
+  CreateLanguageRequestBody,
   CreateSkillGroupRequestBody,
   PatchResumeRequestBody,
   RenameResumeRequestBody,
+  ReorderLanguagesRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateLanguageRequestBody,
   UpdateSkillsRequestBody,
 } from '../types/resume';
 
@@ -441,18 +444,37 @@ const clearableTextSchema = (maxLength: number) =>
 // A browser also breaks a line at `\r`, U+2028 and U+2029, not only at `\n`.
 const LINE_BREAK = /[\r\n\u2028\u2029]/;
 
+const requiredLineSchema = ({
+  emptyMessage,
+  maxLength,
+}: {
+  emptyMessage: string;
+  maxLength: number;
+}) =>
+  z
+    .string()
+    .trim()
+    .min(1, emptyMessage)
+    .max(maxLength, `Use ${maxLength} characters or fewer`)
+    .refine((value) => !LINE_BREAK.test(value), 'Use a single line');
+
+const hasAnyField = (body: object) =>
+  Object.values(body).some((value) => value !== undefined);
+
+const idOrderSchema = z.object({
+  ids: z.array(idSchema),
+});
+
 const skillSchema = z
   .string()
   .trim()
   .min(1, 'Enter a skill')
   .max(50, 'Use 50 characters or fewer');
 
-const skillGroupTitleSchema = z
-  .string()
-  .trim()
-  .min(1, 'Enter a title')
-  .max(50, 'Use 50 characters or fewer')
-  .refine((title) => !LINE_BREAK.test(title), 'Use a single line');
+const skillGroupTitleSchema = requiredLineSchema({
+  emptyMessage: 'Enter a title',
+  maxLength: 50,
+});
 
 const skillListSchema = z
   .array(skillSchema)
@@ -471,16 +493,42 @@ export const createSkillGroupSchema = z.object({
   skills: skillListSchema,
 }) satisfies z.ZodType<CreateSkillGroupRequestBody>;
 
+const clearableLineSchema = (maxLength: number) =>
+  clearableTextSchema(maxLength).refine(
+    (value) => !LINE_BREAK.test(value ?? ''),
+    'Use a single line',
+  );
+
+/** Validates a new spoken language; an empty level is stored as `null`. */
+export const createLanguageSchema = z.object({
+  language: requiredLineSchema({
+    emptyMessage: 'Enter a language',
+    maxLength: 50,
+  }),
+  level: clearableLineSchema(50).optional(),
+}) satisfies z.ZodType<CreateLanguageRequestBody>;
+
+/** Validates a change to one language; at least one field must be sent. */
+export const updateLanguageSchema = createLanguageSchema
+  .partial()
+  .refine(
+    hasAnyField,
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateLanguageRequestBody>;
+
+/** Validates a new language order; the service checks the ids themselves. */
+export const reorderLanguagesSchema =
+  idOrderSchema satisfies z.ZodType<ReorderLanguagesRequestBody>;
+
 /** Validates a new skill group order; the service checks the ids themselves. */
-export const reorderSkillGroupsSchema = z.object({
-  ids: z.array(idSchema),
-}) satisfies z.ZodType<ReorderSkillGroupsRequestBody>;
+export const reorderSkillGroupsSchema =
+  idOrderSchema satisfies z.ZodType<ReorderSkillGroupsRequestBody>;
 
 /** Validates a change to one skill group; at least one field must be sent. */
 export const updateSkillGroupSchema = createSkillGroupSchema
   .partial()
   .refine(
-    (body) => Object.values(body).some((value) => value !== undefined),
+    hasAnyField,
     'Nothing to change',
   ) satisfies z.ZodType<UpdateSkillsRequestBody>;
 
@@ -494,6 +542,6 @@ export const patchResumeRequestBodySchema = z
     summary: clearableTextSchema(1000).optional(),
   })
   .refine(
-    (body) => Object.values(body).some((value) => value !== undefined),
+    hasAnyField,
     'Nothing to change',
   ) satisfies z.ZodType<PatchResumeRequestBody>;

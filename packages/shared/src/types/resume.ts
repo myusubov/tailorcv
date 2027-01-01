@@ -15,6 +15,23 @@ export interface PatchResumeRequestBody {
   summary?: string | null;
 }
 
+/** A new spoken language; the server places it last. */
+export interface CreateLanguageRequestBody {
+  language: string;
+  level?: string | null;
+}
+
+/** A change to one language; an omitted field stays and a `null` one is cleared. */
+export interface UpdateLanguageRequestBody {
+  language?: string;
+  level?: string | null;
+}
+
+/** The ids of the resume's spoken languages, in their new order. */
+export interface ReorderLanguagesRequestBody {
+  ids: string[];
+}
+
 /** A new skill group; the server places it last. */
 export interface CreateSkillGroupRequestBody {
   title: string;

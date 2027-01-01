@@ -34,8 +34,8 @@ Headline and summary are columns of the resume row itself, so one filtered updat
 
 ## Consequences
 
-- Every skill group edit also changes the resume's `updatedAt`.
-- `lockReadyResume` is private to the skill group service; another section's service needs it moved somewhere shared.
+- Every section edit also changes the resume's `updatedAt`.
+- Since 2027-01-01 `lockReadyResume` is in `resume-lock.service.ts`, and the spoken language writes follow the same rules as the skill group writes.
 - Unit tests check the order of the calls with mocked Prisma. The waiting itself was not tried against a real database.
 
 ## References
