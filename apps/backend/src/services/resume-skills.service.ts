@@ -1,8 +1,9 @@
 /** Creates, edits, deletes and reorders the skill groups of a `READY` resume. */
 import { ErrorCode } from 'shared';
-import { Prisma } from '../../prisma/generated/client/client.js';
 import { prisma } from '../lib';
 import { AppError } from '../utils/AppError';
+import { lockReadyResume } from './resume-lock.service';
+import { checkOrder } from './resume-order.service';
 
 import {
   CreateSkillGroupInput,
@@ -10,32 +11,6 @@ import {
   ReorderSkillGroupsInput,
   UpdateSkillsInput,
 } from '../types/resume';
-
-// Call it first in a transaction: the update locks the resume row until the
-// transaction ends, and a throw undoes the new date.
-async function lockReadyResume({
-  tx,
-  resumeId,
-  userId,
-}: {
-  tx: Prisma.TransactionClient;
-  resumeId: string;
-  userId: string;
-}) {
-  const [resume] = await tx.resume.updateManyAndReturn({
-    where: { id: resumeId, userId },
-    data: { updatedAt: new Date() },
-    select: { status: true },
-  });
-
-  if (!resume) {
-    throw new AppError('Resume not found', ErrorCode.NOT_FOUND, 404);
-  }
-
-  if (resume.status !== 'READY') {
-    throw new AppError('Resume is not ready', ErrorCode.NOT_FOUND, 404);
-  }
-}
 
 /**
  * Adds a skill group after the resume's existing ones and returns its id.
@@ -134,21 +109,13 @@ export async function reorderSkillGroups({
       select: { id: true },
     });
 
-    const uniqueIds = new Set(ids);
+    const orderedIds = checkOrder({
+      ids,
+      rows: skillGroups,
+      message: 'Your skill groups changed. Try again.',
+    });
 
-    // Equal sizes with every group listed means `ids` holds no unknown id either.
-    if (
-      uniqueIds.size !== skillGroups.length ||
-      !skillGroups.every(({ id }) => uniqueIds.has(id))
-    ) {
-      throw new AppError(
-        'Your skill groups changed. Try again.',
-        ErrorCode.BAD_REQUEST,
-        409,
-      );
-    }
-
-    for (const [position, skillGroupId] of [...uniqueIds].entries()) {
+    for (const [position, skillGroupId] of orderedIds.entries()) {
       await tx.skillGroup.update({
         where: { id: skillGroupId },
         data: { position },

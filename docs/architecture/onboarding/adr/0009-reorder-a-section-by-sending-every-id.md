@@ -31,7 +31,7 @@ Rules a change must keep:
 ## Consequences
 
 - Deleting a group leaves a gap in the positions until the next reorder. Create takes the highest position plus one.
-- Only skill groups use this today.
+- Since 2027-01-01 spoken languages follow the same rules, with their own 409 message. The check is `checkOrder` in `resume-order.service.ts`.
 
 ## References
 

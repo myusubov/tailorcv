@@ -1,10 +1,13 @@
 import type {
+  CreateLanguageRequestBody,
   CreateResumeResponse,
   CreateSkillGroupRequestBody,
   DuplicateResumeRequestBody,
   ErrorCode,
   PatchResumeRequestBody,
+  ReorderLanguagesRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateLanguageRequestBody,
   UpdateSkillsRequestBody,
 } from 'shared';
 
@@ -100,10 +103,19 @@ export type ListResumesForUserInput = {
   userId: string;
 };
 
-type ResumeOwnerInput = {
+export type ResumeOwnerInput = {
   resumeId: string;
   userId: string;
 };
+
+export type LanguageInput = ResumeOwnerInput & { languageId: string };
+
+export type CreateLanguageInput = CreateLanguageRequestBody & ResumeOwnerInput;
+
+export type UpdateLanguageInput = UpdateLanguageRequestBody & LanguageInput;
+
+export type ReorderLanguagesInput = ReorderLanguagesRequestBody &
+  ResumeOwnerInput;
 
 export type UpdateResumeInput = PatchResumeRequestBody & ResumeOwnerInput;
 
