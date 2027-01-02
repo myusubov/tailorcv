@@ -1,5 +1,5 @@
 import { ErrorCode } from 'shared';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { tx, transaction } = vi.hoisted(() => {
   const tx = {
@@ -8,6 +8,7 @@ const { tx, transaction } = vi.hoisted(() => {
       aggregate: vi.fn(),
       create: vi.fn(),
       deleteMany: vi.fn(),
+      findFirst: vi.fn(),
       findMany: vi.fn(),
       update: vi.fn(),
     },
@@ -30,6 +31,7 @@ import {
   createProject,
   deleteProject,
   reorderProjects,
+  updateProject,
 } from './resume-projects.service';
 
 describe('createProject', () => {
@@ -304,5 +306,264 @@ describe('reorderProjects', () => {
     expect(
       tx.resume.updateManyAndReturn.mock.invocationCallOrder[0],
     ).toBeLessThan(tx.project.findMany.mock.invocationCallOrder[0]);
+  });
+});
+
+describe('updateProject', () => {
+  const input = {
+    resumeId: 'resume-1',
+    userId: 'user-1',
+    projectId: 'project-1',
+  };
+  const datedProject = {
+    id: 'project-1',
+    startDate: new Date('2025-01-01'),
+    endDate: new Date('2025-06-01'),
+  };
+  const undatedProject = { id: 'project-1', startDate: null, endDate: null };
+
+  beforeEach(() => {
+    // The future-date rule depends on today.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-01-02T12:00:00.000Z'));
+    tx.resume.updateManyAndReturn
+      .mockReset()
+      .mockResolvedValue([{ status: 'READY' }]);
+    tx.project.findFirst.mockReset().mockResolvedValue(datedProject);
+    tx.project.update.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  describe('when the resume or project cannot be edited', () => {
+    it('throws a 404 "Resume not found" and updates nothing when the resume is not the user\'s', async () => {
+      tx.resume.updateManyAndReturn.mockResolvedValue([]);
+
+      await expect(
+        updateProject({ ...input, name: 'Renamed' }),
+      ).rejects.toMatchObject({
+        message: 'Resume not found',
+        errorCode: ErrorCode.NOT_FOUND,
+        statusCode: 404,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+
+    it('throws a 404 "Resume is not ready" and updates nothing for a GENERATING resume', async () => {
+      tx.resume.updateManyAndReturn.mockResolvedValue([
+        { status: 'GENERATING' },
+      ]);
+
+      await expect(
+        updateProject({ ...input, name: 'Renamed' }),
+      ).rejects.toMatchObject({
+        message: 'Resume is not ready',
+        errorCode: ErrorCode.NOT_FOUND,
+        statusCode: 404,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+
+    it('throws a 404 "Project not found" and updates nothing when no project matches', async () => {
+      tx.project.findFirst.mockResolvedValue(null);
+
+      await expect(
+        updateProject({ ...input, name: 'Renamed' }),
+      ).rejects.toMatchObject({
+        message: 'Project not found',
+        errorCode: ErrorCode.NOT_FOUND,
+        statusCode: 404,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when a date is in the future', () => {
+    it('throws a 400 and updates nothing for a startDate of next month', async () => {
+      tx.project.findFirst.mockResolvedValue(undatedProject);
+
+      await expect(
+        updateProject({ ...input, startDate: '2027-02' }),
+      ).rejects.toMatchObject({
+        message: 'A date cannot be in the future',
+        errorCode: ErrorCode.BAD_REQUEST,
+        statusCode: 400,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+
+    it('throws a 400 and updates nothing for an endDate of next month', async () => {
+      await expect(
+        updateProject({ ...input, endDate: '2027-02' }),
+      ).rejects.toMatchObject({
+        message: 'A date cannot be in the future',
+        errorCode: ErrorCode.BAD_REQUEST,
+        statusCode: 400,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when there would be an endDate without a startDate', () => {
+    it('throws a 400 and updates nothing for an endDate on a project with no dates', async () => {
+      tx.project.findFirst.mockResolvedValue(undatedProject);
+
+      await expect(
+        updateProject({ ...input, endDate: '2025-05' }),
+      ).rejects.toMatchObject({
+        message: 'An end date needs a start date',
+        errorCode: ErrorCode.BAD_REQUEST,
+        statusCode: 400,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+
+    it('throws a 400 and updates nothing for a null startDate while an endDate is stored', async () => {
+      await expect(
+        updateProject({ ...input, startDate: null }),
+      ).rejects.toMatchObject({
+        message: 'An end date needs a start date',
+        errorCode: ErrorCode.BAD_REQUEST,
+        statusCode: 400,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when the endDate would be before the startDate', () => {
+    it('throws a 400 and updates nothing for an endDate before the stored startDate', async () => {
+      await expect(
+        updateProject({ ...input, endDate: '2024-12' }),
+      ).rejects.toMatchObject({
+        message: 'The end date cannot be before the start date',
+        errorCode: ErrorCode.BAD_REQUEST,
+        statusCode: 400,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+
+    it('throws a 400 and updates nothing for a startDate after the stored endDate', async () => {
+      await expect(
+        updateProject({ ...input, startDate: '2025-08' }),
+      ).rejects.toMatchObject({
+        message: 'The end date cannot be before the start date',
+        errorCode: ErrorCode.BAD_REQUEST,
+        statusCode: 400,
+      });
+      expect(tx.project.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when the dates are allowed', () => {
+    it('saves an endDate of the current month', async () => {
+      await updateProject({ ...input, endDate: '2027-01' });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: { startDate: undefined, endDate: new Date('2027-01-01') },
+      });
+    });
+
+    it('saves a startDate of February when it is already February at UTC+14', async () => {
+      vi.setSystemTime(new Date('2027-01-31T11:00:00.000Z'));
+      tx.project.findFirst.mockResolvedValue(undatedProject);
+
+      await updateProject({ ...input, startDate: '2027-02' });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: { startDate: new Date('2027-02-01'), endDate: undefined },
+      });
+    });
+
+    it('saves a startDate on a project with no endDate', async () => {
+      tx.project.findFirst.mockResolvedValue(undatedProject);
+
+      await updateProject({ ...input, startDate: '2025-03' });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: { startDate: new Date('2025-03-01'), endDate: undefined },
+      });
+    });
+
+    it('saves a startDate and endDate in the same month', async () => {
+      await updateProject({
+        ...input,
+        startDate: '2025-03',
+        endDate: '2025-03',
+      });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: {
+          startDate: new Date('2025-03-01'),
+          endDate: new Date('2025-03-01'),
+        },
+      });
+    });
+
+    it('saves both dates moved past the stored endDate', async () => {
+      await updateProject({
+        ...input,
+        startDate: '2025-08',
+        endDate: '2025-10',
+      });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: {
+          startDate: new Date('2025-08-01'),
+          endDate: new Date('2025-10-01'),
+        },
+      });
+    });
+
+    it('saves a startDate after the stored endDate when endDate is null', async () => {
+      await updateProject({ ...input, startDate: '2025-08', endDate: null });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: { startDate: new Date('2025-08-01'), endDate: null },
+      });
+    });
+
+    it('clears both dates when startDate and endDate are null', async () => {
+      await updateProject({ ...input, startDate: null, endDate: null });
+
+      expect(tx.project.update).toHaveBeenCalledWith({
+        where: { id: 'project-1' },
+        data: { startDate: null, endDate: null },
+      });
+    });
+  });
+
+  it('looks for the projectId only inside the resumeId', async () => {
+    await updateProject({ ...input, name: 'Renamed' });
+
+    expect(tx.project.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'project-1', resumeId: 'resume-1' },
+      }),
+    );
+  });
+
+  it('locks the resume before it reads the project', async () => {
+    await updateProject({ ...input, name: 'Renamed' });
+
+    expect(
+      tx.resume.updateManyAndReturn.mock.invocationCallOrder[0],
+    ).toBeLessThan(tx.project.findFirst.mock.invocationCallOrder[0]);
+  });
+
+  it('leaves the stored dates as they are when only name is sent', async () => {
+    await updateProject({ ...input, name: 'Renamed' });
+
+    expect(tx.project.update).toHaveBeenCalledWith({
+      where: { id: 'project-1' },
+      data: { name: 'Renamed', startDate: undefined, endDate: undefined },
+    });
   });
 });
