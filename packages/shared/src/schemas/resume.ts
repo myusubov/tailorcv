@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { RESUME_SECTIONS } from '../types/resume';
 import type {
   CreateExperienceRequestBody,
   CreateLanguageRequestBody,
@@ -14,6 +15,7 @@ import type {
   UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
+  UpdateSectionOrderRequestBody,
   UpdateSkillsRequestBody,
 } from '../types/resume';
 
@@ -638,6 +640,17 @@ export const reorderLanguagesSchema =
 /** Validates a new skill group order; the service checks the ids themselves. */
 export const reorderSkillGroupsSchema =
   idOrderSchema satisfies z.ZodType<ReorderSkillGroupsRequestBody>;
+
+/** Validates a new section order: every resume section, each exactly once. */
+export const updateSectionOrderSchema = z.object({
+  sectionOrder: z
+    .array(z.enum(RESUME_SECTIONS))
+    .length(RESUME_SECTIONS.length, 'Every section must be listed')
+    .refine(
+      (order) => new Set(order).size === order.length,
+      'A section is listed twice',
+    ),
+}) satisfies z.ZodType<UpdateSectionOrderRequestBody>;
 
 /** Validates a change to one skill group; at least one field must be sent. */
 export const updateSkillGroupSchema = createSkillGroupSchema

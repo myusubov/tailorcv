@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { patchResumeRequestBodySchema } from 'shared';
+import { patchResumeRequestBodySchema, updateSectionOrderSchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
 import { validateBody, validateParams } from '../middleware/validate';
 import {
@@ -11,6 +11,7 @@ import {
   streamResumeController,
   updateResumeController,
 } from '../controllers/resume.controller';
+import { updateSectionOrderController } from '../controllers/resume-section-order.controller';
 import {
   duplicateResumeRequestBodySchema,
   resumeIdParamsSchema,
@@ -37,6 +38,14 @@ resumeRouter.patch(
   validateParams(resumeIdParamsSchema),
   validateBody(patchResumeRequestBodySchema),
   updateResumeController,
+);
+
+resumeRouter.put(
+  '/:id/section-order',
+  requireClerkAuth,
+  validateParams(resumeIdParamsSchema),
+  validateBody(updateSectionOrderSchema),
+  updateSectionOrderController,
 );
 
 resumeRouter.use('/:id/skills', resumeSkillsRouter);

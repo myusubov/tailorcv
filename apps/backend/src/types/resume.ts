@@ -14,6 +14,7 @@ import type {
   UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
+  UpdateSectionOrderRequestBody,
   UpdateSkillsRequestBody,
   WithIdempotencyKey,
 } from 'shared';
@@ -156,6 +157,10 @@ export type ReorderLanguagesInput = ReorderLanguagesRequestBody &
   ResumeOwnerInput;
 
 export type UpdateResumeInput = PatchResumeRequestBody & ResumeOwnerInput;
+
+/** A new section order, with the resume and the user asking for it. */
+export type UpdateSectionOrderInput = UpdateSectionOrderRequestBody &
+  ResumeOwnerInput;
 
 export type CreateSkillGroupInput = WithIdempotencyKey<
   CreateSkillGroupRequestBody & ResumeOwnerInput
