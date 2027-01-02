@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-20
 - **Domain:** docs/architecture/onboarding/
-- **Related changelog entry:** [changelog.md](../changelog.md#resume-content-generated-by-a-queue-worker)
+- **Related changelog entry:** [changelog-archive-2026-h2.md](../changelog-archive-2026-h2.md#resume-content-generated-by-a-queue-worker)
 
 ---
 
@@ -25,12 +25,12 @@ The model returns a `repoId` for each project; the project name and URL are copi
 
 ## Considered Options
 
-| Option | Tradeoff |
-| ------ | -------- |
-| BullMQ worker on Redis (chosen) | Survives a closed tab, retries, a stalled job is taken by another worker, and Bull Board shows jobs in development. Adds a process and a Redis dependency to run. |
-| Generate inside the analyze request | No new process, but the request outlives the 15-second action timeout and a failure loses the work. |
-| Fire and forget in the API process | No queue, but a deploy or crash loses the job silently and nothing retries it. |
-| Database-backed job table | One less service, but retries, backoff and stalled-job recovery would be hand-written. |
+| Option                              | Tradeoff                                                                                                                                                          |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BullMQ worker on Redis (chosen)     | Survives a closed tab, retries, a stalled job is taken by another worker, and Bull Board shows jobs in development. Adds a process and a Redis dependency to run. |
+| Generate inside the analyze request | No new process, but the request outlives the 15-second action timeout and a failure loses the work.                                                               |
+| Fire and forget in the API process  | No queue, but a deploy or crash loses the job silently and nothing retries it.                                                                                    |
+| Database-backed job table           | One less service, but retries, backoff and stalled-job recovery would be hand-written.                                                                            |
 
 ## Consequences
 
