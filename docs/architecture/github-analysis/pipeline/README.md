@@ -159,7 +159,7 @@ apps/backend/src/
 - **Rule**: A suspended installation is not produced by the mapper. `getValidGithubConnection` detects it only when it refreshes a token, throws `GITHUB_APP_SUSPENDED` with status 403 and saves no token, so a retry runs the check again. The resume job also asks GitHub after its last attempt was refused access with a still-fresh token ([ADR 0005](../../onboarding/adr/0005-retryable-failure-reasons-and-github-errors-in-the-job.md)).
 - **Rule**: The analysis service decides that a tree failure is local: a tree request answered with 404, 409 or 422 puts that repository in `failedRepoIds`. A missing file is handled inside `fetchRepoFile`, which returns `null` for a 404 (so the candidate file gets `content: null`) and rethrows everything else; the analysis service has no per-file catch. Everything else is rethrown, because it affects every repository (rate limit, rejected token, GitHub outage) or is not understood.
 - **Anti-pattern**: Catching all errors around `fetchRepoFile` or `fetchRepositoryTree`. It hides rate limits and the reconnect flow behind empty results.
-- **Limit**: `exchangeCodeForToken`, `verifyGithubUserCanAccessInstallation`, `getGitHubUser`, `fetchRepoCommits`, `fetchRepoPullRequests` and `fetchRepoReadme` still use raw `fetch` and raise their own `AppError`s; the mapping above does not apply to them.
+- **Limit**: `exchangeCodeForToken`, `verifyGithubUserCanAccessInstallation`, and `getGitHubUser` still use raw `fetch` and raise their own `AppError`s; the mapping above does not apply to them.
 
 ---
 

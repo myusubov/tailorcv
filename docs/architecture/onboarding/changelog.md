@@ -8,6 +8,15 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
 
 ## 2027-01-02
 
+### Resume Request Schemas Split by Section
+
+- **Problem:** `packages/shared/src/schemas/resume.ts` had grown past 700 lines, and more than half of it described the old JSON resume, which nothing used any more.
+- **Solution:**
+  1. **One file per section — `packages/shared/src/schemas/resume/`**: `details`, `section-order`, `skill-groups`, `projects`, `experiences`, `educations`, `certifications` and `languages`. The field rules they share are in `fields.ts`, which the package does not export.
+  2. **Exports — `packages/shared/src/index.ts`**: Lists each file by its path instead of a folder `index.ts`. `tsc` never deletes old output, so a leftover `dist/schemas/resume.js` would be loaded before `dist/schemas/resume/index.js`.
+  3. **Removed**: `baseResumeDataSchema` and `openAiResumeSchema` with their types and tests, the frontend `BaseResume` type, `apps/backend/src/utils/onboardingCompression.ts`, and the unused helpers in `packages/shared/src/utils/` and `apps/backend/src/utils/deepMerge.ts`.
+- **Outcome:** The rules and messages of every schema still in use are the same. Entries below name the old file.
+
 ### Edit Educations and Certifications (Backend)
 
 - **Problem:** The resume page needs to save edits to educations and certifications, which could be read but not changed.

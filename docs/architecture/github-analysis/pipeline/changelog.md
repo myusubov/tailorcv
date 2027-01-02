@@ -6,6 +6,16 @@
 
 Historical pipeline entries currently live in the parent GitHub Analysis changelog: [../changelog.md](../changelog.md).
 
+## 2027-01-02
+
+### Unused GitHub Functions Removed
+
+- **Problem:** About a third of `github.service.ts` was functions that nothing called.
+- **Solution:**
+  1. **Service — `apps/backend/src/services/github.service.ts`, `types/github.ts`**: Removed `fetchRepoCommits`, `fetchRepoPullRequests`, `fetchRepoReadme` and `detectRepoTechStack`, with the types only they used.
+  2. **Error codes — `packages/shared/src/types/errors.ts`**: Removed `GITHUB_COMMITS_FETCH_FAILED`, `GITHUB_PULL_REQUESTS_FETCH_FAILED` and `GITHUB_FILE_FETCH_FAILED`, which only those functions raised.
+- **Outcome:** No behavior changed.
+
 ## 2026-12-27
 
 ### Stored Analyses Listed for the Projects Page
