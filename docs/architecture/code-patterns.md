@@ -326,7 +326,6 @@ export function useFeatureFlow(): UseFeatureFlowResult {
 | `openSseStream`, `sendSseMessage` | `apps/backend/src/utils/sse.ts`                      | Opens a server-sent event stream and writes one `data:` event |
 | `showErrorToast`                  | `apps/frontend/lib/utils/error-toast.tsx`            | HeroUI toast for API errors                                   |
 | `RelativeTime`                    | `apps/frontend/app/components/ui/relative-time.tsx`  | "3 minutes ago" that updates every minute                     |
-| `deepMerge`                       | `packages/shared/src/utils/deepMerge.ts`             | Deep object merge                                             |
 | `makeRepo`                        | `apps/backend/src/test-utils/analyzed-repository.ts` | Builds an analyzed repository for backend tests               |
 
 ## Cross-Project Workflows

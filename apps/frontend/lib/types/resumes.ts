@@ -1,17 +1,7 @@
 import type {
-  BaseResumeData,
   DuplicateResumeRequestBody,
   RenameResumeRequestBody,
 } from 'shared';
-
-export type BaseResume = {
-  id: string;
-  userId: string;
-  name: string;
-  data: BaseResumeData;
-  createdAt: string;
-  updatedAt: string;
-};
 
 export type UpdateResumeInput = RenameResumeRequestBody & {
   id: string;
