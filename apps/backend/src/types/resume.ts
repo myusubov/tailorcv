@@ -1,12 +1,15 @@
 import type {
+  CreateLanguageRequestBody,
   CreateProjectRequestBody,
   CreateResumeResponse,
   CreateSkillGroupRequestBody,
   DuplicateResumeRequestBody,
   ErrorCode,
   PatchResumeRequestBody,
+  ReorderLanguagesRequestBody,
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
   UpdateSkillsRequestBody,
 } from 'shared';
@@ -115,6 +118,15 @@ export type CreateProjectInput = CreateProjectRequestBody & ResumeOwnerInput;
 export type UpdateProjectInput = UpdateProjectRequestBody & ProjectInput;
 
 export type ReorderProjectsInput = ReorderProjectsRequestBody &
+  ResumeOwnerInput;
+
+export type LanguageInput = ResumeOwnerInput & { languageId: string };
+
+export type CreateLanguageInput = CreateLanguageRequestBody & ResumeOwnerInput;
+
+export type UpdateLanguageInput = UpdateLanguageRequestBody & LanguageInput;
+
+export type ReorderLanguagesInput = ReorderLanguagesRequestBody &
   ResumeOwnerInput;
 
 export type UpdateResumeInput = PatchResumeRequestBody & ResumeOwnerInput;

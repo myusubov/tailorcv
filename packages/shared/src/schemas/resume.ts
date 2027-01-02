@@ -1,12 +1,15 @@
 import { z } from 'zod';
 
 import type {
+  CreateLanguageRequestBody,
   CreateProjectRequestBody,
   CreateSkillGroupRequestBody,
   PatchResumeRequestBody,
   RenameResumeRequestBody,
+  ReorderLanguagesRequestBody,
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
   UpdateSkillsRequestBody,
 } from '../types/resume';
@@ -574,6 +577,27 @@ export const updateProjectSchema = createProjectSchema
 /** Validates a new project order; the service checks the ids themselves. */
 export const reorderProjectsSchema =
   idOrderSchema satisfies z.ZodType<ReorderProjectsRequestBody>;
+
+/** Validates a new spoken language; an empty level is stored as `null`. */
+export const createLanguageSchema = z.object({
+  language: requiredLineSchema({
+    emptyMessage: 'Enter a language',
+    maxLength: 50,
+  }),
+  level: clearableLineSchema(50).optional(),
+}) satisfies z.ZodType<CreateLanguageRequestBody>;
+
+/** Validates a change to one language; at least one field must be sent. */
+export const updateLanguageSchema = createLanguageSchema
+  .partial()
+  .refine(
+    hasAnyField,
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateLanguageRequestBody>;
+
+/** Validates a new language order; the service checks the ids themselves. */
+export const reorderLanguagesSchema =
+  idOrderSchema satisfies z.ZodType<ReorderLanguagesRequestBody>;
 
 /** Validates a new skill group order; the service checks the ids themselves. */
 export const reorderSkillGroupsSchema =

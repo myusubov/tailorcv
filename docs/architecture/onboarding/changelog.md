@@ -18,6 +18,15 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
   4. **Request schemas — `packages/shared/src/schemas/resume.ts`**: Added the project schemas, with shared helpers for a required line, an empty change and a list of ids.
 - **Outcome:** Unit tests with mocked Prisma cover project create, delete and reorder; `updateProject` has none. No new endpoint was called against a real database and no screen uses them yet.
 
+### Edit Spoken Languages (Backend)
+
+- **Problem:** The resume page needs to save edits to spoken languages, not only to the headline, summary and skill groups.
+- **Solution:**
+  1. **Spoken languages — `resume-languages.router.ts`, `resume-languages.controller.ts`, `resume-languages.service.ts`**: `POST /api/v1/resumes/:id/languages`, `PATCH` and `DELETE` on `/languages/:languageId`, and `PUT /languages/order`.
+  2. **Shared rules — `resume-lock.service.ts`, `resume-order.service.ts`**: The lock and the check of a new order moved out of the skill group service, so every section uses the same ones ([ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md), [ADR 0009](adr/0009-reorder-a-section-by-sending-every-id.md)).
+  3. **Request schemas — `packages/shared/src/schemas/resume.ts`**: Added the language schemas, with shared helpers for a required line, an empty change and a list of ids.
+- **Outcome:** Unit tests with mocked Prisma cover the language service. No new endpoint was called against a real database and no screen uses them yet.
+
 ## 2026-12-31
 
 ### Edit Headline, Summary and Skill Groups (Backend)
