@@ -1,4 +1,5 @@
 import { ErrorCode } from './errors';
+import type { WithIdempotencyKey } from './idempotency';
 
 export interface CreateResumeResponse {
   id: string;
@@ -96,9 +97,7 @@ export interface ReorderSkillGroupsRequestBody {
   ids: string[];
 }
 
-export interface DuplicateResumeRequestBody {
-  idempotencyKey: string;
-}
+export type DuplicateResumeRequestBody = WithIdempotencyKey;
 
 /** Failure reasons a resume can be retried from, for both the server and the screen. */
 export const RETRYABLE_FAILURE_REASONS: ErrorCode[] = [

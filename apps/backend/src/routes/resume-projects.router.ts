@@ -1,9 +1,5 @@
 import { Router } from 'express';
-import {
-  createProjectSchema,
-  reorderProjectsSchema,
-  updateProjectSchema,
-} from 'shared';
+import { reorderProjectsSchema, updateProjectSchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
 import { validateBody, validateParams } from '../middleware/validate';
 import {
@@ -13,6 +9,7 @@ import {
   updateProjectController,
 } from '../controllers/resume-projects.controller';
 import {
+  createProjectRequestBodySchema,
   projectParamsSchema,
   resumeIdParamsSchema,
 } from '../schemas/resume.schema';
@@ -25,7 +22,7 @@ resumeProjectsRouter.post(
   '/',
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
-  validateBody(createProjectSchema),
+  validateBody(createProjectRequestBodySchema),
   createProjectController,
 );
 

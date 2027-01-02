@@ -4,6 +4,7 @@ import type {
   CreateProjectRequestBody,
   ReorderProjectsRequestBody,
   UpdateProjectRequestBody,
+  WithIdempotencyKey,
 } from 'shared';
 import { successResponse } from '../utils/response';
 import type { ClerkLocals } from '../types/locals';
@@ -16,7 +17,11 @@ import {
 
 /** Adds a project to the user's resume and answers 201. */
 export const createProjectController = async (
-  req: Request<Request['params'], unknown, CreateProjectRequestBody>,
+  req: Request<
+    Request['params'],
+    unknown,
+    WithIdempotencyKey<CreateProjectRequestBody>
+  >,
   res: Response<unknown, ClerkLocals>,
   next: NextFunction,
 ) => {

@@ -7,6 +7,7 @@ const { tx, transaction } = vi.hoisted(() => {
     experience: {
       aggregate: vi.fn(),
       create: vi.fn(),
+      findUnique: vi.fn(),
       deleteMany: vi.fn(),
       findFirst: vi.fn(),
       findMany: vi.fn(),
@@ -39,12 +40,14 @@ describe('createExperience', () => {
     resumeId: 'resume-1',
     userId: 'user-1',
     jobTitle: 'Frontend Developer',
+    idempotencyKey: 'key-1',
   };
 
   beforeEach(() => {
     tx.resume.updateManyAndReturn
       .mockReset()
       .mockResolvedValue([{ status: 'READY' }]);
+    tx.experience.findUnique.mockReset().mockResolvedValue(null);
     tx.experience.aggregate
       .mockReset()
       .mockResolvedValue({ _max: { position: null } });
@@ -59,7 +62,7 @@ describe('createExperience', () => {
     expect(result).toEqual({ id: 'experience-2' });
   });
 
-  it('saves resumeId, jobTitle and position 0 when the resume has no experiences', async () => {
+  it('saves resumeId, jobTitle, idempotencyKey and position 0 when the resume has no experiences', async () => {
     await createExperience(input);
 
     expect(tx.experience.create).toHaveBeenCalledWith(
@@ -68,6 +71,7 @@ describe('createExperience', () => {
           resumeId: 'resume-1',
           jobTitle: 'Frontend Developer',
           position: 0,
+          idempotencyKey: 'key-1',
         },
       }),
     );
@@ -101,6 +105,25 @@ describe('createExperience', () => {
       errorCode: ErrorCode.NOT_FOUND,
       statusCode: 404,
     });
+    expect(tx.experience.create).not.toHaveBeenCalled();
+  });
+
+  it("returns the first experience's id and creates nothing for a repeated idempotencyKey", async () => {
+    tx.experience.findUnique.mockResolvedValue({ id: 'experience-first' });
+
+    await expect(createExperience(input)).resolves.toEqual({
+      id: 'experience-first',
+    });
+    expect(tx.experience.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          resumeId_idempotencyKey: {
+            resumeId: 'resume-1',
+            idempotencyKey: 'key-1',
+          },
+        },
+      }),
+    );
     expect(tx.experience.create).not.toHaveBeenCalled();
   });
 

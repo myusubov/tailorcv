@@ -25,6 +25,9 @@ const CARD_FIELDS = {
   updatedAt: true,
 } as const;
 
+// A section row's key belongs to the request that made it, so it is never shown or copied.
+const SECTION_KEY = { idempotencyKey: true } as const;
+
 async function findResumeIdByKey(
   input: Pick<CreateResumeInput, 'userId' | 'idempotencyKey'>,
 ) {
@@ -256,12 +259,12 @@ export async function getResumeForUser({
     omit: { idempotencyKey: true, userId: true },
     include: {
       contact: true,
-      skillGroups: { orderBy: { position: 'asc' } },
-      projects: { orderBy: { position: 'asc' } },
-      experiences: { orderBy: { position: 'asc' } },
-      educations: { orderBy: { position: 'asc' } },
-      certifications: { orderBy: { position: 'asc' } },
-      languages: { orderBy: { position: 'asc' } },
+      skillGroups: { orderBy: { position: 'asc' }, omit: SECTION_KEY },
+      projects: { orderBy: { position: 'asc' }, omit: SECTION_KEY },
+      experiences: { orderBy: { position: 'asc' }, omit: SECTION_KEY },
+      educations: { orderBy: { position: 'asc' }, omit: SECTION_KEY },
+      certifications: { orderBy: { position: 'asc' }, omit: SECTION_KEY },
+      languages: { orderBy: { position: 'asc' }, omit: SECTION_KEY },
       repositories: { orderBy: { repoFullName: 'asc' } },
     },
   });
@@ -350,6 +353,8 @@ export async function deleteResume({ resumeId, userId }: DeleteResumeInput) {
 export async function duplicateResume(input: DuplicateResumeInput) {
   const rowKeys = { id: true, resumeId: true } as const;
   const profileRowKeys = { ...rowKeys, profileId: true } as const;
+  const sectionKeys = { ...rowKeys, ...SECTION_KEY };
+  const profileSectionKeys = { ...profileRowKeys, ...SECTION_KEY };
 
   const findCopy = () =>
     prisma.resume.findUnique({
@@ -376,13 +381,13 @@ export async function duplicateResume(input: DuplicateResumeInput) {
           contact: {
             omit: { ...profileRowKeys, createdAt: true, updatedAt: true },
           },
-          projects: { omit: rowKeys },
-          skillGroups: { omit: rowKeys },
+          projects: { omit: sectionKeys },
+          skillGroups: { omit: sectionKeys },
           repositories: { omit: rowKeys },
-          experiences: { omit: profileRowKeys },
-          educations: { omit: profileRowKeys },
-          certifications: { omit: profileRowKeys },
-          languages: { omit: profileRowKeys },
+          experiences: { omit: profileSectionKeys },
+          educations: { omit: profileSectionKeys },
+          certifications: { omit: profileSectionKeys },
+          languages: { omit: profileSectionKeys },
         },
       });
       if (!resume) return null;

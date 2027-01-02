@@ -4,6 +4,7 @@ import type {
   CreateLanguageRequestBody,
   ReorderLanguagesRequestBody,
   UpdateLanguageRequestBody,
+  WithIdempotencyKey,
 } from 'shared';
 import { successResponse } from '../utils/response';
 import type { ClerkLocals } from '../types/locals';
@@ -16,7 +17,11 @@ import {
 
 /** Adds a language to the user's resume and answers 201. */
 export const createLanguageController = async (
-  req: Request<Request['params'], unknown, CreateLanguageRequestBody>,
+  req: Request<
+    Request['params'],
+    unknown,
+    WithIdempotencyKey<CreateLanguageRequestBody>
+  >,
   res: Response<unknown, ClerkLocals>,
   next: NextFunction,
 ) => {

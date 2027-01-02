@@ -3,6 +3,7 @@ import type {
   FetchGithubReposResponse,
   GitHubConnectionResponse,
   GitHubRepo,
+  WithIdempotencyKey,
 } from 'shared';
 
 export type GetGithubConnectionOutput = GitHubConnectionResponse | null;
@@ -13,10 +14,9 @@ export interface InitiateGithubAuthOutput {
   authUrl: string;
 }
 
-export type AnalyzeGithubReposInput = {
+export type AnalyzeGithubReposInput = WithIdempotencyKey<{
   repos: { id: number; fullName: string }[];
-  idempotencyKey: string;
-};
+}>;
 
 export type AnalyzeGithubReposOutput = CreateResumeResponse;
 

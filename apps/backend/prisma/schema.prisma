@@ -141,77 +141,85 @@ model Contact {
 }
 
 model Project {
-  id           String    @id @default(uuid())
-  name         String
-  resumeId     String
-  role         String?
-  startDate    DateTime?
-  description  String?
-  endDate      DateTime?
-  tools        String[]
-  bullets      String[]
-  repoUrl      String?
-  liveUrl      String?
-  organization String?
-  position     Int
+  id             String    @id @default(uuid())
+  name           String
+  resumeId       String
+  role           String?
+  startDate      DateTime?
+  description    String?
+  endDate        DateTime?
+  tools          String[]
+  bullets        String[]
+  repoUrl        String?
+  liveUrl        String?
+  organization   String?
+  position       Int
+  idempotencyKey String?
 
   resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
 
+  @@unique([resumeId, idempotencyKey])
   @@index([resumeId])
   @@map("projects")
 }
 
 model Experience {
-  id        String    @id @default(uuid())
-  resumeId  String?
-  profileId String?
-  jobTitle  String
-  company   String?
-  location  String?
-  startDate DateTime?
-  endDate   DateTime?
-  bullets   String[]
-  tools     String[]
-  position  Int
+  id             String    @id @default(uuid())
+  resumeId       String?
+  profileId      String?
+  jobTitle       String
+  company        String?
+  location       String?
+  startDate      DateTime?
+  endDate        DateTime?
+  bullets        String[]
+  tools          String[]
+  position       Int
+  idempotencyKey String?
 
   resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
+  @@unique([resumeId, idempotencyKey])
   @@index([resumeId])
   @@index([profileId])
   @@map("experiences")
 }
 
 model SkillGroup {
-  id       String   @id @default(uuid())
-  resumeId String
-  title    String
-  skills   String[]
-  position Int
+  id             String   @id @default(uuid())
+  resumeId       String
+  title          String
+  skills         String[]
+  position       Int
+  idempotencyKey String?
 
   resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
 
+  @@unique([resumeId, idempotencyKey])
   @@index([resumeId])
   @@map("skill_groups")
 }
 
 model Education {
-  id           String    @id @default(uuid())
-  resumeId     String?
-  profileId    String?
-  degree       String?
-  fieldOfStudy String?
-  school       String
-  location     String?
-  startDate    DateTime?
-  endDate      DateTime?
-  gpa          String?
-  coursework   String[]
-  position     Int
+  id             String    @id @default(uuid())
+  resumeId       String?
+  profileId      String?
+  degree         String?
+  fieldOfStudy   String?
+  school         String
+  location       String?
+  startDate      DateTime?
+  endDate        DateTime?
+  gpa            String?
+  coursework     String[]
+  position       Int
+  idempotencyKey String?
 
   resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
+  @@unique([resumeId, idempotencyKey])
   @@index([resumeId])
   @@index([profileId])
   @@map("educations")
@@ -227,26 +235,30 @@ model Certification {
   issueDate      DateTime?
   expirationDate DateTime?
   position       Int
+  idempotencyKey String?
 
   resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
+  @@unique([resumeId, idempotencyKey])
   @@index([resumeId])
   @@index([profileId])
   @@map("certifications")
 }
 
 model Language {
-  id        String  @id @default(uuid())
-  resumeId  String?
-  profileId String?
-  language  String
-  level     String?
-  position  Int
+  id             String  @id @default(uuid())
+  resumeId       String?
+  profileId      String?
+  language       String
+  level          String?
+  position       Int
+  idempotencyKey String?
 
   resume  Resume?  @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   profile Profile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
+  @@unique([resumeId, idempotencyKey])
   @@index([resumeId])
   @@index([profileId])
   @@map("languages")
