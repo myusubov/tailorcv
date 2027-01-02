@@ -2,12 +2,15 @@ import { z } from 'zod';
 
 import type {
   CreateLanguageRequestBody,
+  CreateProjectRequestBody,
   CreateSkillGroupRequestBody,
   PatchResumeRequestBody,
   RenameResumeRequestBody,
   ReorderLanguagesRequestBody,
+  ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
   UpdateLanguageRequestBody,
+  UpdateProjectRequestBody,
   UpdateSkillsRequestBody,
 } from '../types/resume';
 
@@ -493,11 +496,87 @@ export const createSkillGroupSchema = z.object({
   skills: skillListSchema,
 }) satisfies z.ZodType<CreateSkillGroupRequestBody>;
 
+/** Validates a new project, which is created with only its name. */
+export const createProjectSchema = z.object({
+  name: requiredLineSchema({ emptyMessage: 'Enter a name', maxLength: 100 }),
+}) satisfies z.ZodType<CreateProjectRequestBody>;
+
 const clearableLineSchema = (maxLength: number) =>
   clearableTextSchema(maxLength).refine(
     (value) => !LINE_BREAK.test(value ?? ''),
     'Use a single line',
   );
+
+const clearableMonthSchema = z
+  .string()
+  .trim()
+  .regex(/^(\d{4}-(0[1-9]|1[0-2]))?$/, 'Enter a month and year')
+  .transform((value) => value || null)
+  .nullable();
+
+// `z.url()` alone accepts `javascript:` links, so the start is checked too.
+const clearableLinkSchema = z
+  .string()
+  .trim()
+  .max(500, 'Use 500 characters or fewer')
+  .refine(
+    (value) =>
+      value === '' ||
+      (/^https?:\/\//i.test(value) && z.url().safeParse(value).success),
+    'Enter a full link starting with http:// or https://',
+  )
+  .transform((value) => value || null)
+  .nullable();
+
+const bulletSchema = requiredLineSchema({
+  emptyMessage: 'Enter a bullet point',
+  maxLength: 300,
+});
+
+const toolSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter a tool')
+  .max(50, 'Use 50 characters or fewer');
+
+const toolListSchema = z
+  .array(toolSchema)
+  .max(50, 'Use 50 tools or fewer')
+  .refine(
+    (tools) =>
+      new Set(tools.map((tool) => tool.toLowerCase())).size === tools.length,
+    'Add each tool only once',
+  );
+
+/**
+ * Validates a change to one project; at least one field must be sent. An
+ * omitted field stays as it is and an empty one is cleared. The service checks
+ * the dates against each other.
+ */
+export const updateProjectSchema = createProjectSchema
+  .partial()
+  .extend({
+    description: clearableLineSchema(200).optional(),
+    role: clearableLineSchema(100).optional(),
+    organization: clearableLineSchema(100).optional(),
+    startDate: clearableMonthSchema.optional(),
+    endDate: clearableMonthSchema.optional(),
+    bullets: z
+      .array(bulletSchema)
+      .max(6, 'Use 6 bullet points or fewer')
+      .optional(),
+    tools: toolListSchema.optional(),
+    repoUrl: clearableLinkSchema.optional(),
+    liveUrl: clearableLinkSchema.optional(),
+  })
+  .refine(
+    hasAnyField,
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateProjectRequestBody>;
+
+/** Validates a new project order; the service checks the ids themselves. */
+export const reorderProjectsSchema =
+  idOrderSchema satisfies z.ZodType<ReorderProjectsRequestBody>;
 
 /** Validates a new spoken language; an empty level is stored as `null`. */
 export const createLanguageSchema = z.object({

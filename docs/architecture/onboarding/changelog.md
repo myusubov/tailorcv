@@ -8,6 +8,16 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
 
 ## 2027-01-01
 
+### Edit Projects (Backend)
+
+- **Problem:** The resume page needs to save edits to projects, not only to the headline, summary and skill groups.
+- **Solution:**
+  1. **Projects — `resume-projects.router.ts`, `resume-projects.controller.ts`, `resume-projects.service.ts`**: `POST /api/v1/resumes/:id/projects`, `PATCH` and `DELETE` on `/projects/:projectId`, and `PUT /projects/order`. A project is created with only its name.
+  2. **Project dates — `resume-projects.service.ts`**: Dates are a month and year. A date cannot be in the future, an end needs a start and cannot be before it, and a change is checked against the stored dates. A broken rule is a 400.
+  3. **Shared rules — `resume-lock.service.ts`, `resume-order.service.ts`**: Every section write takes the same lock ([ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md)), and every reorder the same check of the ids ([ADR 0009](adr/0009-reorder-a-section-by-sending-every-id.md)).
+  4. **Request schemas — `packages/shared/src/schemas/resume.ts`**: Added the project schemas, with shared helpers for a required line, an empty change and a list of ids.
+- **Outcome:** Unit tests with mocked Prisma cover project create, update, delete and reorder. No new endpoint was called against a real database and no screen uses them yet.
+
 ### Edit Spoken Languages (Backend)
 
 - **Problem:** The resume page needs to save edits to spoken languages, not only to the headline, summary and skill groups.
@@ -339,18 +349,3 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
   2. **Service — `apps/backend/src/services/resume.service.ts`, `apps/backend/src/types/resume.ts`**: `createResume` reads the profile and creates the resume with its copied rows in one nested write. Experiences and educations are ordered newest first with ongoing ones first, certifications by issue date newest first with undated last, languages by their own position; `position` is the index in that order. `sectionOrder` gets the default nine section names; headline, summary, projects and skill groups are left empty.
   3. **Removed — `apps/backend/src/controllers/resumes.controller.ts`, `routes/resumes.router.ts`, `services/resumes.service.ts`, `types/resumes.ts`, the `/resumes` mount**: `schemas/resumes.schema.ts` was emptied and is now a zero-byte file.
 - **Outcome:** The backend can create a resume from a profile. The frontend files that targeted the removed `/resumes/base/{id}` endpoints (`app/api/resumes/base/[id]/route.ts`, `lib/data/resume.ts`, `lib/http/resumes-client.ts`, `lib/actions/resumes.actions.ts`) had no callers and were deleted afterwards, along with the emptied `schemas/resumes.schema.ts` and the three resume `*Locals` types in `apps/backend/src/types/locals.ts` that imported it. Nothing creates a `Profile` row yet, so `createResume` copies nothing for a user without one. `createResume` has no test. No migration, test, lint or typecheck result is recorded.
-
----
-
-## 2026-10-23
-
-### GitHub Step Error and Partial-Failure States
-
-- **Problem:** `GitHubStep` showed one generic error view for repository loading and a default toast for analysis errors, so a revoked or uninstalled app, a suspended app, a rate limit and a partly failed analysis looked the same, and the analyze result was not read at all.
-- **Solution:**
-  1. **Repository-loading errors — `apps/frontend/app/components/onboarding/github/github-step.tsx`**: `GITHUB_APP_SUSPENDED` shows a full-page `ErrorState` with a back action only (the account owner must unsuspend the app); `GITHUB_CONNECTION_REQUIRED` shows "Reconnect your GitHub account" whose action restarts the installation flow; any other error keeps "Failed to fetch repositories" with a refetch action. The one-use `github-error-view.tsx` was deleted and its `ErrorState` is used directly.
-  2. **Analysis errors — same file**: `useActionMutation` for analyze runs with `showErrorToast: false`. `GITHUB_CONNECTION_REQUIRED` renders the same reconnect page; every other error shows the shared error toast, kept for 10 seconds for `RATE_LIMIT_EXCEEDED`.
-  3. **Partial failure — same file**: When the analyze response lists `failedRepoIds`, a 10-second warning toast names those repositories by full name.
-  4. **Messages — `apps/frontend/lib/utils/error-toast.tsx`**: Friendly messages for `GITHUB_CONNECTION_REQUIRED`, `GITHUB_API_ERROR` and `GITHUB_APP_SUSPENDED`; the rate-limit message comes from the server.
-  5. **Types — `apps/frontend/lib/types/github.ts`**: `AnalyzeGithubReposOutput` is now `AnalyzeGithubReposResponse` from `shared`.
-- **Outcome:** A required reconnect, a suspended app, a rate limit and a partly failed analysis each get a distinct response. The UI still shows nothing from the analysis itself beyond the warning toast. No component test covers these states, and no test, lint or typecheck result is recorded for this frontend change.

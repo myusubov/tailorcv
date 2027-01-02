@@ -16,6 +16,7 @@ import {
   resumeIdParamsSchema,
 } from '../schemas/resume.schema';
 import { resumeLanguagesRouter } from './resume-languages.router';
+import { resumeProjectsRouter } from './resume-projects.router';
 import { resumeSkillsRouter } from './resume-skills.router';
 
 export const resumeRouter = Router();
@@ -38,6 +39,7 @@ resumeRouter.patch(
 );
 
 resumeRouter.use('/:id/skills', resumeSkillsRouter);
+resumeRouter.use('/:id/projects', resumeProjectsRouter);
 resumeRouter.use('/:id/languages', resumeLanguagesRouter);
 
 resumeRouter.delete(

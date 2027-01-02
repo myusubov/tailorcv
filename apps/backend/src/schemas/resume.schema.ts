@@ -11,6 +11,11 @@ export const skillGroupParamsSchema = resumeIdParamsSchema.extend({
   skillGroupId: z.string(),
 });
 
+/** Validates the path of one project in a resume. */
+export const projectParamsSchema = resumeIdParamsSchema.extend({
+  projectId: z.string(),
+});
+
 /** Validates the path of one spoken language in a resume. */
 export const languageParamsSchema = resumeIdParamsSchema.extend({
   languageId: z.string(),
