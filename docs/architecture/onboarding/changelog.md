@@ -8,6 +8,15 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
 
 ## 2027-01-02
 
+### Reorder a Resume's Sections (Backend)
+
+- **Problem:** A resume stores the order of its sections, but nothing could change it.
+- **Solution:**
+  1. **Section order — `resume.router.ts`, `resume-section-order.controller.ts`, `resume-section-order.service.ts`**: `PUT /api/v1/resumes/:id/section-order` locks the resume ([ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md)) and saves the list as sent.
+  2. **Section names — `packages/shared/src/types/resume.ts`**: `RESUME_SECTIONS` is the one list of them, and `createResume` takes a new resume's order from it.
+  3. **Request schema — `packages/shared/src/schemas/resume.ts`**: The list must hold every section exactly once, so a missing, repeated or unknown name is a 400.
+- **Outcome:** Unit tests cover the schema and the service. The endpoint was not called against a real database and no screen sends it yet.
+
 ### Idempotency Keys for Section Creates
 
 - **Decision:** Every list table of a resume can store the key of the request that made the row; see [ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md).

@@ -99,6 +99,27 @@ export interface ReorderSkillGroupsRequestBody {
 
 export type DuplicateResumeRequestBody = WithIdempotencyKey;
 
+/** The sections of a resume, listed in the order a new resume starts with. */
+export const RESUME_SECTIONS = [
+  'contact',
+  'headline',
+  'summary',
+  'skills',
+  'projects',
+  'experience',
+  'education',
+  'certifications',
+  'languages',
+] as const;
+
+/** The name of one section of a resume. */
+export type ResumeSection = (typeof RESUME_SECTIONS)[number];
+
+/** The resume's sections in their new order. */
+export interface UpdateSectionOrderRequestBody {
+  sectionOrder: ResumeSection[];
+}
+
 /** Failure reasons a resume can be retried from, for both the server and the screen. */
 export const RETRYABLE_FAILURE_REASONS: ErrorCode[] = [
   ErrorCode.SERVICE_UNAVAILABLE,

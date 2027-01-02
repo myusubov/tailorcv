@@ -1,4 +1,4 @@
-import { RETRYABLE_FAILURE_REASONS } from 'shared';
+import { RESUME_SECTIONS, RETRYABLE_FAILURE_REASONS } from 'shared';
 import { Prisma } from '../../prisma/generated/client/client.js';
 import { prisma } from '../lib';
 
@@ -119,17 +119,7 @@ export async function createResume(
               skipDuplicates: true,
             },
           },
-          sectionOrder: [
-            'contact',
-            'headline',
-            'summary',
-            'skills',
-            'projects',
-            'experience',
-            'education',
-            'certifications',
-            'languages',
-          ],
+          sectionOrder: [...RESUME_SECTIONS],
           contact: contact
             ? {
                 create: {
