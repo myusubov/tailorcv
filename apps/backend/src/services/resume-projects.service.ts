@@ -8,12 +8,9 @@ import type {
   ReorderProjectsInput,
   UpdateProjectInput,
 } from '../types/resume';
+import { checkDates } from './resume-dates.service';
 import { lockReadyResume } from './resume-lock.service';
 import { checkOrder } from './resume-order.service';
-
-// A month begins first at UTC+14, so nobody's current month counts as future.
-const isFutureMonth = (month: Date) =>
-  month.getTime() > Date.now() + 14 * 60 * 60 * 1000;
 
 /**
  * Adds a project after the resume's existing ones and returns its id. Throws a
@@ -58,58 +55,19 @@ export async function updateProject({
 
     const project = await tx.project.findFirst({
       where: { id: projectId, resumeId },
-      select: { id: true, startDate: true, endDate: true },
+      select: { startDate: true, endDate: true },
     });
 
     if (!project) {
       throw new AppError('Project not found', ErrorCode.NOT_FOUND, 404);
     }
 
-    const sentStartDate = startDate && new Date(startDate);
-    const sentEndDate = endDate && new Date(endDate);
-
-    // Not `??`: a `null` clears the date, so only a left-out one is kept.
-    const nextStartDate =
-      sentStartDate === undefined ? project.startDate : sentStartDate;
-    const nextEndDate =
-      sentEndDate === undefined ? project.endDate : sentEndDate;
-
-    if (
-      (nextStartDate && isFutureMonth(nextStartDate)) ||
-      (nextEndDate && isFutureMonth(nextEndDate))
-    ) {
-      throw new AppError(
-        'A date cannot be in the future',
-        ErrorCode.BAD_REQUEST,
-        400,
-      );
-    }
-
-    if (nextEndDate && !nextStartDate) {
-      throw new AppError(
-        'An end date needs a start date',
-        ErrorCode.BAD_REQUEST,
-        400,
-      );
-    }
-
-    // Both must exist: `<` reads a `null` date as 0.
-    if (nextStartDate && nextEndDate && nextEndDate < nextStartDate) {
-      throw new AppError(
-        'The end date cannot be before the start date',
-        ErrorCode.BAD_REQUEST,
-        400,
-      );
-    }
+    const dates = checkDates({ startDate, endDate, stored: project });
 
     // Prisma skips an `undefined` field and clears a `null` one, dates included.
     await tx.project.update({
       where: { id: projectId },
-      data: {
-        ...fields,
-        startDate: sentStartDate,
-        endDate: sentEndDate,
-      },
+      data: { ...fields, ...dates },
     });
   });
 }

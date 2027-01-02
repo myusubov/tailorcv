@@ -1,14 +1,17 @@
 import { z } from 'zod';
 
 import type {
+  CreateExperienceRequestBody,
   CreateLanguageRequestBody,
   CreateProjectRequestBody,
   CreateSkillGroupRequestBody,
   PatchResumeRequestBody,
   RenameResumeRequestBody,
+  ReorderExperiencesRequestBody,
   ReorderLanguagesRequestBody,
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
   UpdateSkillsRequestBody,
@@ -548,6 +551,10 @@ const toolListSchema = z
     'Add each tool only once',
   );
 
+const bulletListSchema = z
+  .array(bulletSchema)
+  .max(6, 'Use 6 bullet points or fewer');
+
 /**
  * Validates a change to one project; at least one field must be sent. An
  * omitted field stays as it is and an empty one is cleared. The service checks
@@ -561,10 +568,7 @@ export const updateProjectSchema = createProjectSchema
     organization: clearableLineSchema(100).optional(),
     startDate: clearableMonthSchema.optional(),
     endDate: clearableMonthSchema.optional(),
-    bullets: z
-      .array(bulletSchema)
-      .max(6, 'Use 6 bullet points or fewer')
-      .optional(),
+    bullets: bulletListSchema.optional(),
     tools: toolListSchema.optional(),
     repoUrl: clearableLinkSchema.optional(),
     liveUrl: clearableLinkSchema.optional(),
@@ -577,6 +581,38 @@ export const updateProjectSchema = createProjectSchema
 /** Validates a new project order; the service checks the ids themselves. */
 export const reorderProjectsSchema =
   idOrderSchema satisfies z.ZodType<ReorderProjectsRequestBody>;
+
+/** Validates a new experience, which is created with only its job title. */
+export const createExperienceSchema = z.object({
+  jobTitle: requiredLineSchema({
+    emptyMessage: 'Enter a job title',
+    maxLength: 100,
+  }),
+}) satisfies z.ZodType<CreateExperienceRequestBody>;
+
+/**
+ * Validates a change to one experience; at least one field must be sent. An
+ * omitted field stays as it is and an empty one is cleared. The service checks
+ * the dates against each other.
+ */
+export const updateExperienceSchema = createExperienceSchema
+  .partial()
+  .extend({
+    company: clearableLineSchema(100).optional(),
+    location: clearableLineSchema(100).optional(),
+    startDate: clearableMonthSchema.optional(),
+    endDate: clearableMonthSchema.optional(),
+    bullets: bulletListSchema.optional(),
+    tools: toolListSchema.optional(),
+  })
+  .refine(
+    hasAnyField,
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateExperienceRequestBody>;
+
+/** Validates a new experience order; the service checks the ids themselves. */
+export const reorderExperiencesSchema =
+  idOrderSchema satisfies z.ZodType<ReorderExperiencesRequestBody>;
 
 /** Validates a new spoken language; an empty level is stored as `null`. */
 export const createLanguageSchema = z.object({
