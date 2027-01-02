@@ -12,8 +12,8 @@ import { lockReadyResume } from './resume-lock.service';
 import { checkOrder } from './resume-order.service';
 
 // A month begins first at UTC+14, so nobody's current month counts as future.
-const isFutureMonth = (month: string) =>
-  month > new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 7);
+const isFutureMonth = (month: Date) =>
+  month.getTime() > Date.now() + 14 * 60 * 60 * 1000;
 
 /**
  * Adds a project after the resume's existing ones and returns its id. Throws a
@@ -65,98 +65,41 @@ export async function updateProject({
       throw new AppError('Project not found', ErrorCode.NOT_FOUND, 404);
     }
 
-    if (startDate !== undefined && endDate !== undefined) {
-      if (startDate && isFutureMonth(startDate)) {
-        throw new AppError(
-          'The start date cannot be in the future',
-          ErrorCode.BAD_REQUEST,
-          400,
-        );
-      }
+    const sentStartDate = startDate && new Date(startDate);
+    const sentEndDate = endDate && new Date(endDate);
 
-      if (endDate && isFutureMonth(endDate)) {
-        throw new AppError(
-          'The end date cannot be in the future',
-          ErrorCode.BAD_REQUEST,
-          400,
-        );
-      }
+    // Not `??`: a `null` clears the date, so only a left-out one is kept.
+    const nextStartDate =
+      sentStartDate === undefined ? project.startDate : sentStartDate;
+    const nextEndDate =
+      sentEndDate === undefined ? project.endDate : sentEndDate;
 
-      if (startDate === null && endDate) {
-        throw new AppError(
-          'Add a start date before an end date',
-          ErrorCode.BAD_REQUEST,
-          400,
-        );
-      }
-
-      if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
-        throw new AppError(
-          'The end date cannot be before the start date',
-          ErrorCode.BAD_REQUEST,
-          400,
-        );
-      }
+    if (
+      (nextStartDate && isFutureMonth(nextStartDate)) ||
+      (nextEndDate && isFutureMonth(nextEndDate))
+    ) {
+      throw new AppError(
+        'A date cannot be in the future',
+        ErrorCode.BAD_REQUEST,
+        400,
+      );
     }
 
-    if (startDate !== undefined && endDate === undefined) {
-      if (typeof startDate === 'string') {
-        const start = new Date(startDate);
-
-        if (isFutureMonth(startDate)) {
-          throw new AppError(
-            'The start date cannot be in the future',
-            ErrorCode.BAD_REQUEST,
-            400,
-          );
-        }
-
-        if (project.endDate && start > project.endDate) {
-          throw new AppError(
-            'The start date cannot be after the end date',
-            ErrorCode.BAD_REQUEST,
-            400,
-          );
-        }
-      }
-
-      if (startDate === null && project.endDate) {
-        throw new AppError(
-          'Clear the end date before the start date',
-          ErrorCode.BAD_REQUEST,
-          400,
-        );
-      }
+    if (nextEndDate && !nextStartDate) {
+      throw new AppError(
+        'An end date needs a start date',
+        ErrorCode.BAD_REQUEST,
+        400,
+      );
     }
 
-    if (endDate !== undefined && startDate === undefined) {
-      if (typeof endDate === 'string') {
-        const end = new Date(endDate);
-
-        if (isFutureMonth(endDate)) {
-          throw new AppError(
-            'The end date cannot be in the future',
-            ErrorCode.BAD_REQUEST,
-            400,
-          );
-        }
-
-        if (!project.startDate) {
-          throw new AppError(
-            'Add a start date before an end date',
-            ErrorCode.BAD_REQUEST,
-            400,
-          );
-        }
-
-        if (end < project.startDate) {
-          throw new AppError(
-            'The end date cannot be before the start date',
-            ErrorCode.BAD_REQUEST,
-            400,
-          );
-        }
-      }
+    // Both must exist: `<` reads a `null` date as 0.
+    if (nextStartDate && nextEndDate && nextEndDate < nextStartDate) {
+      throw new AppError(
+        'The end date cannot be before the start date',
+        ErrorCode.BAD_REQUEST,
+        400,
+      );
     }
 
     // Prisma skips an `undefined` field and clears a `null` one, dates included.
@@ -164,8 +107,8 @@ export async function updateProject({
       where: { id: projectId },
       data: {
         ...fields,
-        startDate: startDate ? new Date(startDate) : startDate,
-        endDate: endDate ? new Date(endDate) : endDate,
+        startDate: sentStartDate,
+        endDate: sentEndDate,
       },
     });
   });
