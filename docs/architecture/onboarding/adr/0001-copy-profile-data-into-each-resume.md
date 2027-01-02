@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-06
 - **Domain:** docs/architecture/onboarding/
-- **Related changelog entry:** [changelog.md](../changelog.md#resume-data-model-rewrite)
+- **Related changelog entry:** [changelog-archive-2026-h2.md](../changelog-archive-2026-h2.md#resume-data-model-rewrite)
 
 ---
 
@@ -19,11 +19,11 @@ After creation the two sets of rows are independent: editing the profile does no
 
 ## Considered Options
 
-| Option | Tradeoff |
-| ------ | -------- |
-| Copy rows into the resume (chosen) | Resumes are independent and the database enforces ownership; data is stored once per resume. |
-| Resume references the profile's rows | No duplicate data, but a profile edit changes every resume, and a resume could not hold its own wording without a copy anyway. |
-| Keep a JSON snapshot column per resume | Simple to write, but sections cannot be ordered, queried or edited as rows, which the previous model already showed. |
+| Option                                 | Tradeoff                                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Copy rows into the resume (chosen)     | Resumes are independent and the database enforces ownership; data is stored once per resume.                                   |
+| Resume references the profile's rows   | No duplicate data, but a profile edit changes every resume, and a resume could not hold its own wording without a copy anyway. |
+| Keep a JSON snapshot column per resume | Simple to write, but sections cannot be ordered, queried or edited as rows, which the previous model already showed.           |
 
 ## Consequences
 
