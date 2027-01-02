@@ -279,7 +279,7 @@ apps/frontend/app/components/
 - [ ] Give "New resume" its own flow: an optional job description and already analyzed repositories. It opens `/onboarding` for now, which analyzes the repositories again
 - [x] Rename, delete and duplicate from a resume card (2026-12-29, no lint, typecheck or tests run; see the changelog)
 - [x] Backend edits of a resume's headline, summary and skill groups (2026-12-31, unit tests for the skill groups only, not run against a real database)
-- [x] Backend edits of a resume's projects (2027-01-01, `updateProject` has no unit test, not run against a real database)
+- [x] Backend edits of a resume's projects (2027-01-01, unit tests for the service, not run against a real database)
 - [x] Backend edits of a resume's spoken languages (2027-01-01, unit tests for the service, not run against a real database)
 - [ ] Editing screen on `/resumes/{id}`, and edits of the other sections
 - [ ] **Download PDF** from a resume card
