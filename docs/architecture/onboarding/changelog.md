@@ -6,6 +6,18 @@
 
 Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (from July 2026), [changelog-archive-2026-h1.md](changelog-archive-2026-h1.md) (January-June 2026).
 
+## 2027-01-02
+
+### Edit Experiences (Backend)
+
+- **Problem:** The resume page needs to save edits to experiences, which could be read but not changed.
+- **Solution:**
+  1. **Experiences — `resume-experiences.router.ts`, `resume-experiences.controller.ts`, `resume-experiences.service.ts`**: `POST /api/v1/resumes/:id/experiences`, `PATCH` and `DELETE` on `/experiences/:experienceId`, and `PUT /experiences/order`. An experience is created with only its job title.
+  2. **Shared date rules — `resume-dates.service.ts`, `resume-projects.service.ts`**: The date checks moved out of the project service, so projects and experiences follow the same rules.
+  3. **Shared write rules — `resume-lock.service.ts`, `resume-order.service.ts`**: Experiences use the same lock ([ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md)) and the same check of a new order ([ADR 0009](adr/0009-reorder-a-section-by-sending-every-id.md)).
+  4. **Request schemas — `packages/shared/src/schemas/resume.ts`**: Added the experience schemas, and one shared limit for bullet points.
+- **Outcome:** Unit tests with mocked Prisma cover experience create, update, delete and reorder; the date cases are covered by the project tests. No new endpoint was called against a real database and no screen uses them yet.
+
 ## 2027-01-01
 
 ### Edit Projects (Backend)
