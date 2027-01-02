@@ -7,6 +7,7 @@ const { tx, transaction } = vi.hoisted(() => {
     project: {
       aggregate: vi.fn(),
       create: vi.fn(),
+      findUnique: vi.fn(),
       deleteMany: vi.fn(),
       findFirst: vi.fn(),
       findMany: vi.fn(),
@@ -39,12 +40,14 @@ describe('createProject', () => {
     resumeId: 'resume-1',
     userId: 'user-1',
     name: 'TailorCV',
+    idempotencyKey: 'key-1',
   };
 
   beforeEach(() => {
     tx.resume.updateManyAndReturn
       .mockReset()
       .mockResolvedValue([{ status: 'READY' }]);
+    tx.project.findUnique.mockReset().mockResolvedValue(null);
     tx.project.aggregate
       .mockReset()
       .mockResolvedValue({ _max: { position: null } });
@@ -80,7 +83,12 @@ describe('createProject', () => {
 
       expect(tx.project.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: { resumeId: 'resume-1', name: 'TailorCV', position: 0 },
+          data: {
+            resumeId: 'resume-1',
+            name: 'TailorCV',
+            position: 0,
+            idempotencyKey: 'key-1',
+          },
         }),
       );
     });
@@ -103,6 +111,25 @@ describe('createProject', () => {
       expect(
         tx.resume.updateManyAndReturn.mock.invocationCallOrder[0],
       ).toBeLessThan(tx.project.aggregate.mock.invocationCallOrder[0]);
+    });
+
+    it("returns the first project's id and creates nothing for a repeated idempotencyKey", async () => {
+      tx.project.findUnique.mockResolvedValue({ id: 'project-first' });
+
+      await expect(createProject(input)).resolves.toEqual({
+        id: 'project-first',
+      });
+      expect(tx.project.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            resumeId_idempotencyKey: {
+              resumeId: 'resume-1',
+              idempotencyKey: 'key-1',
+            },
+          },
+        }),
+      );
+      expect(tx.project.create).not.toHaveBeenCalled();
     });
   });
 

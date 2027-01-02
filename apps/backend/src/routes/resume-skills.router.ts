@@ -1,9 +1,5 @@
 import { Router } from 'express';
-import {
-  createSkillGroupSchema,
-  reorderSkillGroupsSchema,
-  updateSkillGroupSchema,
-} from 'shared';
+import { reorderSkillGroupsSchema, updateSkillGroupSchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
 import { validateBody, validateParams } from '../middleware/validate';
 import {
@@ -13,6 +9,7 @@ import {
   updateSkillGroupController,
 } from '../controllers/resume-skills.controller';
 import {
+  createSkillGroupRequestBodySchema,
   resumeIdParamsSchema,
   skillGroupParamsSchema,
 } from '../schemas/resume.schema';
@@ -25,7 +22,7 @@ resumeSkillsRouter.post(
   '/',
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
-  validateBody(createSkillGroupSchema),
+  validateBody(createSkillGroupRequestBodySchema),
   createSkillGroupController,
 );
 

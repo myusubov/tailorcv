@@ -7,6 +7,7 @@ const { tx, transaction } = vi.hoisted(() => {
     language: {
       aggregate: vi.fn(),
       create: vi.fn(),
+      findUnique: vi.fn(),
       updateMany: vi.fn(),
       deleteMany: vi.fn(),
       findMany: vi.fn(),
@@ -45,10 +46,12 @@ describe('createLanguage', () => {
     userId: 'user-1',
     language: 'Swedish',
     level: 'Native',
+    idempotencyKey: 'key-1',
   };
 
   beforeEach(() => {
     resetResume();
+    tx.language.findUnique.mockReset().mockResolvedValue(null);
     tx.language.aggregate
       .mockReset()
       .mockResolvedValue({ _max: { position: null } });
@@ -71,6 +74,7 @@ describe('createLanguage', () => {
           language: 'Swedish',
           level: 'Native',
           position: 0,
+          idempotencyKey: 'key-1',
         },
       }),
     );
@@ -116,6 +120,25 @@ describe('createLanguage', () => {
     expect(
       tx.resume.updateManyAndReturn.mock.invocationCallOrder[0],
     ).toBeLessThan(tx.language.aggregate.mock.invocationCallOrder[0]);
+  });
+
+  it("returns the first language's id and creates nothing for a repeated idempotencyKey", async () => {
+    tx.language.findUnique.mockResolvedValue({ id: 'language-first' });
+
+    await expect(createLanguage(input)).resolves.toEqual({
+      id: 'language-first',
+    });
+    expect(tx.language.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          resumeId_idempotencyKey: {
+            resumeId: 'resume-1',
+            idempotencyKey: 'key-1',
+          },
+        },
+      }),
+    );
+    expect(tx.language.create).not.toHaveBeenCalled();
   });
 });
 

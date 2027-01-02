@@ -13,18 +13,26 @@ import {
 } from '../types/resume';
 
 /**
- * Adds a skill group after the resume's existing ones and returns its id.
- * Throws a 404 when the resume is not the user's or is not `READY`.
+ * Adds a skill group after the resume's existing ones and returns its id; a
+ * repeated idempotency key returns the group it first created. Throws a 404
+ * when the resume is not the user's or is not `READY`.
  */
 export async function createSkillGroup({
   resumeId,
   skills,
   title,
   userId,
+  idempotencyKey,
 }: CreateSkillGroupInput) {
   return prisma.$transaction(async (tx) => {
-    // The lock also stops two creates from reading the same highest position.
+    // The lock also stops two creates from both missing the key or sharing a position.
     await lockReadyResume({ tx, resumeId, userId });
+
+    const existing = await tx.skillGroup.findUnique({
+      where: { resumeId_idempotencyKey: { resumeId, idempotencyKey } },
+      select: { id: true },
+    });
+    if (existing) return existing;
 
     const { _max } = await tx.skillGroup.aggregate({
       where: { resumeId },
@@ -37,6 +45,7 @@ export async function createSkillGroup({
         title,
         skills,
         position: (_max.position ?? -1) + 1,
+        idempotencyKey,
       },
       select: { id: true },
     });

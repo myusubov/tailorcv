@@ -1,9 +1,5 @@
 import { Router } from 'express';
-import {
-  createLanguageSchema,
-  reorderLanguagesSchema,
-  updateLanguageSchema,
-} from 'shared';
+import { reorderLanguagesSchema, updateLanguageSchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
 import { validateBody, validateParams } from '../middleware/validate';
 import {
@@ -13,6 +9,7 @@ import {
   updateLanguageController,
 } from '../controllers/resume-languages.controller';
 import {
+  createLanguageRequestBodySchema,
   languageParamsSchema,
   resumeIdParamsSchema,
 } from '../schemas/resume.schema';
@@ -25,7 +22,7 @@ resumeLanguagesRouter.post(
   '/',
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
-  validateBody(createLanguageSchema),
+  validateBody(createLanguageRequestBodySchema),
   createLanguageController,
 );
 

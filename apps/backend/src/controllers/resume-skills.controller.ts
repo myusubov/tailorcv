@@ -4,6 +4,7 @@ import type {
   CreateSkillGroupRequestBody,
   ReorderSkillGroupsRequestBody,
   UpdateSkillsRequestBody,
+  WithIdempotencyKey,
 } from 'shared';
 import { successResponse } from '../utils/response';
 import type { ClerkLocals } from '../types/locals';
@@ -19,7 +20,11 @@ import {
  * 404 for a resume that is not theirs or is not `READY`.
  */
 export const createSkillGroupController = async (
-  req: Request<Request['params'], unknown, CreateSkillGroupRequestBody>,
+  req: Request<
+    Request['params'],
+    unknown,
+    WithIdempotencyKey<CreateSkillGroupRequestBody>
+  >,
   res: Response<unknown, ClerkLocals>,
   next: NextFunction,
 ) => {

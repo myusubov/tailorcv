@@ -4,6 +4,40 @@
 
 ---
 
+## 2026-11-06
+
+### GitHub Analyze Creates a Resume and Redirects
+
+- **Problem:** Analyze waited for the whole repository analysis and showed nothing from it except a warning toast; the resume story needs the resume to exist first and the user to land on it. Errors from the call were also not mapped to what the user can do next.
+- **Solution:**
+  1. **Success — `apps/frontend/app/components/onboarding/github/github-step.tsx`**: `onSuccess` pushes `/resumes/{id}` (`ROUTES.RESUMES` from `apps/frontend/lib/config/constants.ts`). The `failedRepoIds` warning toast was removed because the response no longer carries it.
+  2. **Contract — `apps/frontend/lib/types/github.ts`, `packages/shared/src/types/resume.ts`**: `AnalyzeGithubReposOutput` is `CreateResumeResponse` (`{ id }`).
+  3. **Errors — same component**: `GITHUB_CONNECTION_REQUIRED` keeps the reconnect page; `UNAUTHORIZED` shows no toast because the query provider redirects (see the auth changelog); `VALIDATION_ERROR` and `BAD_REQUEST` show the generic `INTERNAL_ERROR` message because the global validation text talks about a form; `RATE_LIMIT_EXCEEDED` keeps its 10-second toast; everything else uses the shared toast. No Retry button, because the picker and the Analyze button stay on screen.
+  4. **Messages — `apps/frontend/lib/utils/error-toast.tsx`**: Friendly messages for `USER_NOT_FOUND` and `INVALID_RESPONSE`; `NETWORK_ERROR` no longer tells the user to check their internet, because it is also raised when the Next server cannot reach the backend.
+  5. **Timeouts — `apps/frontend/lib/actions/_action.ts`, `apps/frontend/lib/api/client.ts`**: `defineAction` passes a 15-second `timeoutMs` to `backendRequest`, whose abort resolves as `NETWORK_ERROR`.
+  6. **Reads — `apps/frontend/lib/http/`**: `clientGet` returns `NETWORK_ERROR` and `INVALID_RESPONSE` results instead of throwing or returning `null`, queries pass the TanStack `signal` through for cancellation, and the repositories query retries once only for status 500 and above.
+- **Outcome:** Analyze creates a resume and navigates to `/resumes/{id}`, which has no page yet. A server action no longer waits on the backend indefinitely. With the browser offline, the Analyze button was seen to stay pending with no request in the Network tab; this is unresolved and was not reproduced in a production build. No component test covers the new error handling, and no test, lint or typecheck result is recorded.
+
+### Onboarding Gate Moves to a Server Layout
+
+- **Problem:** The Clerk middleware decided the onboarding redirect by fetching `/api/onboarding/status` for every protected request and checking whether a base resume existed.
+- **Solution:**
+  1. **Status — `apps/backend/src/services/onboarding.service.ts`, `controllers/onboarding.controller.ts`, `types/onboarding.ts`**: `GET /api/v1/onboarding/status` returns `{ onboardingCompletedAt }` read from `User`, `null` when not completed or no user row exists.
+  2. **Gate — `apps/frontend/app/onboarding/layout.tsx`, `apps/frontend/lib/auth/guards.ts`**: The layout calls `requireNotOnboardedUser`, which redirects completed users to `/resumes`, redirects to sign-in on a 401 from the status call, and throws on any other failure or an invalid status body.
+  3. **Removed — `apps/frontend/app/api/onboarding/status/route.ts`**: The Next route handler used by the middleware was deleted.
+  4. **Schema and types — `apps/frontend/lib/schemas/onboarding.ts`, `apps/frontend/lib/types/onboarding.ts`**: `onboardingStatusSchema` validates the status body.
+- **Outcome:** Onboarding access is decided by a server layout instead of the middleware. Nothing sets `onboardingCompletedAt` yet, so every user is treated as not onboarded. `guards.test.ts` covers the guards; it was not run.
+
+### Resume Data Model Rewrite
+
+- **Decision:** A user's profile and each resume are separate row sets, and a resume owns copies of the profile data; see [ADR 0001](adr/0001-copy-profile-data-into-each-resume.md).
+- **Problem:** `BaseResume` and `CustomizedResume` stored a resume as one JSON column and could not express profile data, a generating state or per-resume sections.
+- **Solution:**
+  1. **Schema — `apps/backend/prisma/schema.prisma`, migration `20261104125831_resume_rewrite`**: Dropped `base_resumes`, `customized_resumes` and `BaseResumeStatus`. Added `Profile`, `Analysis`, `Resume` (`ResumeStatus`: `GENERATING`, `READY`, `FAILED`), `Contact`, `Project`, `Experience`, `SkillGroup`, `Education`, `Certification`, `Language` and `User.onboardingCompletedAt`. Contact, experience, education, certification and language rows carry a `CHECK` that exactly one of `profileId` and `resumeId` is set.
+  2. **Service — `apps/backend/src/services/resume.service.ts`, `apps/backend/src/types/resume.ts`**: `createResume` reads the profile and creates the resume with its copied rows in one nested write. Experiences and educations are ordered newest first with ongoing ones first, certifications by issue date newest first with undated last, languages by their own position; `position` is the index in that order. `sectionOrder` gets the default nine section names; headline, summary, projects and skill groups are left empty.
+  3. **Removed — `apps/backend/src/controllers/resumes.controller.ts`, `routes/resumes.router.ts`, `services/resumes.service.ts`, `types/resumes.ts`, the `/resumes` mount**: `schemas/resumes.schema.ts` was emptied and is now a zero-byte file.
+- **Outcome:** The backend can create a resume from a profile. The frontend files that targeted the removed `/resumes/base/{id}` endpoints (`app/api/resumes/base/[id]/route.ts`, `lib/data/resume.ts`, `lib/http/resumes-client.ts`, `lib/actions/resumes.actions.ts`) had no callers and were deleted afterwards, along with the emptied `schemas/resumes.schema.ts` and the three resume `*Locals` types in `apps/backend/src/types/locals.ts` that imported it. Nothing creates a `Profile` row yet, so `createResume` copies nothing for a user without one. `createResume` has no test. No migration, test, lint or typecheck result is recorded.
+
 ## 2026-10-23
 
 ### GitHub Step Error and Partial-Failure States

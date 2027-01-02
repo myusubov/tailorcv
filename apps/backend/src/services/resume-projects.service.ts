@@ -13,17 +13,25 @@ import { lockReadyResume } from './resume-lock.service';
 import { checkOrder } from './resume-order.service';
 
 /**
- * Adds a project after the resume's existing ones and returns its id. Throws a
- * 404 when the resume is not the user's or is not `READY`.
+ * Adds a project after the resume's existing ones and returns its id; a
+ * repeated idempotency key returns the project it first created. Throws a 404
+ * when the resume is not the user's or is not `READY`.
  */
 export async function createProject({
   resumeId,
   userId,
   name,
+  idempotencyKey,
 }: CreateProjectInput) {
   return prisma.$transaction(async (tx) => {
-    // The lock also stops two creates from reading the same highest position.
+    // The lock also stops two creates from both missing the key or sharing a position.
     await lockReadyResume({ tx, resumeId, userId });
+
+    const existing = await tx.project.findUnique({
+      where: { resumeId_idempotencyKey: { resumeId, idempotencyKey } },
+      select: { id: true },
+    });
+    if (existing) return existing;
 
     const { _max } = await tx.project.aggregate({
       where: { resumeId },
@@ -31,7 +39,12 @@ export async function createProject({
     });
 
     return tx.project.create({
-      data: { resumeId, name, position: (_max.position ?? -1) + 1 },
+      data: {
+        resumeId,
+        name,
+        position: (_max.position ?? -1) + 1,
+        idempotencyKey,
+      },
       select: { id: true },
     });
   });

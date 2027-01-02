@@ -1,9 +1,5 @@
 import { Router } from 'express';
-import {
-  createExperienceSchema,
-  reorderExperiencesSchema,
-  updateExperienceSchema,
-} from 'shared';
+import { reorderExperiencesSchema, updateExperienceSchema } from 'shared';
 import { requireClerkAuth } from '../middleware/auth';
 import { validateBody, validateParams } from '../middleware/validate';
 import {
@@ -13,6 +9,7 @@ import {
   updateExperienceController,
 } from '../controllers/resume-experiences.controller';
 import {
+  createExperienceRequestBodySchema,
   experienceParamsSchema,
   resumeIdParamsSchema,
 } from '../schemas/resume.schema';
@@ -25,7 +22,7 @@ resumeExperiencesRouter.post(
   '/',
   requireClerkAuth,
   validateParams(resumeIdParamsSchema),
-  validateBody(createExperienceSchema),
+  validateBody(createExperienceRequestBodySchema),
   createExperienceController,
 );
 

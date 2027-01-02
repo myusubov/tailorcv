@@ -4,6 +4,7 @@ import type {
   CreateExperienceRequestBody,
   ReorderExperiencesRequestBody,
   UpdateExperienceRequestBody,
+  WithIdempotencyKey,
 } from 'shared';
 import { successResponse } from '../utils/response';
 import type { ClerkLocals } from '../types/locals';
@@ -16,7 +17,11 @@ import {
 
 /** Adds an experience to the user's resume and answers 201. */
 export const createExperienceController = async (
-  req: Request<Request['params'], unknown, CreateExperienceRequestBody>,
+  req: Request<
+    Request['params'],
+    unknown,
+    WithIdempotencyKey<CreateExperienceRequestBody>
+  >,
   res: Response<unknown, ClerkLocals>,
   next: NextFunction,
 ) => {

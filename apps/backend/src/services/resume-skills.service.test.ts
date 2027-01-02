@@ -7,6 +7,7 @@ const { tx, transaction } = vi.hoisted(() => {
     skillGroup: {
       aggregate: vi.fn(),
       create: vi.fn(),
+      findUnique: vi.fn(),
       deleteMany: vi.fn(),
       findMany: vi.fn(),
       update: vi.fn(),
@@ -40,12 +41,14 @@ describe('createSkillGroup', () => {
     userId: 'user-1',
     title: 'Languages',
     skills: ['TypeScript', 'SQL'],
+    idempotencyKey: 'key-1',
   };
 
   beforeEach(() => {
     tx.resume.updateManyAndReturn
       .mockReset()
       .mockResolvedValue([{ status: 'READY' }]);
+    tx.skillGroup.findUnique.mockReset().mockResolvedValue(null);
     tx.skillGroup.aggregate
       .mockReset()
       .mockResolvedValue({ _max: { position: null } });
@@ -59,7 +62,7 @@ describe('createSkillGroup', () => {
       expect(result).toEqual({ id: 'group-1' });
     });
 
-    it('saves the group with the resume id, title and skills it was given', async () => {
+    it('saves the group with the resume id, title, skills and idempotencyKey it was given', async () => {
       await createSkillGroup(input);
 
       expect(tx.skillGroup.create).toHaveBeenCalledWith(
@@ -68,6 +71,7 @@ describe('createSkillGroup', () => {
             resumeId: 'resume-1',
             title: 'Languages',
             skills: ['TypeScript', 'SQL'],
+            idempotencyKey: 'key-1',
           }),
         }),
       );
@@ -109,6 +113,25 @@ describe('createSkillGroup', () => {
       expect(
         tx.resume.updateManyAndReturn.mock.invocationCallOrder[0],
       ).toBeLessThan(tx.skillGroup.aggregate.mock.invocationCallOrder[0]);
+    });
+
+    it("returns the first group's id and creates nothing for a repeated idempotencyKey", async () => {
+      tx.skillGroup.findUnique.mockResolvedValue({ id: 'group-first' });
+
+      await expect(createSkillGroup(input)).resolves.toEqual({
+        id: 'group-first',
+      });
+      expect(tx.skillGroup.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            resumeId_idempotencyKey: {
+              resumeId: 'resume-1',
+              idempotencyKey: 'key-1',
+            },
+          },
+        }),
+      );
+      expect(tx.skillGroup.create).not.toHaveBeenCalled();
     });
   });
 

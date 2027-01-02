@@ -15,6 +15,7 @@ import type {
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
   UpdateSkillsRequestBody,
+  WithIdempotencyKey,
 } from 'shared';
 
 import type {
@@ -23,11 +24,10 @@ import type {
 } from '../../prisma/generated/client/client.js';
 import type { GeneratedResumeContent } from './resume-content';
 
-export type CreateResumeInput = {
+export type CreateResumeInput = WithIdempotencyKey<{
   userId: string;
-  idempotencyKey: string;
   repos: { id: number; fullName: string }[];
-};
+}>;
 
 export type CreateResumeOutput = CreateResumeResponse;
 
@@ -116,7 +116,9 @@ export type ResumeOwnerInput = {
 
 export type ProjectInput = ResumeOwnerInput & { projectId: string };
 
-export type CreateProjectInput = CreateProjectRequestBody & ResumeOwnerInput;
+export type CreateProjectInput = WithIdempotencyKey<
+  CreateProjectRequestBody & ResumeOwnerInput
+>;
 
 export type UpdateProjectInput = UpdateProjectRequestBody & ProjectInput;
 
@@ -125,8 +127,9 @@ export type ReorderProjectsInput = ReorderProjectsRequestBody &
 
 export type ExperienceInput = ResumeOwnerInput & { experienceId: string };
 
-export type CreateExperienceInput = CreateExperienceRequestBody &
-  ResumeOwnerInput;
+export type CreateExperienceInput = WithIdempotencyKey<
+  CreateExperienceRequestBody & ResumeOwnerInput
+>;
 
 export type ReorderExperiencesInput = ReorderExperiencesRequestBody &
   ResumeOwnerInput;
@@ -143,7 +146,9 @@ export type CheckDatesInput = {
 
 export type LanguageInput = ResumeOwnerInput & { languageId: string };
 
-export type CreateLanguageInput = CreateLanguageRequestBody & ResumeOwnerInput;
+export type CreateLanguageInput = WithIdempotencyKey<
+  CreateLanguageRequestBody & ResumeOwnerInput
+>;
 
 export type UpdateLanguageInput = UpdateLanguageRequestBody & LanguageInput;
 
@@ -152,8 +157,9 @@ export type ReorderLanguagesInput = ReorderLanguagesRequestBody &
 
 export type UpdateResumeInput = PatchResumeRequestBody & ResumeOwnerInput;
 
-export type CreateSkillGroupInput = CreateSkillGroupRequestBody &
-  ResumeOwnerInput;
+export type CreateSkillGroupInput = WithIdempotencyKey<
+  CreateSkillGroupRequestBody & ResumeOwnerInput
+>;
 
 export type UpdateSkillsInput = UpdateSkillsRequestBody &
   ResumeOwnerInput & { skillGroupId: string };

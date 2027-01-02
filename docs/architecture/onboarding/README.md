@@ -181,6 +181,8 @@ The backend takes these edits; no screen sends them yet. All need the user's own
 
 Projects, spoken languages and experiences take the same four requests under `/projects`, `/languages` and `/experiences`.
 
+Each of the four create requests carries an `idempotencyKey` (a UUID). Sending the same key again returns the first entry's id instead of adding another one.
+
 ---
 
 ## 5. Component / Module Structure
@@ -282,6 +284,7 @@ apps/frontend/app/components/
 - [x] Backend edits of a resume's projects (2027-01-01, unit tests for the service, not run against a real database)
 - [x] Backend edits of a resume's spoken languages (2027-01-01, unit tests for the service, not run against a real database)
 - [x] Backend edits of a resume's experiences (2027-01-02, unit tests for the service, not run against a real database)
+- [x] Section creates store an idempotency key, so a repeated request adds nothing (2027-01-02, unit tests for the services, migration applied, not called against a real database)
 - [ ] Editing screen on `/resumes/{id}`, and edits of the other sections
 - [ ] **Download PDF** from a resume card
 - [ ] Redesign the finished resume page
