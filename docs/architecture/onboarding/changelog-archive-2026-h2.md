@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-11-07
+
+### Idempotency Key Stops Duplicate Resumes
+
+- **Decision:** The analyze request carries an idempotency key made in the browser and stored on the resume; see [ADR 0002](adr/0002-store-idempotency-key-on-the-created-row.md).
+- **Problem:** A server action gives up after 15 seconds without cancelling the backend, so a retry after a timeout created a second resume. A double submit could do the same.
+- **Solution:**
+  1. **Schema — `apps/backend/prisma/schema.prisma`, migration `20261107090000_add_resume_idempotency_key`**: Nullable `Resume.idempotencyKey` with a unique constraint on `(userId, idempotencyKey)`.
+  2. **Service — `apps/backend/src/services/resume.service.ts`**: `createResume` looks the key up first and returns that resume's id; otherwise it inserts with the key. A `P2002` from a concurrent insert is caught and answered with the winning resume's id; any other error is rethrown.
+  3. **Request — `apps/backend/src/schemas/github.schema.ts`, `apps/backend/src/controllers/github.controller.ts`**: The body requires `idempotencyKey` (a UUID) and the controller passes it to the service.
+  4. **Frontend — `apps/frontend/app/components/onboarding/github/github-step.tsx`, `apps/frontend/lib/types/github.ts`**: One ref holds the key and the last selected repository ids. The same set of ids reuses the key; any other selection gets a new one.
+- **Outcome:** Checked by hand against the Neon database with a temporary 20-second backend delay (since removed): the first click timed out, the second click returned the same resume id, and the table gained one row. The `P2002` branch has never run, a replay does not compare the repository ids stored on the resume, and no test, lint or typecheck was run. Rows created before this change have a null key. The Redis `idempotency()` middleware is not used for this route.
+
 ## 2026-11-06
 
 ### GitHub Analyze Creates a Resume and Redirects

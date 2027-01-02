@@ -8,6 +8,16 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
 
 ## 2027-01-02
 
+### Edit Educations and Certifications (Backend)
+
+- **Problem:** The resume page needs to save edits to educations and certifications, which could be read but not changed.
+- **Solution:**
+  1. **Endpoints — `resume.router.ts`, `resume-{educations,certifications}.router.ts`, their controllers and services**: `POST /api/v1/resumes/:id/educations` and `/certifications`, `PATCH` and `DELETE` on one entry, and `PUT /order`. An education is created with only its school, a certification with only its name.
+  2. **Date rules — `resume-dates.service.ts`**: `checkDates` can allow an end date that is in the future or has no start date, for an expected graduation or an expiry. Projects and experiences keep the stricter rules.
+  3. **Shared write rules — `resume-lock.service.ts`, `resume-order.service.ts`**: Both sections use the same lock ([ADR 0008](adr/0008-lock-the-resume-row-before-writing-its-sections.md)), check of a new order ([ADR 0009](adr/0009-reorder-a-section-by-sending-every-id.md)) and idempotency key on create.
+  4. **Request schemas — `packages/shared/src/schemas/resume.ts`**: Added the education and certification schemas. Skills, tools and courses are now built by one `tagListSchema`.
+- **Outcome:** Unit tests with mocked Prisma cover create, update, delete and reorder for both. Lint, the shared build, both typechecks and all unit tests passed. The new schemas and the skill list have no test of their own. No new endpoint was called against a real database and no screen uses them yet.
+
 ### Reorder a Resume's Sections (Backend)
 
 - **Problem:** A resume stores the order of its sections, but nothing could change it.
@@ -334,16 +344,3 @@ Older history: [changelog-archive-2026-h2.md](changelog-archive-2026-h2.md) (fro
   5. **Save — `apps/backend/src/services/resume.service.ts`**: `saveResumeContent` writes headline, summary, skill groups and projects, marks the resume `READY` and sets `User.onboardingCompletedAt` in one transaction, and only while the resume is still `GENERATING`.
   6. **Page — `apps/frontend/app/(resume)/resumes/[id]/page.tsx`, `apps/backend/src/routes/resume.router.ts`, `controllers/resume.controller.ts`**: `GET /api/v1/resumes/:id` returns the resume with its skill groups and projects; the page shows the status, failure reason and content.
 - **Outcome:** Checked by hand with the real Gemini free tier and failure injection: a 1 ms Gemini timeout, two bad replies, oversized evidence, a rolled-back save, the database unreachable (a stalled job was picked up by another worker and finished) and Redis down at Analyze. A resume stuck in `GENERATING` if the worker dies is not swept, there is no retry flow or user-facing failure message, and the unknown-`repoId` path was not run. No test, lint or typecheck was run after the final refactors.
-
-## 2026-11-07
-
-### Idempotency Key Stops Duplicate Resumes
-
-- **Decision:** The analyze request carries an idempotency key made in the browser and stored on the resume; see [ADR 0002](adr/0002-store-idempotency-key-on-the-created-row.md).
-- **Problem:** A server action gives up after 15 seconds without cancelling the backend, so a retry after a timeout created a second resume. A double submit could do the same.
-- **Solution:**
-  1. **Schema — `apps/backend/prisma/schema.prisma`, migration `20261107090000_add_resume_idempotency_key`**: Nullable `Resume.idempotencyKey` with a unique constraint on `(userId, idempotencyKey)`.
-  2. **Service — `apps/backend/src/services/resume.service.ts`**: `createResume` looks the key up first and returns that resume's id; otherwise it inserts with the key. A `P2002` from a concurrent insert is caught and answered with the winning resume's id; any other error is rethrown.
-  3. **Request — `apps/backend/src/schemas/github.schema.ts`, `apps/backend/src/controllers/github.controller.ts`**: The body requires `idempotencyKey` (a UUID) and the controller passes it to the service.
-  4. **Frontend — `apps/frontend/app/components/onboarding/github/github-step.tsx`, `apps/frontend/lib/types/github.ts`**: One ref holds the key and the last selected repository ids. The same set of ids reuses the key; any other selection gets a new one.
-- **Outcome:** Checked by hand against the Neon database with a temporary 20-second backend delay (since removed): the first click timed out, the second click returned the same resume id, and the table gained one row. The `P2002` branch has never run, a replay does not compare the repository ids stored on the resume, and no test, lint or typecheck was run. Rows created before this change have a null key. The Redis `idempotency()` middleware is not used for this route.
