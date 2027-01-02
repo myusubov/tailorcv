@@ -79,7 +79,7 @@ Historical pipeline entries currently live in the parent GitHub Analysis changel
 - **Problem:** A retry of the analyze call after the frontend's 15-second timeout created a second resume.
 - **Solution:**
   1. **Schema — `apps/backend/src/schemas/github.schema.ts`**: The request body now requires `idempotencyKey` (a UUID) beside `repoIds`.
-  2. **Controller and service — `apps/backend/src/controllers/github.controller.ts`, `apps/backend/src/services/resume.service.ts`**: The key is passed to `createResume`, which returns the first resume created for that user and key. See the [onboarding changelog](../../onboarding/changelog.md#idempotency-key-stops-duplicate-resumes) and [onboarding ADR 0002](../../onboarding/adr/0002-store-idempotency-key-on-the-created-row.md).
+  2. **Controller and service — `apps/backend/src/controllers/github.controller.ts`, `apps/backend/src/services/resume.service.ts`**: The key is passed to `createResume`, which returns the first resume created for that user and key. See the [onboarding changelog](../../onboarding/changelog-archive-2026-h2.md#idempotency-key-stops-duplicate-resumes) and [onboarding ADR 0002](../../onboarding/adr/0002-store-idempotency-key-on-the-created-row.md).
 - **Outcome:** A request without a key fails body validation, and the frontend always sends one. The route does not use the Redis `idempotency()` middleware. No test, lint or typecheck was run.
 
 ## 2026-11-06

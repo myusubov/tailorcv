@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-07
 - **Domain:** docs/architecture/onboarding/
-- **Related changelog entry:** [changelog.md](../changelog.md#idempotency-key-stops-duplicate-resumes)
+- **Related changelog entry:** [changelog-archive-2026-h2.md](../changelog-archive-2026-h2.md#idempotency-key-stops-duplicate-resumes)
 
 ---
 
@@ -19,12 +19,12 @@ The same selection of repositories reuses its key on retry; a different selectio
 
 ## Considered Options
 
-| Option | Tradeoff |
-| ------ | -------- |
-| Key column on the created row (chosen) | The key and the resume id are written in one insert, and the unique constraint decides concurrent requests. Each endpoint that creates a row needs its own column. |
+| Option                                    | Tradeoff                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Key column on the created row (chosen)    | The key and the resume id are written in one insert, and the unique constraint decides concurrent requests. Each endpoint that creates a row needs its own column.                                                                                                                                     |
 | Existing Redis `idempotency()` middleware | The key is claimed first and the row written afterwards, so a crash in between leaves `processing` for up to 24 hours (409 for retries, no resume). A Redis restart or failover can lose the key, it lets requests through when Redis errors, and it never stores the resume id to return on a replay. |
-| Shared `idempotency_keys` table | Reusable for endpoints with no single created row, but the key lives apart from the row it protects. Not needed until another endpoint requires it. |
-| One resume in `GENERATING` per user | Simple, but blocks parallel resumes. |
+| Shared `idempotency_keys` table           | Reusable for endpoints with no single created row, but the key lives apart from the row it protects. Not needed until another endpoint requires it.                                                                                                                                                    |
+| One resume in `GENERATING` per user       | Simple, but blocks parallel resumes.                                                                                                                                                                                                                                                                   |
 
 ## Consequences
 

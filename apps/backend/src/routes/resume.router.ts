@@ -16,6 +16,8 @@ import {
   duplicateResumeRequestBodySchema,
   resumeIdParamsSchema,
 } from '../schemas/resume.schema';
+import { resumeCertificationsRouter } from './resume-certifications.router';
+import { resumeEducationsRouter } from './resume-educations.router';
 import { resumeExperiencesRouter } from './resume-experiences.router';
 import { resumeLanguagesRouter } from './resume-languages.router';
 import { resumeProjectsRouter } from './resume-projects.router';
@@ -52,6 +54,8 @@ resumeRouter.use('/:id/skills', resumeSkillsRouter);
 resumeRouter.use('/:id/projects', resumeProjectsRouter);
 resumeRouter.use('/:id/languages', resumeLanguagesRouter);
 resumeRouter.use('/:id/experiences', resumeExperiencesRouter);
+resumeRouter.use('/:id/educations', resumeEducationsRouter);
+resumeRouter.use('/:id/certifications', resumeCertificationsRouter);
 
 resumeRouter.delete(
   '/:id',

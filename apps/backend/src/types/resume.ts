@@ -1,4 +1,6 @@
 import type {
+  CreateCertificationRequestBody,
+  CreateEducationRequestBody,
   CreateExperienceRequestBody,
   CreateLanguageRequestBody,
   CreateProjectRequestBody,
@@ -7,10 +9,14 @@ import type {
   DuplicateResumeRequestBody,
   ErrorCode,
   PatchResumeRequestBody,
+  ReorderCertificationsRequestBody,
+  ReorderEducationsRequestBody,
   ReorderExperiencesRequestBody,
   ReorderLanguagesRequestBody,
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateCertificationRequestBody,
+  UpdateEducationRequestBody,
   UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
@@ -143,7 +149,42 @@ export type CheckDatesInput = {
   startDate?: string | null;
   endDate?: string | null;
   stored: { startDate: Date | null; endDate: Date | null };
+  /** The end may be in the future or stand without a start. */
+  allowsAnyEnd?: boolean;
+  /** Replaces the error for an end before the start. */
+  orderMessage?: string;
 };
+
+/** Identifies one education on the signed-in user's resume. */
+export type EducationInput = ResumeOwnerInput & { educationId: string };
+
+/** Carries what adding an education needs, including its retry key. */
+export type CreateEducationInput = WithIdempotencyKey<
+  CreateEducationRequestBody & ResumeOwnerInput
+>;
+
+/** Carries every education id of the resume in its new order. */
+export type ReorderEducationsInput = ReorderEducationsRequestBody &
+  ResumeOwnerInput;
+
+/** Carries the changed fields of one education. */
+export type UpdateEducationInput = UpdateEducationRequestBody & EducationInput;
+
+/** Identifies one certification on the signed-in user's resume. */
+export type CertificationInput = ResumeOwnerInput & { certificationId: string };
+
+/** Carries what adding a certification needs, including its retry key. */
+export type CreateCertificationInput = WithIdempotencyKey<
+  CreateCertificationRequestBody & ResumeOwnerInput
+>;
+
+/** Carries every certification id of the resume in its new order. */
+export type ReorderCertificationsInput = ReorderCertificationsRequestBody &
+  ResumeOwnerInput;
+
+/** Carries the changed fields of one certification. */
+export type UpdateCertificationInput = UpdateCertificationRequestBody &
+  CertificationInput;
 
 export type LanguageInput = ResumeOwnerInput & { languageId: string };
 

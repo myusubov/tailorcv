@@ -9,9 +9,16 @@ const isFutureMonth = (month: Date) =>
 
 /**
  * Returns the sent months as dates, ready to save. Throws a 400 when the entry
- * would end up with a future date, an end without a start, or an end before it.
+ * would end up with a future start, an end before it or, unless `allowsAnyEnd`,
+ * a future end or an end without a start.
  */
-export function checkDates({ startDate, endDate, stored }: CheckDatesInput) {
+export function checkDates({
+  startDate,
+  endDate,
+  stored,
+  allowsAnyEnd = false,
+  orderMessage = 'The end date cannot be before the start date',
+}: CheckDatesInput) {
   const sentStartDate = startDate && new Date(startDate);
   const sentEndDate = endDate && new Date(endDate);
 
@@ -22,7 +29,7 @@ export function checkDates({ startDate, endDate, stored }: CheckDatesInput) {
 
   if (
     (nextStartDate && isFutureMonth(nextStartDate)) ||
-    (nextEndDate && isFutureMonth(nextEndDate))
+    (!allowsAnyEnd && nextEndDate && isFutureMonth(nextEndDate))
   ) {
     throw new AppError(
       'A date cannot be in the future',
@@ -31,7 +38,7 @@ export function checkDates({ startDate, endDate, stored }: CheckDatesInput) {
     );
   }
 
-  if (nextEndDate && !nextStartDate) {
+  if (!allowsAnyEnd && nextEndDate && !nextStartDate) {
     throw new AppError(
       'An end date needs a start date',
       ErrorCode.BAD_REQUEST,
@@ -41,11 +48,7 @@ export function checkDates({ startDate, endDate, stored }: CheckDatesInput) {
 
   // Both must exist: `<` reads a `null` date as 0.
   if (nextStartDate && nextEndDate && nextEndDate < nextStartDate) {
-    throw new AppError(
-      'The end date cannot be before the start date',
-      ErrorCode.BAD_REQUEST,
-      400,
-    );
+    throw new AppError(orderMessage, ErrorCode.BAD_REQUEST, 400);
   }
 
   return { startDate: sentStartDate, endDate: sentEndDate };

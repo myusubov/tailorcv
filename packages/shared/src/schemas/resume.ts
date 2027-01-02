@@ -2,16 +2,22 @@ import { z } from 'zod';
 
 import { RESUME_SECTIONS } from '../types/resume';
 import type {
+  CreateCertificationRequestBody,
+  CreateEducationRequestBody,
   CreateExperienceRequestBody,
   CreateLanguageRequestBody,
   CreateProjectRequestBody,
   CreateSkillGroupRequestBody,
   PatchResumeRequestBody,
   RenameResumeRequestBody,
+  ReorderCertificationsRequestBody,
+  ReorderEducationsRequestBody,
   ReorderExperiencesRequestBody,
   ReorderLanguagesRequestBody,
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateCertificationRequestBody,
+  UpdateEducationRequestBody,
   UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
@@ -473,27 +479,29 @@ const idOrderSchema = z.object({
   ids: z.array(idSchema),
 });
 
-const skillSchema = z
-  .string()
-  .trim()
-  .min(1, 'Enter a skill')
-  .max(50, 'Use 50 characters or fewer');
+// A list of short names; ones that differ only in case are repeats.
+const tagListSchema = (noun: string) =>
+  z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, `Enter a ${noun}`)
+        .max(50, 'Use 50 characters or fewer'),
+    )
+    .max(50, `Use 50 ${noun}s or fewer`)
+    .refine(
+      (tags) =>
+        new Set(tags.map((tag) => tag.toLowerCase())).size === tags.length,
+      `Add each ${noun} only once`,
+    );
 
 const skillGroupTitleSchema = requiredLineSchema({
   emptyMessage: 'Enter a title',
   maxLength: 50,
 });
 
-const skillListSchema = z
-  .array(skillSchema)
-  .min(1, 'Add at least one skill')
-  .max(50, 'Use 50 skills or fewer')
-  .refine(
-    (skills) =>
-      new Set(skills.map((skill) => skill.toLowerCase())).size ===
-      skills.length,
-    'Add each skill only once',
-  );
+const skillListSchema = tagListSchema('skill').min(1, 'Add at least one skill');
 
 /** Validates a new skill group; skills that differ only in case are duplicates. */
 export const createSkillGroupSchema = z.object({
@@ -538,20 +546,9 @@ const bulletSchema = requiredLineSchema({
   maxLength: 300,
 });
 
-const toolSchema = z
-  .string()
-  .trim()
-  .min(1, 'Enter a tool')
-  .max(50, 'Use 50 characters or fewer');
+const toolListSchema = tagListSchema('tool');
 
-const toolListSchema = z
-  .array(toolSchema)
-  .max(50, 'Use 50 tools or fewer')
-  .refine(
-    (tools) =>
-      new Set(tools.map((tool) => tool.toLowerCase())).size === tools.length,
-    'Add each tool only once',
-  );
+const courseListSchema = tagListSchema('course');
 
 const bulletListSchema = z
   .array(bulletSchema)
@@ -615,6 +612,66 @@ export const updateExperienceSchema = createExperienceSchema
 /** Validates a new experience order; the service checks the ids themselves. */
 export const reorderExperiencesSchema =
   idOrderSchema satisfies z.ZodType<ReorderExperiencesRequestBody>;
+
+/** Validates a new education, which is created with only its school. */
+export const createEducationSchema = z.object({
+  school: requiredLineSchema({
+    emptyMessage: 'Enter a school',
+    maxLength: 100,
+  }),
+}) satisfies z.ZodType<CreateEducationRequestBody>;
+
+/**
+ * Validates a change to one education; at least one field must be sent. An
+ * omitted field stays as it is and an empty one is cleared. The service checks
+ * the dates against each other.
+ */
+export const updateEducationSchema = createEducationSchema
+  .partial()
+  .extend({
+    degree: clearableLineSchema(100).optional(),
+    fieldOfStudy: clearableLineSchema(100).optional(),
+    location: clearableLineSchema(100).optional(),
+    gpa: clearableLineSchema(30).optional(),
+    startDate: clearableMonthSchema.optional(),
+    endDate: clearableMonthSchema.optional(),
+    coursework: courseListSchema.optional(),
+  })
+  .refine(
+    hasAnyField,
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateEducationRequestBody>;
+
+/** Validates a new education order; the service checks the ids themselves. */
+export const reorderEducationsSchema =
+  idOrderSchema satisfies z.ZodType<ReorderEducationsRequestBody>;
+
+/** Validates a new certification, which is created with only its name. */
+export const createCertificationSchema = z.object({
+  name: requiredLineSchema({ emptyMessage: 'Enter a name', maxLength: 100 }),
+}) satisfies z.ZodType<CreateCertificationRequestBody>;
+
+/**
+ * Validates a change to one certification; at least one field must be sent. An
+ * omitted field stays as it is and an empty one is cleared. The service checks
+ * the dates against each other.
+ */
+export const updateCertificationSchema = createCertificationSchema
+  .partial()
+  .extend({
+    issuer: clearableLineSchema(100).optional(),
+    url: clearableLinkSchema.optional(),
+    issueDate: clearableMonthSchema.optional(),
+    expirationDate: clearableMonthSchema.optional(),
+  })
+  .refine(
+    hasAnyField,
+    'Nothing to change',
+  ) satisfies z.ZodType<UpdateCertificationRequestBody>;
+
+/** Validates a new certification order; the service checks the ids themselves. */
+export const reorderCertificationsSchema =
+  idOrderSchema satisfies z.ZodType<ReorderCertificationsRequestBody>;
 
 /** Validates a new spoken language; an empty level is stored as `null`. */
 export const createLanguageSchema = z.object({

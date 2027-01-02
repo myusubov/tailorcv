@@ -1,4 +1,6 @@
 import {
+  createCertificationSchema,
+  createEducationSchema,
   createExperienceSchema,
   createLanguageSchema,
   createProjectSchema,
@@ -29,6 +31,16 @@ export const experienceParamsSchema = resumeIdParamsSchema.extend({
   experienceId: z.string(),
 });
 
+/** Validates the path of one education in a resume. */
+export const educationParamsSchema = resumeIdParamsSchema.extend({
+  educationId: z.string(),
+});
+
+/** Validates the path of one certification in a resume. */
+export const certificationParamsSchema = resumeIdParamsSchema.extend({
+  certificationId: z.string(),
+});
+
 /** Validates the path of one spoken language in a resume. */
 export const languageParamsSchema = resumeIdParamsSchema.extend({
   languageId: z.string(),
@@ -50,6 +62,14 @@ export const createProjectRequestBodySchema =
 /** Validates a new experience and its idempotency key. */
 export const createExperienceRequestBodySchema =
   createExperienceSchema.extend(idempotencyKeyShape);
+
+/** Validates a new education and its idempotency key. */
+export const createEducationRequestBodySchema =
+  createEducationSchema.extend(idempotencyKeyShape);
+
+/** Validates a new certification and its idempotency key. */
+export const createCertificationRequestBodySchema =
+  createCertificationSchema.extend(idempotencyKeyShape);
 
 /** Validates a new spoken language and its idempotency key. */
 export const createLanguageRequestBodySchema =
