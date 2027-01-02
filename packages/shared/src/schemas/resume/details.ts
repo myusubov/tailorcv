@@ -4,11 +4,7 @@ import type {
   PatchResumeRequestBody,
   RenameResumeRequestBody,
 } from '../../types/resume';
-import {
-  clearableLineSchema,
-  clearableTextSchema,
-  hasAnyField,
-} from './fields';
+import { clearableLineSchema, hasAnyField } from './fields';
 
 // The rename form shows these messages; the backend returns them in its error details.
 export const renameResumeSchema = z.object({
@@ -24,7 +20,13 @@ export const patchResumeRequestBodySchema = z
   .object({
     name: renameResumeSchema.shape.name.optional(),
     headline: clearableLineSchema(200).optional(),
-    summary: clearableTextSchema(1000).optional(),
+    summary: z
+      .string()
+      .trim()
+      .max(1000, 'Use 1000 characters or fewer')
+      .transform((value) => value || null)
+      .nullable()
+      .optional(),
   })
   .refine(
     hasAnyField,

@@ -16,6 +16,18 @@ export interface PatchResumeRequestBody {
   summary?: string | null;
 }
 
+/** A change to the resume's contact; an omitted field stays and a `null` one is cleared. */
+export interface UpdateContactRequestBody {
+  /** The full name, shown as typed. */
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  location?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  websiteUrl?: string | null;
+}
+
 /** A new experience; its other fields are filled in later by updates. */
 export interface CreateExperienceRequestBody {
   jobTitle: string;

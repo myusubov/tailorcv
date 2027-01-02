@@ -16,6 +16,7 @@ import type {
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
   UpdateCertificationRequestBody,
+  UpdateContactRequestBody,
   UpdateEducationRequestBody,
   UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
@@ -198,6 +199,9 @@ export type ReorderLanguagesInput = ReorderLanguagesRequestBody &
   ResumeOwnerInput;
 
 export type UpdateResumeInput = PatchResumeRequestBody & ResumeOwnerInput;
+
+/** Carries the changed contact fields, with the resume and the user asking. */
+export type UpdateContactInput = UpdateContactRequestBody & ResumeOwnerInput;
 
 /** A new section order, with the resume and the user asking for it. */
 export type UpdateSectionOrderInput = UpdateSectionOrderRequestBody &

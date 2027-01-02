@@ -19,21 +19,15 @@ export const requiredLineSchema = ({
     .max(maxLength, `Use ${maxLength} characters or fewer`)
     .refine((value) => !LINE_BREAK.test(value), 'Use a single line');
 
-/** Accepts text that may be emptied; an empty value becomes `null`, not ''. */
-export const clearableTextSchema = (maxLength: number) =>
+/** Accepts one line that may be emptied; an empty value becomes `null`, not ''. */
+export const clearableLineSchema = (maxLength: number) =>
   z
     .string()
     .trim()
     .max(maxLength, `Use ${maxLength} characters or fewer`)
+    .refine((value) => !LINE_BREAK.test(value), 'Use a single line')
     .transform((value) => value || null)
     .nullable();
-
-/** Accepts the same as `clearableTextSchema`, on one line. */
-export const clearableLineSchema = (maxLength: number) =>
-  clearableTextSchema(maxLength).refine(
-    (value) => !LINE_BREAK.test(value ?? ''),
-    'Use a single line',
-  );
 
 /** Accepts a month as `YYYY-MM`; an empty value becomes `null`. */
 export const clearableMonthSchema = z
