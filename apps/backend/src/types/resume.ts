@@ -1,4 +1,5 @@
 import type {
+  CreateExperienceRequestBody,
   CreateLanguageRequestBody,
   CreateProjectRequestBody,
   CreateResumeResponse,
@@ -6,9 +7,11 @@ import type {
   DuplicateResumeRequestBody,
   ErrorCode,
   PatchResumeRequestBody,
+  ReorderExperiencesRequestBody,
   ReorderLanguagesRequestBody,
   ReorderProjectsRequestBody,
   ReorderSkillGroupsRequestBody,
+  UpdateExperienceRequestBody,
   UpdateLanguageRequestBody,
   UpdateProjectRequestBody,
   UpdateSkillsRequestBody,
@@ -119,6 +122,24 @@ export type UpdateProjectInput = UpdateProjectRequestBody & ProjectInput;
 
 export type ReorderProjectsInput = ReorderProjectsRequestBody &
   ResumeOwnerInput;
+
+export type ExperienceInput = ResumeOwnerInput & { experienceId: string };
+
+export type CreateExperienceInput = CreateExperienceRequestBody &
+  ResumeOwnerInput;
+
+export type ReorderExperiencesInput = ReorderExperiencesRequestBody &
+  ResumeOwnerInput;
+
+export type UpdateExperienceInput = UpdateExperienceRequestBody &
+  ExperienceInput;
+
+/** A left-out date keeps the stored one, and `null` clears it. */
+export type CheckDatesInput = {
+  startDate?: string | null;
+  endDate?: string | null;
+  stored: { startDate: Date | null; endDate: Date | null };
+};
 
 export type LanguageInput = ResumeOwnerInput & { languageId: string };
 

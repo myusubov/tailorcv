@@ -15,6 +15,29 @@ export interface PatchResumeRequestBody {
   summary?: string | null;
 }
 
+/** A new experience; its other fields are filled in later by updates. */
+export interface CreateExperienceRequestBody {
+  jobTitle: string;
+}
+
+/** A change to one experience; an omitted field stays and a `null` one is cleared. */
+export interface UpdateExperienceRequestBody {
+  jobTitle?: string;
+  company?: string | null;
+  location?: string | null;
+  /** A month as `YYYY-MM`. */
+  startDate?: string | null;
+  /** A month as `YYYY-MM`; a started experience without one is ongoing. */
+  endDate?: string | null;
+  bullets?: string[];
+  tools?: string[];
+}
+
+/** The ids of the resume's experiences, in their new order. */
+export interface ReorderExperiencesRequestBody {
+  ids: string[];
+}
+
 /** A new project; its other fields are filled in later by updates. */
 export interface CreateProjectRequestBody {
   name: string;
