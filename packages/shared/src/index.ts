@@ -9,6 +9,7 @@ export * from './types/resume';
 
 // Export schemas
 export * from './schemas/resume/details';
+export * from './schemas/resume/contact';
 export * from './schemas/resume/section-order';
 export * from './schemas/resume/skill-groups';
 export * from './schemas/resume/projects';
