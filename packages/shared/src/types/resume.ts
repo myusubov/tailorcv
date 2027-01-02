@@ -39,6 +39,51 @@ export interface ReorderExperiencesRequestBody {
   ids: string[];
 }
 
+/** A new education; its other fields are filled in later by updates. */
+export interface CreateEducationRequestBody {
+  school: string;
+}
+
+/** A change to one education; an omitted field stays and a `null` one is cleared. */
+export interface UpdateEducationRequestBody {
+  school?: string;
+  degree?: string | null;
+  fieldOfStudy?: string | null;
+  location?: string | null;
+  gpa?: string | null;
+  /** A month as `YYYY-MM`. */
+  startDate?: string | null;
+  /** A month as `YYYY-MM`; it may be in the future, for an expected graduation. */
+  endDate?: string | null;
+  coursework?: string[];
+}
+
+/** The ids of the resume's educations, in their new order. */
+export interface ReorderEducationsRequestBody {
+  ids: string[];
+}
+
+/** A new certification; its other fields are filled in later by updates. */
+export interface CreateCertificationRequestBody {
+  name: string;
+}
+
+/** A change to one certification; an omitted field stays and a `null` one is cleared. */
+export interface UpdateCertificationRequestBody {
+  name?: string;
+  issuer?: string | null;
+  url?: string | null;
+  /** A month as `YYYY-MM`. */
+  issueDate?: string | null;
+  /** A month as `YYYY-MM`; it may be in the future. */
+  expirationDate?: string | null;
+}
+
+/** The ids of the resume's certifications, in their new order. */
+export interface ReorderCertificationsRequestBody {
+  ids: string[];
+}
+
 /** A new project; its other fields are filled in later by updates. */
 export interface CreateProjectRequestBody {
   name: string;
